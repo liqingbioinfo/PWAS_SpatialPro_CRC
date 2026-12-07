@@ -1,0 +1,44 @@
+# Converted from config_crc_protein_vumc.py; original values preserved.
+# REVIEW: bed_file has a GTEx_N107 basename in the VUMC cohort configuration.
+# Verify the source file before using it; the value below is intentionally unchanged.
+
+COHORT: VUMC_N323
+ROOT: /data/l2_bioinfo1/liq17/CRC_proteins_2025/VUMC_colon_protein/
+PROCESSED: /data/l2_bioinfo1/liq17/CRC_proteins_2025/VUMC_colon_protein/processed
+
+BUILD: hg38
+gene_annot_file: /data/l2_bioinfo1/liq17/LQ_references/gencode/gencode.v26.annotation.gtf
+COVARIATES: /data/l2_bioinfo1/liq17/CRC_proteins_2025/VUMC_colon_protein/MetaInfo/covariates323.csv
+
+CHROMS: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22]
+
+GENOTYPE:
+  plink_prefix: /data/l2_bioinfo1/liq17/CRC_proteins_2025/VUMC_colon_protein/processed/genotype/processed_merge_5vcfs_T339_E328/nodup/E323/dosage_pfile/CRC_Pro_v2_E323.chr{chrom}.GT.traw
+  build: b38
+
+PHENOTYPES:
+  Pro:
+    datatype: Protein
+    raw_file: /data/l2_bioinfo1/liq17/CRC_proteins_2025/VUMC_colon_protein/processed/protein/annot_file_MedianNorm_Log2_323.csv
+    processed_file: /data/l2_bioinfo1/liq17/CRC_proteins_2025/VUMC_colon_protein/processed/protein/annot_file_MedianNorm_Log2_INT_323_rmPEER_INT.csv
+    bed_file: /data/l2_bioinfo1/liq17/CRC_proteins_2025/VUMC_colon_protein/processed/protein/GTEx_colon_protein_N107_ProMixNorm_PEER_inverse.tensorqtl.bed.gz
+    output_dir: /data/l2_bioinfo1/liq17/CRC_proteins_2025/VUMC_colon_protein/processed/protein/tensorqtls
+    covariates_file: /data/l2_bioinfo1/liq17/CRC_proteins_2025/VUMC_colon_protein/MetaInfo/covariates323.csv
+    impute_median: false
+    feature_type: gene_tss
+
+# Existing association results consumed by CRC_proteins_2026/01_VUMC_colon_protein/src/GT_323_code/TWAS_modelbuilding_202502_addCovPEER1_noinv.R
+PWAS:
+  model_prefix: CRC_MedianNorm_323_EUR_CRC
+  output_dir: /data/l2_bioinfo1/liq17/CRC_proteins_2026/01_VUMC_colon_protein/PWAS_202611/TFTWAS_EUR180K/addCovPEER1_noinv
+  association:
+    output_dir: /data/l2_bioinfo1/liq17/CRC_proteins_2026/01_VUMC_colon_protein/PWAS_202611/TFTWAS_EUR180K/addCovPEER1_noinv
+    # VUMC model IDs are symbols; GTEx model IDs are Ensembl IDs.
+    # Join the cohorts on gene_name and preserve original IDs in the output.
+    meta_gene_column: gene_name
+    result_files:
+      EUR: /data/l2_bioinfo1/liq17/CRC_proteins_2026/01_VUMC_colon_protein/PWAS_202611/TFTWAS_EUR180K/addCovPEER1_noinv/CRC_MedianNorm_323_EUR_CRC.TWAS.csv
+      Multi: /data/l2_bioinfo1/liq17/CRC_proteins_2026/01_VUMC_colon_protein/PWAS_202611/TFTWAS_EUR180K/addCovPEER1_noinv/CRC_MedianNorm_323_Multi_CRC.TWAS.csv
+    gwas:
+      - name: EUR
+      - name: Multi
