@@ -1,67 +1,83 @@
-# [Project Title]
+# Tissue-Based Proteome-Wide Association Study Identifies Novel Risk Proteins and Candidate Drug Targets for Colorectal Cancer
 
-> Template setup: see [docs/project_overview.md](docs/project_overview.md). Replace placeholders with verified project details before release.
+This project integrates normal colon tissue proteomics, matched germline genotypes, and colorectal cancer (CRC) genome-wide association study (GWAS) summary statistics to identify proteins associated with inherited CRC susceptibility. Proteome-wide association studies (PWAS), protein quantitative trait locus (pQTL) analyses, and genetic colocalization prioritize risk proteins for functional evaluation and drug-target annotation.
 
-## 1. Project Overview
+The study profiled **323 normal colon tissue samples** from the Tennessee Colorectal Polyp Study and BarcUVa-seq studies, quantifying **more than 9,000 proteins** using data-independent acquisition mass spectrometry. Follow-up analyses assess protein expression in colorectal tissues, spatial protein distribution, functional relevance, and potential therapeutic applications.
 
-- **Project ID:**
-- **Project lead:**
-- **Contributors:**
-- **Institution:**
-- **Start date:**
-- **Current status:**
-- **Repository version:**
+## Study overview
 
-## 2. Scientific Background
+[![Study design integrating normal colon proteomics, matched blood genotypes, CRC GWAS, and functional and therapeutic evaluations](Abstract_Figure1.png)](Abstract_Figure1.png)
 
-Describe the scientific background, knowledge gap and motivation.
+**Study design and analytical framework.** Normal colon protein abundance and matched whole-blood genotypes from 323 European-ancestry participants are integrated with CRC GWAS summary statistics using sTF-PWAS, transTF-PWAS, FUSION, and colocalization. Follow-up components include differential protein expression, spatial proteomics, in vitro functional assays, drug-target mapping, and evaluation of therapeutic associations.
 
-## 3. Research Objectives
+## Main findings
 
-Define the research questions, hypotheses and expected outcomes.
+- **41 proteins** were significantly associated with CRC risk after Bonferroni correction, including **12 proteins not previously linked to CRC**.
+- pQTL analyses identified **14 risk proteins**, of which **five** showed strong genetic colocalization with CRC risk signals (**PP.H4 > 0.8**).
+- PWAS or pQTL signals at nominal **P < 0.05** supported **76 previously reported CRC risk genes**.
+- **13 potentially druggable proteins** were linked to **235 candidate therapeutic compounds**. The poster further reports that 11 proteins were targeted by 60 drugs in Phase I or later clinical development, including 11 drugs with approved or investigational cancer indications.
+- Spatial proteomics evaluated **10 promising risk and druggable proteins** across normal colon, adenoma, and carcinoma tissues.
 
-## 4. Input Data
+## Data and analytical workflow
 
-| Dataset | Description | Format | Sample size | Source |
-| ------- | ----------- | ------ | ----------- | ------ |
-| TBD | TBD | TBD | TBD | TBD |
+### Proteomics and genotype preprocessing
 
-## 5. Analytical Workflow
+Protein abundance preprocessing includes low-abundance filtering, median normalization, log2 transformation, and adjustment for technical and biological covariates. The abstract specifies protein batch, tissue preservation, sex, age, five genotype principal components, and 45 probabilistic estimation of expression residuals (PEER) factors.
 
-Describe each analytical stage, including its inputs, methods and outputs.
+Matched whole-blood genotypes were generated using the Multi-Ethnic Global Array (MEGA). The poster describes exclusion of variants with call rate <95%, Hardy-Weinberg equilibrium P < 1 x 10^-6, or imputation quality R2 < 0.3. Approximately five million common variants with minor allele frequency >0.05 were retained for protein-prediction model construction.
 
-## 6. Software and Dependencies
+### Protein prediction and CRC association testing
 
-Document software versions, computational environments and hardware requirements.
+Genetically predicted protein abundance models incorporate susceptible transcription factor occupancy at cis-regulatory elements. The broader framework includes sTF-PWAS, transcription factor-linked trans-variant models (transTF-PWAS), and FUSION.
 
-## 7. Installation and Usage
+The abstract describes separate analyses using two CRC GWAS datasets, with results combined to prioritize risk proteins:
 
-Provide instructions for installing dependencies, configuring parameters and executing the pipeline.
+| GWAS dataset | Cases | Controls |
+|---|---:|---:|
+| European ancestry | 80,774 | 105,298 |
+| Trans-ancestry meta-analysis | 104,346 | 153,998 |
 
-## 8. Quality Control and Validation
+### pQTL analysis and colocalization
 
-Document filtering criteria, statistical thresholds, validation procedures and sensitivity analyses.
+Known CRC GWAS lead variants are tested for associations with protein abundance. Bayesian colocalization evaluates whether protein abundance and CRC susceptibility share a genetic signal, with **PP.H4 > 0.8** used to indicate strong colocalization support.
 
-## 9. Expected Outputs
+### Functional evaluation
 
-Describe output files, formats and interpretation.
+The study framework includes differential protein expression analyses using CPTAC colorectal cancer proteomics and GeoMx spatial proteomics across **150 slides**, comprising 50 each from normal colon, adenoma, and carcinoma tissues. Functional evaluation of selected genes/proteins includes CRISPR-Cas9 and in vitro proliferation, migration, invasion, and colony-formation assays.
 
-## 10. Reproducibility
+### Drug-target annotation and therapeutic evaluation
 
-Document reference datasets, software versions, random seeds, parameters and analytical decisions.
+Risk proteins are mapped to drug-target interactions using **DrugBank, ChEMBL, the Therapeutic Target Database (TTD), and Open Targets**. The poster also describes target trial emulation using the Vanderbilt University Medical Center Synthetic Derivative (VUMC-SD), a resource containing more than 3.5 million electronic health records. The analytical framework uses inverse probability of treatment weighting (IPTW) and Cox proportional hazards models to compare cancer risk between focal-drug and control-drug groups.
 
-## 11. Data Governance
+## Repository contents
 
-Describe data access restrictions, ethical approvals, privacy requirements and permitted data use.
+```text
+PWAS_pQTLs_in_CRC/
+|-- Abstract_Figure1.png   Study design and analytical framework
+|-- code/                 Analysis code directory (currently empty)
+|-- env/                  Environment directory (currently empty)
+|-- res/                  Results and resources directory (currently empty)
+|-- README.md             Project overview
+`-- LICENSE               MIT License
+```
 
-## 12. Known Limitations
+The local `manuscript_text/` directory contains the AACR 2026 abstract and poster used to document the study. This directory is excluded from version control by `.gitignore`.
 
-Document methodological assumptions and limitations.
+## Reproducibility and data access
 
-## 13. References and Citation
+The current repository does not yet include analysis scripts, environment specifications, input datasets, trained protein-prediction models, or result tables. The workflow above describes the study methods; executable reproduction instructions depend on those materials being added.
 
-Provide relevant publications and citation instructions. Update [CITATION.cff](CITATION.cff) for this project.
+Reproducing the analyses requires the tissue proteomics and matched genotype data, CRC GWAS summary statistics, regulatory annotations, and relevant functional and drug-target resources. Spatial proteomics and VUMC-SD data are also needed for the corresponding follow-up analyses. Data access must follow the requirements of the respective cohorts and resources; access instructions are not currently provided in this repository.
 
-## 14. Contact and Support
+## Citation
 
-Provide contact information for technical questions and collaboration.
+Qing Li et al. *Tissue-Based Proteome-Wide Association Study Identifies Novel Risk Proteins and Candidate Drug Targets for Colorectal Cancer*. [AACR 2026 abstract](https://aacrjournals.org/cancerres/article/86/7_Supplement/3607/778827).
+
+## License
+
+Repository code is released under the [MIT License](LICENSE). Access and reuse of external datasets and database content are governed by their respective terms.
+
+## Contact
+
+- Qing Li: [qing.li@vumc.org](mailto:qing.li@vumc.org)
+- Xingyi Guo: [xingyi.guo@vumc.org](mailto:xingyi.guo@vumc.org)
