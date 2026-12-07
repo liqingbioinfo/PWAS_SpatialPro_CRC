@@ -1,0 +1,7 @@
+cff-version: 1.2.0
+message: "This citation describes the template. Replace title, authors and repository URL for each derived project before release."
+type: software
+title: "Bioinformatics Project Template"
+authors:
+  - name: "liqingbioinfo"
+license: MIT

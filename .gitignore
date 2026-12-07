@@ -1,0 +1,59 @@
+# Research data
+/data/*
+!/data/README.md
+
+# Analysis outputs
+/results/*
+!/results/README.md
+
+# Execution logs (preserve the empty folder)
+/logs/*
+!/logs/.gitkeep
+*.log
+
+# Sensitive information
+.env
+.env.*
+/config/local.yaml
+/config/credentials.yaml
+
+# Large bioinformatics files
+*.bam
+*.bai
+*.cram
+*.crai
+*.fastq.gz
+*.fq.gz
+*.vcf
+*.vcf.gz
+*.pgen
+*.pvar
+*.psam
+*.bed
+*.bim
+*.fam
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+
+# R
+.Rhistory
+.RData
+.Rproj.user/
+
+# Workflow intermediate files
+.nextflow/
+.nextflow*
+.snakemake/
+work/
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Explicit exception for reviewed, small, entirely synthetic test fixtures.
+# Never put real participant records or credentials here.
+!/tests/fixtures/synthetic/**

@@ -1,0 +1,29 @@
+# Copy to config/local.yaml for local paths; that file is ignored by Git.
+# This schema is a starting point. No analysis pipeline is implemented yet.
+project:
+  id: "TBD"
+  title: "TBD"
+  lead: "TBD"
+  analysis_type: "TBD"
+
+paths:
+  input_dir: "data"
+  output_dir: "results"
+  log_dir: "logs"
+  sample_sheet: null
+
+reference:
+  organism: null
+  genome_build: null
+  annotation_release: null
+  source_uri: null
+  checksum: null
+
+analysis:
+  random_seed: 42
+  threads: 1
+  # Set thresholds from the analysis plan; do not assume universal QC criteria.
+  parameters: {}
+
+quality_control:
+  criteria: []
