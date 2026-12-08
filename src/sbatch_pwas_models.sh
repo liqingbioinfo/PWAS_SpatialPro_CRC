@@ -23,7 +23,7 @@ set -euo pipefail
 # yaml, DBI and RSQLite before submitting (the same one the TWAS models used).
 # ==============================================================================
 
-SCRIPT_DIR="/data/l2_bioinfo1/liq17/CRC_proteins_2026/src"
+SCRIPT_DIR="/data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/src"
 CONFIG_FILE="${1:?usage: sbatch sbatch_pwas_models.sh <config_crc_protein_*.yaml>}"
 CHROM="${SLURM_ARRAY_TASK_ID:-${2:?pass a chromosome when running outside a job array}}"
 

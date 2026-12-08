@@ -14,12 +14,11 @@
 # with ACAT.
 #
 # Usage
-#   Rscript 7_pwas_cross_cohort_meta.R \
-#     --config ../01_VUMC_colon_protein/config/config_crc_protein_vumc.yaml \
-#     --config ../02_GTEx_colon_protein/config/config_crc_protein_gtex.yaml \
-#     --output-dir /data/l2_bioinfo1/liq17/CRC_proteins_2026/pwas_cross_cohort_meta
-#   ... --gwas-cohort EUR        # one ancestry only (default: all shared ones)
-#   ... --min-r2-global 0.05     # override the per-config model_filter value
+# Rscript 7_pwas_cross_cohort_meta.R 
+# --config ./config/config_crc_protein_vumc.yaml 
+# --config ./config_crc_protein_gtex.yaml 
+# --output-dir /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/pwas_cross_cohort_meta 
+# --gwas-cohort EUR --min-r2-global 0.01
 #
 # IMPORTANT -- never meta-analyse across the EUR and Multi GWAS. Multi contains
 # the EUR samples, so combining them inflates significance. Each GWAS cohort is
