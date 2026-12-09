@@ -3,7 +3,9 @@
 !/data/README.md
 
 # Analysis outputs
-/results/*
+/results/01_VUMC_colon_protein
+/results/02_GTEx_colon_protein
+/results/Archive_202609
 !/results/README.md
 
 # Execution logs (preserve the empty folder)
