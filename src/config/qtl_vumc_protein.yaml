@@ -2,7 +2,7 @@
 # Run from 02_quantitative_trait_loci:
 #   bash hpc_run.sh run /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/src/config/qtl_vumc_protein.yaml --dry-run
 
-COHORT: VUMC_N323_protein
+COHORT: annot_file_imputation_result_MedianNorm_Log2_323
 CHROMS: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22]
 
 PHENOTYPE:
