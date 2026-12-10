@@ -1,0 +1,2 @@
+GWAS_cohort,Cohorts,R2_global_filter,ACAT_source,Genes_in_meta,Genes_in_all_cohorts,Genes_with_all_zscores,Genes_same_zscore_direction,Genes_different_zscore_direction,Significant_bonferroni_0.05,Significant_BH_0.05,Genes_kept_VUMC_N323,Genes_kept_GTEx_N107_TF51
+Multi,VUMC_N323+GTEx_N107_TF51,> 0.01,ACAT_package,2705,411,411,276,135,39,119,2024,1092

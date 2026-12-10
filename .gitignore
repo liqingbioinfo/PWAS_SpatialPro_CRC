@@ -1,11 +1,11 @@
 # Research data
-/data/*
+/data/01_VUMC_colon_protein
+/data/02_GTEx_colon_protein
+/data/Archive_202609
 !/data/README.md
 
 # Analysis outputs
-/results/01_VUMC_colon_protein
-/results/02_GTEx_colon_protein
-/results/Archive_202609
+/results/*
 !/results/README.md
 
 # Execution logs (preserve the empty folder)
