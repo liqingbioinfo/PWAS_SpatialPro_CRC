@@ -3,30 +3,33 @@
 # Verify the source file before using it; the value below is intentionally unchanged.
 
 COHORT: VUMC_N323
-ROOT: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/VUMC_colon_protein/
-PROCESSED: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/VUMC_colon_protein/processed
+ROOT: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/
+PROCESSED: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed
 BUILD: hg38
 gene_annot_file: /data/l2_bioinfo1/liq17/LQ_references/gencode/gencode.v26.annotation.gtf
 CHROMS: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22]
-COVARIATES: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/VUMC_colon_protein/MetaInfo/covariates323.csv
+COVARIATES: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/raw_data_MetaInfo/covariates323.csv
 #LD reference
 smr_ld_eur: /data/l2_bioinfo1/liq17/LQ_references/1KG_hg38/EUR/processed/chr${chrom}.EUR.clean
 smr_ld_all: /data/l2_bioinfo1/liq17/LQ_references/1KG_hg38/ALL/processed/chr${chrom}.ALL.clean
 
 GENOTYPE:
-  plink_prefix: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/VUMC_colon_protein/processed/genotype/processed_merge_5vcfs_T339_E328/nodup/E323/dosage_pfile/CRC_Pro_v2_E323.chr{chrom}.GT.traw
+  plink_prefix: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/genotype/processed_merge_5vcfs_T339_E328/nodup/E323/dosage_pfile/CRC_Pro_v2_E323.chr{chrom}.GT.traw
   build: b38
 
 PHENOTYPES:
   Pro:
     datatype: Protein
-    raw_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/VUMC_colon_protein/processed/protein/annot_file_MedianNorm_Log2_323.csv
-    processed_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/VUMC_colon_protein/processed/protein/annot_file_MedianNorm_Log2_INT_323_rmPEER_INT.csv
-    bed_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/VUMC_colon_protein/processed/protein/GTEx_colon_protein_N107_ProMixNorm_PEER_inverse.tensorqtl.bed.gz
-    output_dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/VUMC_colon_protein/processed/protein/tensorqtls
-    covariates_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/VUMC_colon_protein/MetaInfo/covariates323.csv
+    raw_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/protein/annot_file_MedianNorm_Log2_323.csv
+    processed_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/protein/annot_file_MedianNorm_Log2_INT_323_rmPEER_INT.csv
+    # We use imputed protein files to generate pQTLs
+    imputed_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/protein/annot_file_imputation_result_MedianNorm_Log2_323.csv.bed.gz
+    bed_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/protein/annot_file_imputation_result_MedianNorm_Log2_323_PEER_inverse.tensorqtl.bed.gz
+    output_dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/protein/tensorqtls
+    covariates_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/raw_data_MetaInfo/covariates323.csv
     impute_median: false
     feature_type: gene_tss
+
 
 # Existing association results consumed by PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/src/GT_323_code/TWAS_modelbuilding_202502_addCovPEER1_noinv.R
 PWAS:
@@ -54,10 +57,10 @@ Expr_QTLs:
     tensorqtl_gwasloci_regions: /data/l2_bioinfo1/liq17/CRA_proteins_2026/xQTLs_Genes/GWAS_Loci_Trans_xQTLs/genotype/VUMC_N323_Protein_L275_flank500K 
     # plink2 --pfile $genotype_22chrs --extract bed1 $gwas_leadvar_regions --make-pgen --out $tensorqtl_gwasloci_regions
 #rs72476502;chr1:21427995:G:A
-    tensorqtl_bed_file: /data/l2_bioinfo1/RNA-seq/UVA_CRC_RNA-seq/processed/Expr/463samples_423white_QN.expression.PEER_inverse_tensorqtl.bed.gz
+    tensorqtl_bed_file: 
     tensorqtl_gwasloci_trans_parquet: 
-    lm_cis: /data/l2_bioinfo1/liq17/CRA_proteins_2026/xQTLs_Genes/Protein_QTLs/VUMC/Expr_EUR_ALL_cis_BFsig.csv
-    lm_trans: /data/l2_bioinfo1/liq17/CRA_proteins_2026/xQTLs_Genes/Protein_QTLs/VUMC/Expr_EUR_ALL_trans_BFsig.csv
+    lm_cis: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/xQTLs_Genes/Protein_QTLs/VUMC/Expr_EUR_ALL_cis_BFsig.csv
+    lm_trans: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/xQTLs_Genes/Protein_QTLs/VUMC/Expr_EUR_ALL_trans_BFsig.csv
     coloc:
         qtl_sdY: 1.0
         min_overlap_snps: 50
@@ -66,11 +69,11 @@ Expr_QTLs:
         p2: 0.0001
         p12: 0.00001
     coloc_res: 
-        cis_vumc: /data/l2_bioinfo1/liq17/CRA_proteins_2026/xQTLs_Genes/Protein_QTLs/VUMC/coloc/Expr_EUR_ALL_cis_BFsig.coloc.csv
-        trans_vumc: /data/l2_bioinfo1/liq17/CRA_proteins_2026/xQTLs_Genes/Protein_QTLs/VUMC/coloc/Expr_EUR_ALL_trans_BFsig.coloc.csv
+        cis_vumc: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/xQTLs_Genes/Protein_QTLs/VUMC/coloc/Expr_EUR_ALL_cis_BFsig.coloc.csv
+        trans_vumc: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/xQTLs_Genes/Protein_QTLs/VUMC/coloc/Expr_EUR_ALL_trans_BFsig.coloc.csv
     SMR_res: 
-        cis_trans_vumc: /data/l2_bioinfo1/liq17/CRA_proteins_2026/xQTLs_Genes/Protein_QTLs/VUMC/SMR_HEIDI/SMR_HEIDI.Expr.cis_and_trans.SMR_HEIDI.results.tsv
-    lm_coloc_SMR_res: /data/l2_bioinfo1/liq17/CRA_proteins_2026/xQTLs_Genes/Protein_QTLs/VUMC/Expr_EUR_ALL_cis_trans_BFsig.coloc_smrheidi.csv
+        cis_trans_vumc: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/xQTLs_Genes/Protein_QTLs/VUMC/SMR_HEIDI/SMR_HEIDI.Expr.cis_and_trans.SMR_HEIDI.results.tsv
+    lm_coloc_SMR_res: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/xQTLs_Genes/Protein_QTLs/VUMC/Expr_EUR_ALL_cis_trans_BFsig.coloc_smrheidi.csv
     #!!!!KEEP!!! QTls for lm sig genes
     # Rscript GWAS_leadvar_coloc_SMR/01_LeadVariants_Profile_lm_complete.R --config config/config_cra_vumc.yaml --analysis Expr --cohort ALL
     # Rscript GWAS_leadvar_coloc_SMR/01b_LeadVariants_BF_significant.R --config config/config_cra_vumc.yaml --analysis Expr --cohort ALL
