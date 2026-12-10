@@ -1,0 +1,3 @@
+# renv ignores these when it scans for packages in use
+TWAS_GeneExp_Enrichment/
+example/

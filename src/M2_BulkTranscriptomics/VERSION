@@ -1,0 +1,8 @@
+Frozen snapshot of liqingbioinfo/bioinformatics-project-skills, M2_BulkTranscriptomics (02 QTL, 03 PWAS)
+snapshot date : 2026-12-10
+source commit : FILL IN  (on ACCRE: cd <skills repo> && git rev-parse HEAD)
+Not copied    : examples/ (bundled test genotypes), example/, TWAS_GeneExp_Enrichment/, _original_scripts/, results, .venv
+Rule          : do not edit in place unless the change is project-only; record project-only edits below.
+
+Project-local changes
+(none yet)

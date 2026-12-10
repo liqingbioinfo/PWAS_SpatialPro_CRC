@@ -1,0 +1,22 @@
+# real data, models and results
+results*/
+*.db
+*.traw
+*.csv
+*.tsv
+*.xlsx
+*.txt.gz
+*.pgen
+*.pvar
+*.psam
+# local-only
+_local_original/
+.Rhistory
+.Rproj.user/
+TWAS_GeneExp_Enrichment/*.txt
+phs*.txt
+# renv: commit renv.lock, renv/activate.R, renv/settings.json and .Rprofile; not the installed library
+renv/library/
+renv/local/
+renv/staging/
+renv/cellar/

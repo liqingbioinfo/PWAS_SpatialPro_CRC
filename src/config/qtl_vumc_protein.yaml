@@ -1,0 +1,66 @@
+# M2/02 QTL config for the VUMC protein cohort (N=323), built from config_crc_protein_vumc.yaml.
+# Starts from PHENOTYPES.Pro.imputed_file (already normalized + imputed, tensorQTL-style BED) and runs
+#   stage 1 (read, align to genotype IDs) -> stage 2 (PEER) -> stage 3 (remove covariates + PEER factors,
+#   then rank inverse-normal) -> stage 4 (filter, map INT residuals) -> stage 5 (BED for tensorQTL).
+# Run from the 02_quantitative_trait_loci folder:
+#   bash hpc_run.sh run /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/src/config/qtl_vumc_protein.yaml --dry-run
+# Stage 6 is not needed here if you run tensorQTL yourself on the BED; hpc_run.sh `run` also launches it.
+
+COHORT: VUMC_N323_protein
+BUILD: hg38
+CHROMS: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22]
+
+PHENOTYPE:
+  modality: protein
+  # PHENOTYPES.Pro.imputed_file: tab-delimited BED-like (#chr start end phenotype_id + samples), already imputed
+  input_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/protein/annot_file_imputation_result_MedianNorm_Log2_323.csv.bed.gz
+  delimiter: tab                     # the file name says .csv but the content is a BED; change to comma if the header is comma-separated
+  feature_id_column: phenotype_id    # check the header: zcat FILE | head -c 300
+  drop_columns: ["#chr", start, end] # coordinate columns, not samples (adjust to the header you see)
+  sample_id:
+    keep_fields: null
+    separator: "-"
+    map_file: null                   # only if the sample labels differ from the genotype IIDs (.psam)
+    map_from_column: null
+    map_to_column: null
+  subject_list_file: null
+  min_observed_fraction: 0           # already imputed
+  normalization: none                # already MedianNorm + log2 (and imputed); INT is applied after residualization
+
+COVARIATES:
+  # PHENOTYPES.Pro.covariates_file / top-level COVARIATES
+  file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/raw_data_MetaInfo/covariates323.csv
+  id_column: SUBJID                  # TODO check: head -2 covariates323.csv (name of the sample-ID column)
+  columns: [SEX, AGE, PC1, PC2, PC3, PC4, PC5]   # TODO set to the covariate columns you want removed
+
+HIDDEN_FACTORS:
+  method: peer
+  n_factors: null                    # null: sample-size rule (323 samples -> 60 PEER factors); set e.g. 30 to match the old run
+  iterations: 1000
+  peertool: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/src/peertool   # TODO: put the path from src/peertool.path (or 'peertool' if on PATH)
+
+RESIDUALS:
+  input: full
+  min_residual_df: 30
+  inverse_normal: true               # writes .residuals.int.csv
+
+FILTER_IMPUTE:
+  max_missing: 0                     # input is already imputed
+  min_observed: 0
+  method: median
+  use_int_residuals: true            # BED = covariate/PEER-adjusted, inverse-normalized residuals
+
+FEATURE_POSITIONS:
+  source: file                       # keep the TSS already in the imputed BED
+  positions_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/protein/annot_file_imputation_result_MedianNorm_Log2_323.csv.bed.gz
+  chrom_prefix: chr
+
+QTL:
+  # combined chr1-22 pfile (used for ID overlap + chromosome naming; tensorQTL stage 6 uses {chrom} only if per-chromosome files exist)
+  genotype_perchr: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/genotype/processed_merge_5vcfs_T339_E328/nodup/E323/dosage_pfile/chr1_22/CRC_Pro_v2_E323.chr1_22
+  cis: {window: 1000000, maf_threshold: 0.01, nperm: 10000, seed: 20250209, fdr: 0.05}
+  trans: {pval_threshold: 1.0e-5, maf_threshold: 0.05, batch_size: 20000, cis_window: 5000000}
+
+OUTPUT:
+  dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/protein/qtl_02
+  bed_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/protein/annot_file_imputation_result_MedianNorm_Log2_323_PEER_inverse.tensorqtl.bed.gz   # = PHENOTYPES.Pro.bed_file

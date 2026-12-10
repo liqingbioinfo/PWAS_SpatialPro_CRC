@@ -22,12 +22,12 @@ PHENOTYPES:
     datatype: Protein
     raw_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/protein/annot_file_MedianNorm_Log2_323.csv
     processed_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/protein/annot_file_MedianNorm_Log2_INT_323_rmPEER_INT.csv
+    impute_median: false
     # We use imputed protein files to generate pQTLs
     imputed_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/protein/annot_file_imputation_result_MedianNorm_Log2_323.csv.bed.gz
     bed_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/protein/annot_file_imputation_result_MedianNorm_Log2_323_PEER_inverse.tensorqtl.bed.gz
     output_dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/protein/tensorqtls
     covariates_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/raw_data_MetaInfo/covariates323.csv
-    impute_median: false
     feature_type: gene_tss
 
 

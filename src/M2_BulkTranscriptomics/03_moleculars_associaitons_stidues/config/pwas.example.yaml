@@ -1,0 +1,86 @@
+# PWAS config (protein-weighted association; works for any molecular phenotype whose features map to genes:
+# protein, expression, ...). Copy, replace the /path/to/ placeholders, then run stages 1-4 (see ../README.md).
+# As shipped it points at the 02_quantitative_trait_loci example, so the models are built from the same
+# phenotype and genotypes that 02 mapped. Run scripts from this folder. Relative paths are relative to it.
+# No credentials and no data in this file.
+
+COHORT: Example_protein_N107
+BUILD: hg38                          # genotype, GTF and GWAS must share it
+gene_annot_file: /path/to/gencode.gtf       # GENCODE-style GTF (gene lines, or transcript/exon lines) on BUILD
+CHROMS: [22]                         # the bundled example genotypes are chromosome 22 only; use 1..22 for a real run
+# PATH_REMAP: {/cluster/prefix/: /local/prefix/}   # optional: run the same config on another machine
+
+GENOTYPE:
+  # PLINK 2 pgen/pvar/psam (or bed/bim/fam) prefix per chromosome; stage 1 exports it to .traw
+  plink_prefix: ../02_quantitative_trait_loci/examples/Example.chr{chrom}.rs.hg38
+  build: hg38
+
+PWAS:
+  model_prefix: Example_protein_N107_PWAS
+  output_dir: results/pwas/Example_protein_N107            # git-ignored
+  # Phenotype = the 02 stage-3 residual matrix (features x samples; NA allowed, each protein is fitted on its
+  # own observed samples). Any features x samples table with the feature ID in column 1 works.
+  residuals_file: ../02_quantitative_trait_loci/results/Example_protein_N107/3_residuals/Example_protein_N107.residuals.csv
+
+  genotype:
+    traw_template: results/pwas/Example_protein_N107/genotype/Example.chr{chrom}.traw   # written by stage 1
+    sample_id_mode: auto             # exact IID, then PLINK's FID_IID form
+    # The example variant IDs are composite ("rs123;chr22_10572884_G_A"): field 1 is the rsID SPrediXcan keys
+    # on, field 2 the internal variant key. Leave all three unset when the ID column is already a bare rsID.
+    snp_id_separator: ";"
+    snp_id_rsid_field: 1
+    snp_id_varid_field: 2
+    missing_genotype: drop           # drop | mean_impute
+    require_rsid: true               # SPrediXcan keys on rsID; variants without one are dropped
+
+  # gencode: features are gene symbols or Ensembl IDs. mapping_file: features need a lookup table
+  # (e.g. UniProt entry name -> gene); then set file, feature_column, gene_id_column, gene_name_column.
+  feature_mapping:
+    mode: gencode
+
+  # Genotype-ID <-> phenotype-ID table; the same column twice when the IDs are identical.
+  sample_map:
+    file: ../02_quantitative_trait_loci/examples/Example_protein_N107_AgeSexGenoPCs.csv
+    protein_id_column: SUBJID
+    genotype_id_column: SUBJID
+    drop_unmapped: true
+
+  # Optional: restrict the elastic net to an rsID allow-list (e.g. variants in regulatory annotations).
+  # snp_filter_rsid_file: /path/to/allowed_variants.tsv       # {chrom} is supported
+  # snp_filter_rsid_column: SNP                               # column name or 1-based index
+
+  model:
+    maf: 0.05
+    n_times: 3                       # repeats of the cross-validation
+    n_k_folds: 10
+    cis_window: 1000000              # +/- the strand-aware TSS
+    alpha: 0.5                       # elastic-net mixing
+    seed: 20250209
+    min_common_samples: 80           # proteins with fewer observed donors are skipped (100 for a full cohort)
+    min_cis_snps: 2
+
+  # chromosomes: [22]                # defaults to CHROMS
+
+  model_filter:
+    min_R2_global: 0.01              # keep a protein model only if its cross-validated R2 exceeds this; "off" disables
+
+  association:                       # stage 4: model DB x GWAS summary statistics
+    spredixcan: /path/to/MetaXcan/software/SPrediXcan.py
+    python_bin: python               # the environment that carries MetaXcan
+    output_dir: results/pwas/Example_protein_N107/SPrediXcan
+    meta_gene_column: gene_name      # stage 5 join key across cohorts
+    snp_column: RSID
+    effect_allele_column: A1
+    non_effect_allele_column: A2
+    beta_column: BETA
+    pvalue_column: P
+    verbosity: 1
+    skip_existing: true
+    expected_gwas_files: 22          # chromosome files per GWAS; the example genotypes cover one
+    throw: false                     # true: SPrediXcan re-raises errors with a traceback
+    gwas:                            # one entry per GWAS ancestry; stage 5 meta-analyses each separately
+      - name: EUR
+        dir: /path/to/gwas_by_chromosome/EUR
+        pattern: '^EUR_GWAS[.]chr([1-9]|1[0-9]|2[0-2])[.]rsid[.]txt[.]gz$'
+    # result_files:                  # optional explicit stage-5 inputs; default <association.output_dir>/<model_prefix>.<GWAS>.PWAS.csv
+    #   EUR: /path/to/Example_protein_N107_PWAS.EUR.PWAS.csv
