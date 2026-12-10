@@ -2,7 +2,7 @@
 #SBATCH --job-name=hidden_factors
 #SBATCH --error=%x-%j.error
 #SBATCH --out=%x-%j.out
-#SBATCH --mem=20G
+#SBATCH --mem=40G
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=1
