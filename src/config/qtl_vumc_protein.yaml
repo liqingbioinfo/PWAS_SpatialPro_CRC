@@ -15,14 +15,14 @@ PHENOTYPE:
   # PHENOTYPES.Pro.imputed_file: tab-delimited BED-like (#chr start end phenotype_id + samples), already imputed
   input_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/protein/annot_file_imputation_result_MedianNorm_Log2_323.csv.bed.gz
   delimiter: tab                     # the file name says .csv but the content is a BED; change to comma if the header is comma-separated
-  feature_id_column: phenotype_id    # check the header: zcat FILE | head -c 300
+  feature_id_column: gene_id         # header: #chr start end gene_id <samples>
   drop_columns: ["#chr", start, end] # coordinate columns, not samples (adjust to the header you see)
   sample_id:
-    keep_fields: null
-    separator: "-"
-    map_file: null                   # only if the sample labels differ from the genotype IIDs (.psam)
-    map_from_column: null
-    map_to_column: null
+    keep_fields: null                # keep labels as-is: 264 of 323 .psam IIDs do not follow ID_..._ID, so trimming collides
+    separator: "_"
+    map_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/src/metadata/ProIDs_MapTo_GenoIDs.csv
+    map_from_column: ProteinSampleIDs
+    map_to_column: GenotypeIDInVCF
   subject_list_file: null
   min_observed_fraction: 0           # already imputed
   normalization: none                # already MedianNorm + log2 (and imputed); INT is applied after residualization
@@ -30,14 +30,14 @@ PHENOTYPE:
 COVARIATES:
   # PHENOTYPES.Pro.covariates_file / top-level COVARIATES
   file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/raw_data_MetaInfo/covariates323.csv
-  id_column: SUBJID                  # TODO check: head -2 covariates323.csv (name of the sample-ID column)
-  columns: [SEX, AGE, PC1, PC2, PC3, PC4, PC5]   # TODO set to the covariate columns you want removed
+  id_column: ProteinSampleIDs
+  columns: [SexEncoded, AgeImputedMedian, PC1, PC2, PC3, PC4, PC5]
 
 HIDDEN_FACTORS:
   method: peer
   n_factors: null                    # null: sample-size rule (323 samples -> 60 PEER factors); set e.g. 30 to match the old run
   iterations: 1000
-  peertool: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/src/peertool   # TODO: put the path from src/peertool.path (or 'peertool' if on PATH)
+  peertool: /data/l2_bioinfo1/liq17/biosoft/bin/peertool   # from src/peertool.path
 
 RESIDUALS:
   input: full
@@ -63,4 +63,4 @@ QTL:
 
 OUTPUT:
   dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/protein/qtl_02
-  bed_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/protein/annot_file_imputation_result_MedianNorm_Log2_323_PEER_inverse.tensorqtl.bed.gz   # = PHENOTYPES.Pro.bed_file
+  bed_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/protein/annot_file_imputation_result_MedianNorm_Log2_323_PEER_inverse_M2.tensorqtl.bed.gz   # M2 output; not the existing PHENOTYPES.Pro.bed_file

@@ -128,7 +128,7 @@ def main():
     if source == "file":
         pos = pd.read_csv(input_path(cfg, "FEATURE_POSITIONS.positions_file"), sep="\t", dtype=str)
         # a tensorQTL-style BED (#chr/start/end/phenotype_id, optionally followed by sample columns) is accepted as is
-        pos = pos.rename(columns={"#chr": "chr", "#chrom": "chr", "chrom": "chr", "phenotype_id": "feature_id"})
+        pos = pos.rename(columns={"#chr": "chr", "#chrom": "chr", "chrom": "chr", "phenotype_id": "feature_id", "gene_id": "feature_id"})
         pos = pos[[c for c in ("feature_id", "chr", "start", "end") if c in pos.columns]]
         need = {"feature_id", "chr", "start", "end"}
         if not need <= set(pos.columns):
