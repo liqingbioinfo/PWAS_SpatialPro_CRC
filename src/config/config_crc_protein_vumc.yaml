@@ -108,3 +108,5 @@ Expr_QTLs:
     # bash GWAS_leadvar_coloc_SMR/GWAS_leadvar_run_SMR_HEIDI.sh --config config/config_cra_vumc.yaml --analysis Expr
     # Rscript GWAS_leadvar_coloc_SMR/01d_LeadVariants_BF_significant_coloc_smrheidi.R --config config/config_cra_vumc.yaml --analysis Expr
 
+Expr_genes_cisQTLs:
+    tensorqtl_genes_cis_parquet: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/protein/qtl_02/6_qtl/annot_file_imputation_result_MedianNorm_Log2_323.cis_qtl.chr{chrom}.txt.gz

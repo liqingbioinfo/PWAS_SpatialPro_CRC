@@ -3,7 +3,7 @@
 # Mirrors GWAS_leadvar_SMR_HEIDI_inputs.R: this script writes per-gene files and a manifest;
 # smr_heidi_run.sh then runs SMR and HEIDI from the manifest.
 #
-# Rscript Omics_coloc_SMR/smr_heidi_inputs.R --config config/config_crc_protein_vumc.yaml --qtl FILE_OR_DIR [options]
+# Rscript Omics_coloc_SMR/smr_heidi_inputs.R --config config/config_crc_protein_vumc.yaml [--qtl FILE_OR_DIR] [options]
 #   Input options are the same as coloc.R (--sig_genes, --gwas_cohort, --gwas_dir, --gtf, --p_threshold,
 #   --flank_bp, --outdir). Extra options: --plink2_bin plink2  --smr_min_overlap 3  --heidi_min_m 3
 #   Default outdir: Omics_coloc_SMR/smr_heidi
@@ -153,7 +153,6 @@ main <- function(args = commandArgs(trailingOnly = TRUE)) {
     progress("smr_heidi_inputs.R started; R ", getRversion(), "; PID ", Sys.getpid())
     if (any(args %in% c("-h", "--help"))) { cat(omics_usage, "\n"); return(invisible(NULL)) }
     opt <- parse_options(args, c(omics_options, smr_options))
-    if (is.null(opt[["qtl"]])) stop("--qtl is required\n", omics_usage)
     run_smr_inputs(opt)
 }
 

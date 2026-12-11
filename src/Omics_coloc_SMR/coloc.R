@@ -1,7 +1,7 @@
 #!/usr/bin/env Rscript
 # Colocalisation between TWAS-significant genes and a cis-QTL source, one test per gene.
 #
-# Rscript Omics_coloc_SMR/coloc.R --config config/config_crc_protein_vumc.yaml --qtl FILE_OR_DIR
+# Rscript Omics_coloc_SMR/coloc.R --config config/config_crc_protein_vumc.yaml [--qtl FILE_OR_DIR]
 #
 # Inputs (paths default to the config; override with the options below):
 #   TWAS csv     gene, gene_name, pvalue, zscore, effect_size
@@ -66,6 +66,17 @@ parse_variant <- function(x) {
 }
 
 resolve_qtl_files <- function(path) {
+    # Per-chromosome QTL files (Expr_genes_cisQTLs): {chrom} is expanded to chr1..chr22,
+    # and only the files that exist are used. Missing chromosomes are reported, not fatal.
+    if (grepl("{chrom}", path, fixed = TRUE)) {
+        chroms <- as.character(1:22)
+        candidates <- vapply(chroms, function(k) gsub("{chrom}", k, path, fixed = TRUE), character(1))
+        present <- file.exists(candidates)
+        progress("Per-chromosome QTL files found: ", sum(present), "/22")
+        if (any(!present)) progress("No QTL file for chr: ", paste(chroms[!present], collapse = ", "))
+        if (!any(present)) stop("No per-chromosome QTL files match: ", path)
+        return(candidates[present])
+    }
     if (dir.exists(path)) {
         files <- list.files(path, "[.]parquet$", full.names = TRUE, recursive = TRUE)
     } else if (file.exists(path)) {
@@ -263,7 +274,7 @@ run_one <- function(row, g, q, settings, gwas_counts) {
 
 
 omics_usage <- paste(
-    "Usage: Rscript Omics_coloc_SMR/coloc.R --config CONFIG --qtl FILE_OR_DIR",
+    "Usage: Rscript Omics_coloc_SMR/coloc.R --config CONFIG [--qtl FILE_OR_DIR]",
     "  [--sig_genes CSV] [--gwas_cohort EUR] [--gtf GTF] [--p_threshold P]",
     "  [--flank_bp BP] [--qtl_sdY SD] [--outdir DIR]")
 
@@ -410,7 +421,10 @@ omics_inputs <- function(opt) {
     settings$min_overlap_snps <- as.integer(settings$min_overlap_snps)
     settings$batch_size <- as.integer(settings$batch_size)
 
-    qtl_files <- resolve_qtl_files(opt[["qtl"]])
+    # --qtl overrides the config; by default use the per-chromosome cis-QTL files in the config.
+    qtl_path <- opt[["qtl"]] %||% cfg$Expr_genes_cisQTLs$tensorqtl_genes_cis_parquet
+    if (is.null(qtl_path)) stop("No cis-QTL source: pass --qtl or set Expr_genes_cisQTLs$tensorqtl_genes_cis_parquet")
+    qtl_files <- resolve_qtl_files(qtl_path)
     progress("QTL source: ", paste(qtl_files, collapse = "; "))
     qtl_ids <- unique(gene_key(unlist(lapply(qtl_files, read_phenotype_ids))))
     progress("QTL phenotypes: ", length(qtl_ids))
@@ -492,7 +506,6 @@ main <- function(args = commandArgs(trailingOnly = TRUE)) {
     progress("coloc.R started; R ", getRversion(), "; PID ", Sys.getpid())
     if (any(args %in% c("-h", "--help"))) { cat(omics_usage, "\n"); return(invisible(NULL)) }
     opt <- parse_options(args, omics_options)
-    if (is.null(opt[["qtl"]])) stop("--qtl is required\n", omics_usage)
     run_omics_coloc(opt)
 }
 

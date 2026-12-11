@@ -35,13 +35,23 @@ The existing `config/config_crc_protein_vumc.yaml` is used as-is. Its GWAS, TWAS
 | Input | Default source (config) | Option |
 |---|---|---|
 | TWAS genes (`gene`, `gene_name`, `pvalue`, `zscore`, `effect_size`) | `PWAS$association$result_files$EUR` | `--sig_genes` |
-| cis-QTL pairs (tensorQTL parquet; `phenotype_id` = Ensembl ID, `variant_id` = `rsID;chr_pos_REF_ALT`) | none | `--qtl` (required; file, directory or tensorQTL prefix) |
+| cis-QTL pairs, one file per chromosome (`phenotype_id` = Ensembl ID, `variant_id` = `rsID;chr_pos_REF_ALT`) | `Expr_genes_cisQTLs$tensorqtl_genes_cis_parquet`, with `{chrom}` expanded to chr1–chr22 | `--qtl` (optional override: a file, a directory or a tensorQTL prefix) |
 | GWAS (one file per chromosome) | `GWAS_SS` entry `EUR`: `dir` + `pattern` | `--gwas_cohort`, `--gwas_dir` |
 | Gene annotation (symbol to Ensembl ID, TSS) | `gene_annot_file` | `--gtf` |
 
 Gene selection: no p-value filter by default, so every TWAS gene is tested. `--p_threshold P` restricts the run to `pvalue < P`. Every gene keeps a row in the output, with the reason in `map_status` or `coloc_status` if it was not tested.
 
 ## Coloc
+
+On ACCRE, no options are needed. The cis-QTL files, TWAS file, GWAS files and GTF all come from the config:
+
+```sh
+Rscript Omics_coloc_SMR/coloc.R --config config/config_crc_protein_vumc.yaml
+```
+
+The cis-QTL files are read per chromosome from `Expr_genes_cisQTLs`. The log reports how many of chr1–chr22 have a file, and names any that are missing. Genes on a missing chromosome are recorded as `gene_not_in_qtl_source`.
+
+Local test run (your computer, where the config paths do not exist), with the local copies:
 
 ```sh
 Rscript Omics_coloc_SMR/coloc.R --config config/config_crc_protein_vumc.yaml \
@@ -59,11 +69,13 @@ Rscript Omics_coloc_SMR/coloc.R --config config/config_crc_protein_vumc.yaml \
 
 Step 1, preparation:
 
+On ACCRE:
+
 ```sh
-Rscript Omics_coloc_SMR/smr_heidi_inputs.R --config config/config_crc_protein_vumc.yaml \
-    --qtl <cis parquet> --sig_genes <TWAS csv> --gwas_dir <GWAS dir> --gtf <gene GTF> \
-    --plink2_bin plink2
+Rscript Omics_coloc_SMR/smr_heidi_inputs.R --config config/config_crc_protein_vumc.yaml --plink2_bin plink2
 ```
+
+`plink2` must be on PATH, or give its full path to `--plink2_bin`.
 
 - Per gene, the instrument (target SNP) is the harmonised cis SNP with the smallest QTL P value. The probe sits at the gene TSS, and `cis-wind` = flank / 1000 kb.
 - GWAS frequencies come from the FRQ column when numeric, otherwise from the cohort LD panel (`smr_ld_eur` in the config).
