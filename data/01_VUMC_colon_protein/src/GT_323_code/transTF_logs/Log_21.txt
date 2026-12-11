@@ -1,0 +1,490 @@
+[1] "21"
+Unique number of protein names mapped to Ensembl: 9121
+Number of genes to be analyzed: 93
+[1] "Variantes in genotype after MAF 78315"
+Loading required package: future
+- The project is out-of-sync -- use `renv::status()` for details.
+- The project is out-of-sync -- use `renv::status()` for details.
+1 / 93 
+WRB | 30 | YY1, SIN3A, SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+2 selected groups.
+
+ selected groups with p < 0.05.
+
+2 / 93 
+PDXK | 30 | YY1, SIN3A, SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+No groups selected.
+3 / 93 
+BACH1 | 26 | SOX9, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN 
+5 selected groups.
+
+ATF2 selected groups with p < 0.05.
+
+cis variants 133 transTF variants 3 make up to total 136 .
+
+[1] "Samples for BACH1 is 316"
+                                                               
+             "BACH1"              "BACH1"                "0.5" 
+                                                               
+"0.0563375492804305"                  "1" "0.0629015995132249" 
+                  s0                                           
+                 "0"                   NA                   NA 
+                                                               
+                  NA                   NA                   NA 
+4 / 93 
+DSCR3 | 30 | YY1, SIN3A, SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+No groups selected.
+5 / 93 
+TMPRSS2 | 25 | SOX9, E2F3, ATF2, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC 
+No groups selected.
+6 / 93 
+NCAM2 | 8 | RAD21, USF1, SOX2, CNOT3, ELF1, ETV5, EP300, JUND 
+No groups selected.
+7 / 93 
+SYNJ1 | 30 | YY1, SIN3A, SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+No groups selected.
+8 / 93 
+C21orf2 | 30 | YY1, SIN3A, SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+9 selected groups.
+
+ATF2 selected groups with p < 0.05.
+
+cis variants 415 transTF variants 3 make up to total 418 .
+
+[1] "Samples for C21orf2 is 321"
+                                                                     
+             "C21orf2"              "C21orf2"                  "0.5" 
+                                                                     
+  "0.0755233506612009"                   "32"   "0.0482950871628911" 
+                   s31                                               
+                  "35"    "0.104465110676552"    "0.108424220149146" 
+                                                                     
+   "0.233701391893278"    "0.117597064507896" "2.74639359496062e-10" 
+9 / 93 
+URB1 | 30 | YY1, SIN3A, SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+No groups selected.
+10 / 93 
+MCM3AP | 30 | YY1, SIN3A, SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+No groups selected.
+11 / 93 
+ICOSLG | 3 | NIPBL, USF1, SOX2 
+1 selected groups.
+
+ selected groups with p < 0.05.
+
+12 / 93 
+CBR3 | 30 | YY1, SIN3A, SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+No groups selected.
+13 / 93 
+PDE9A | 24 | YY1, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, ETS2, IRF1, NIPBL, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+No groups selected.
+14 / 93 
+TRPM2 | 30 | YY1, SIN3A, SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+2 selected groups.
+
+ selected groups with p < 0.05.
+
+15 / 93 
+LTN1 | 30 | YY1, SIN3A, SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+No groups selected.
+16 / 93 
+SCAF4 | 28 | YY1, SIN3A, SOX9, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+No groups selected.
+17 / 93 
+PSMG1 | 30 | YY1, SIN3A, SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+No groups selected.
+18 / 93 
+PCNT | 29 | YY1, SIN3A, SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+7 selected groups.
+
+ selected groups with p < 0.05.
+
+19 / 93 
+CRYZL1 | 30 | YY1, SIN3A, SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+6 selected groups.
+
+E2F3, VDR selected groups with p < 0.05.
+
+cis variants 250 transTF variants 44 make up to total 294 .
+
+[1] "Samples for CRYZL1 is 323"
+                                                                     
+              "CRYZL1"               "CRYZL1"                  "0.5" 
+                                                                     
+  "0.0304680212161385"                   "13"   "0.0258804937690203" 
+                   s12                                               
+                  "29"   "0.0403568968467738"    "0.102926422240577" 
+                                                                     
+     "0.1602314195085"    "0.038911245912167" "0.000361717174532185" 
+20 / 93 
+SOD1 | 30 | YY1, SIN3A, SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+No groups selected.
+21 / 93 
+CSTB | 30 | YY1, SIN3A, SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+No groups selected.
+22 / 93 
+S100B | 10 | NR1H2, RAD21, NIPBL, REPIN1, USF1, SOX2, ELF1, ETV5, EP300, JUND 
+No groups selected.
+23 / 93 
+APP | 28 | YY1, SIN3A, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+No groups selected.
+24 / 93 
+ITGB2 | 30 | YY1, SIN3A, SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+2 selected groups.
+
+ selected groups with p < 0.05.
+
+25 / 93 
+HMGN1 | 30 | YY1, SIN3A, SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+8 selected groups.
+
+ selected groups with p < 0.05.
+
+26 / 93 
+COL6A1 | 30 | YY1, SIN3A, SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+No groups selected.
+27 / 93 
+COL6A2 | 23 | YY1, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+No groups selected.
+28 / 93 
+CBR1 | 30 | YY1, SIN3A, SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+3 selected groups.
+
+ selected groups with p < 0.05.
+
+29 / 93 
+PFKL | 30 | YY1, SIN3A, SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+No groups selected.
+30 / 93 
+SON | 30 | YY1, SIN3A, SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+12 selected groups.
+
+ selected groups with p < 0.05.
+
+31 / 93 
+ATP5J | 30 | YY1, SIN3A, SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+No groups selected.
+32 / 93 
+MX1 | 27 | SIN3A, SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+No groups selected.
+33 / 93 
+MX2 | 16 | PAF1, NR1H2, IRF1, NIPBL, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A 
+No groups selected.
+34 / 93 
+GART | 30 | YY1, SIN3A, SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+No groups selected.
+35 / 93 
+COL18A1 | 22 | VDR, CBX3, PAF1, NR1H2, RAD21, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, ELF1, ETV5, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+6 selected groups.
+
+ selected groups with p < 0.05.
+
+36 / 93 
+SLC19A1 | 30 | YY1, SIN3A, SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+2 selected groups.
+
+ selected groups with p < 0.05.
+
+37 / 93 
+ABCG1 | 21 | VDR, CBX3, PAF1, NR1H2, RAD21, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN 
+5 selected groups.
+
+ selected groups with p < 0.05.
+
+38 / 93 
+ATP5O | 30 | YY1, SIN3A, SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+7 selected groups.
+
+ selected groups with p < 0.05.
+
+39 / 93 
+LSS | 26 | SIN3A, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+1 selected groups.
+
+ selected groups with p < 0.05.
+
+40 / 93 
+NRIP1 | 22 | CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+No groups selected.
+41 / 93 
+TRAPPC10 | 28 | YY1, SIN3A, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+No groups selected.
+42 / 93 
+HSPA13 | 30 | YY1, SIN3A, SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+1 selected groups.
+
+ selected groups with p < 0.05.
+
+43 / 93 
+HLCS | 30 | YY1, SIN3A, SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+No groups selected.
+44 / 93 
+CCT8 | 30 | YY1, SIN3A, SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+2 selected groups.
+
+ selected groups with p < 0.05.
+
+45 / 93 
+SLC5A3 | 7 | RAD21, ELF1, ETV5, CEBPB, CDX2, EP300, JUND 
+No groups selected.
+46 / 93 
+PTTG1IP | 29 | YY1, SIN3A, SOX9, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+8 selected groups.
+
+PAF1 selected groups with p < 0.05.
+
+cis variants 453 transTF variants 44 make up to total 497 .
+
+[1] "Samples for PTTG1IP is 323"
+                                                                     
+             "PTTG1IP"              "PTTG1IP"                  "0.5" 
+                                                                     
+  "0.0442545036818265"                   "14"   "0.0490418423361361" 
+                   s13                                               
+                  "15" "0.000742720386966467"   "0.0397823933535194" 
+                                                                     
+  "0.0647379622562554"  "0.00518624087389445"    "0.196725492254882" 
+47 / 93 
+TTC3 | 30 | YY1, SIN3A, SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+No groups selected.
+48 / 93 
+PKNOX1 | 30 | YY1, SIN3A, SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+No groups selected.
+49 / 93 
+SUMO3 | 29 | YY1, SIN3A, SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+No groups selected.
+50 / 93 
+NDUFV3 | 30 | YY1, SIN3A, SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+2 selected groups.
+
+ selected groups with p < 0.05.
+
+51 / 93 
+RRP1 | 30 | YY1, SIN3A, SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+1 selected groups.
+
+ selected groups with p < 0.05.
+
+52 / 93 
+TMEM50B | 30 | YY1, SIN3A, SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+No groups selected.
+53 / 93 
+CLDN8 | 3 | ETV5, EP300, JUND 
+No groups selected.
+54 / 93 
+SLC37A1 | 30 | YY1, SIN3A, SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+5 selected groups.
+
+ selected groups with p < 0.05.
+
+55 / 93 
+RWDD2B | 30 | YY1, SIN3A, SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+3 selected groups.
+
+ selected groups with p < 0.05.
+
+56 / 93 
+PRDM15 | 28 | SIN3A, SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+No groups selected.
+57 / 93 
+C21orf59 | 30 | YY1, SIN3A, SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+No groups selected.
+58 / 93 
+RIPK4 | 30 | YY1, SIN3A, SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+No groups selected.
+59 / 93 
+WDR4 | 30 | YY1, SIN3A, SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+No groups selected.
+60 / 93 
+JAM2 | 8 | RAD21, USF1, SOX2, CEBPB, CDX2, JUND, POLR2A, HNF4A 
+1 selected groups.
+
+ selected groups with p < 0.05.
+
+61 / 93 
+PCBP3 | 22 | VDR, CBX3, PAF1, NR1H2, RAD21, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+1 selected groups.
+
+ selected groups with p < 0.05.
+
+62 / 93 
+FAM3B | 15 | NR1H2, RAD21, ETS2, IRF1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, EP300, JUND, POLR2A, HNF4A 
+1 selected groups.
+
+ selected groups with p < 0.05.
+
+63 / 93 
+UBE2G2 | 30 | YY1, SIN3A, SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+1 selected groups.
+
+ selected groups with p < 0.05.
+
+64 / 93 
+CXADR | 30 | YY1, SIN3A, SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+No groups selected.
+65 / 93 
+ADARB1 | 28 | YY1, SIN3A, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+No groups selected.
+66 / 93 
+MRPS6 | 29 | YY1, SIN3A, SOX9, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+5 selected groups.
+
+VDR selected groups with p < 0.05.
+
+cis variants 270 transTF variants 36 make up to total 306 .
+
+[1] "Samples for MRPS6 is 323"
+                                                               
+             "MRPS6"              "MRPS6"                "0.5" 
+                                                               
+"0.0226094774989901"                  "1"  "0.042841931702942" 
+                  s0                                           
+                 "0"                   NA                   NA 
+                                                               
+                  NA                   NA                   NA 
+67 / 93 
+U2AF1 | 10 | NR1H2, RAD21, CNOT3, SMC3, EP300, JUND, POLR2A, HNF4A, MYC, JUN 
+No groups selected.
+68 / 93 
+RUNX1 | 10 | RAD21, ETS2, IRF1, NIPBL, USF1, SOX2, ELF1, ETV5, POLR2A, HNF4A 
+3 selected groups.
+
+NIPBL selected groups with p < 0.05.
+
+cis variants 329 transTF variants 239 make up to total 568 .
+
+[1] "Samples for RUNX1 is 175"
+                                                                                
+            "RUNX1"             "RUNX1"               "0.5" "0.156322339564436" 
+                                                         s0                     
+                "1" "0.191071323139438"                 "0"                  NA 
+                                                                                
+                 NA                  NA                  NA                  NA 
+69 / 93 
+TFF2 | 25 | ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+No groups selected.
+70 / 93 
+GABPA | 30 | YY1, SIN3A, SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+No groups selected.
+71 / 93 
+TFF3 | 22 | VDR, PAF1, NR1H2, RAD21, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN 
+No groups selected.
+72 / 93 
+IL10RB | 29 | YY1, SIN3A, SOX9, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+No groups selected.
+73 / 93 
+CHAF1B | 28 | YY1, SIN3A, SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+No groups selected.
+74 / 93 
+DYRK1A | 30 | YY1, SIN3A, SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+5 selected groups.
+
+ selected groups with p < 0.05.
+
+75 / 93 
+MORC3 | 30 | YY1, SIN3A, SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+1 selected groups.
+
+ selected groups with p < 0.05.
+
+76 / 93 
+RRP1B | 30 | YY1, SIN3A, SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+14 selected groups.
+
+ selected groups with p < 0.05.
+
+77 / 93 
+DIP2A | 30 | YY1, SIN3A, SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+No groups selected.
+78 / 93 
+PWP2 | 16 | NR1H2, RAD21, ETS2, IRF1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, EP300, JUND, POLR2A, HNF4A, MYC, JUN 
+No groups selected.
+79 / 93 
+ITSN1 | 30 | YY1, SIN3A, SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+1 selected groups.
+
+ selected groups with p < 0.05.
+
+80 / 93 
+CLIC6 | 11 | NR1H2, RAD21, IRF1, NIPBL, USF1, SOX2, CNOT3, EP300, JUND, POLR2A, HNF4A 
+No groups selected.
+81 / 93 
+AGPAT3 | 30 | YY1, SIN3A, SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+10 selected groups.
+
+ selected groups with p < 0.05.
+
+82 / 93 
+BRWD1 | 30 | YY1, SIN3A, SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+10 selected groups.
+
+VDR, PAF1 selected groups with p < 0.05.
+
+cis variants 362 transTF variants 80 make up to total 442 .
+
+[1] "Samples for BRWD1 is 241"
+                                                                  
+              "BRWD1"               "BRWD1"                 "0.5" 
+                                                                  
+  "0.106555137785807"                   "2"    "0.11940458307939" 
+                   s1                                             
+                  "1" "-0.0109526067324611" "0.00995247935002607" 
+                                                                  
+"0.00280609355849504"  "0.0294710230797475" "0.00756127627483281" 
+83 / 93 
+DNAJC28 | 30 | YY1, SIN3A, SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+2 selected groups.
+
+SIN3A selected groups with p < 0.05.
+
+cis variants 230 transTF variants 22 make up to total 252 .
+
+[1] "Samples for DNAJC28 is 206"
+                                                                  
+            "DNAJC28"             "DNAJC28"                 "0.5" 
+                                                                  
+  "0.211287191874128"                   "7"   "0.135116217348897" 
+                   s6                                             
+                  "5" "-0.0157455614302306"  "0.0252803711360645" 
+                                                                  
+ "0.0246438423210222" "0.00354245938166607"   "0.395432025027928" 
+84 / 93 
+MRPL39 | 30 | YY1, SIN3A, SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+No groups selected.
+85 / 93 
+USP25 | 27 | YY1, SIN3A, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+1 selected groups.
+
+ selected groups with p < 0.05.
+
+86 / 93 
+ZBTB21 | 30 | YY1, SIN3A, SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+No groups selected.
+87 / 93 
+B3GALT5 | 20 | E2F3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CDX2, EP300, POLR2A, HNF4A, MYC 
+No groups selected.
+88 / 93 
+POFUT2 | 30 | YY1, SIN3A, SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+No groups selected.
+89 / 93 
+DOPEY2 | 30 | YY1, SIN3A, SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+No groups selected.
+90 / 93 
+C2CD2 | 27 | SIN3A, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+No groups selected.
+91 / 93 
+PAXBP1 | 30 | YY1, SIN3A, SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+1 selected groups.
+
+ selected groups with p < 0.05.
+
+92 / 93 
+USP16 | 30 | YY1, SIN3A, SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, REPIN1, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+9 selected groups.
+
+ selected groups with p < 0.05.
+
+93 / 93 
+BACE2 | 27 | SOX9, E2F3, ATF2, VDR, CBX3, PAF1, NR1H2, RAD21, SP1, ETS2, IRF1, NIPBL, USF1, SOX2, CNOT3, SMC3, ELF1, ETV5, CEBPB, CDX2, EP300, JUND, POLR2A, HNF4A, MYC, JUN, MAX 
+No groups selected.
+
