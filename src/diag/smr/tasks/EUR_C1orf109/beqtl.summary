@@ -1,0 +1,11 @@
+cis-window:	2000Kb
+trans-window:	1000Kb
+p-value threshold of trans:	5.000000e-08
+p-value threshold of others:	1.000000e-05
+
+cis region is indicated by [Chr, Start bp, End bp, nsnp];
+trans region is indicated by <Chr, Start bp, End bp, nsnp>;
+the number of other SNPs selected is indicated by (NumSNPs beyond cis and trans).
+
+{ProbeID, ProbeChr, ProbeBP}	[Chr,cis_startBP,cis_endBP,NumSNPs]	<Chr,trans_startBP,trans_endBP,NumSNPs>	(NumSNPs)
+{C1orf109,1,37692249}	[1,37192291,38192212,2125]	<>	()

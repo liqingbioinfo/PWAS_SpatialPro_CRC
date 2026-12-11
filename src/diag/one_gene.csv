@@ -1,0 +1,2 @@
+gene,gene_name,zscore,effect_size,pvalue,var_g,pred_perf_r2,pred_perf_pval,pred_perf_qval,n_snps_used,n_snps_in_cov,n_snps_in_model,R2_global,r_squared_global
+C1orf109,C1orf109,-7.416302363868064,-3.2410952953599623,1.2043537779741068e-13,0.0001164591471827125,0.0212091153793473,0.0179003744184534,NA,2,2,2,-0.0153071480323028,-0.145633496762755

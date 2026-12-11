@@ -1,0 +1,2 @@
+Chr	ProbeID	GeneticDistance	ProbeBp	Gene	Orientation	PathOfEsd
+1	C1orf109	0	37692249	ENSG00000116922	+	/v5000/data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/src/diag/smr/tasks/EUR_C1orf109/eqtl.esd
