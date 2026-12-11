@@ -18,6 +18,23 @@ The study profiled **323 normal colon tissue samples** from the Tennessee Colore
 - **13 potentially druggable proteins** were linked to **235 candidate therapeutic compounds**. The poster further reports that 11 proteins were targeted by 60 drugs in Phase I or later clinical development, including 11 drugs with approved or investigational cancer indications.
 - Spatial proteomics evaluated **10 promising risk and druggable proteins** across normal colon, adenoma, and carcinoma tissues.
 
+## Current analyses (updated 2026-12-11)
+
+### VUMC protein PWAS (non-imputed protein)
+- **Input:** non-imputed, median-normalized log2 protein matrix for the 323 VUMC samples.
+- **PEER:** computed on the complete-case matrix, with proteins that have any missing values removed. 
+- **PWAS model code:** `/data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/src/GT_323_code/` .
+
+### VUMC protein cis-QTL analysis (imputed protein)
+- **Input:** imputed protein BED, `annot_file_imputation_result_MedianNorm_Log2_323.csv.bed.gz`. Sample labels are genotype IDs. N = 323.
+- **Covariates:** sex, age, and PC1-PC5, from `src/metadata/covariates323_genoIDs.csv`.
+- **Hidden factors:** PEER via peertool, with the sample-size rule (60 factors for N = 323). The alternative is 30, which the earlier run used. Final choice to confirm.
+- **Pipeline:** stages 1-6 in `src/M2_BulkTranscriptomics/02_quantitative_trait_loci/`. Config: `src/config/qtl_vumc_protein.yaml`. Run records: `src/hpc_runs/`.
+- **Mapping:** cis window 1 Mb, MAF >= 0.01, 10,000 permutations, FDR 0.05. Trans was not run.
+- **Output:** `data/01_VUMC_colon_protein/processed/protein/qtl_02/` on the HPC. Results are not in git. Summary: [to fill in].
+
+Note that the two analyses use different PEER inputs. The PWAS uses the complete-case, non-imputed matrix, and the cis-QTL run uses the imputed matrix.
+
 ## Data and analytical workflow
 
 ### Proteomics and genotype preprocessing
