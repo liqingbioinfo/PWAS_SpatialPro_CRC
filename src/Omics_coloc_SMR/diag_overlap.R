@@ -7,7 +7,7 @@ lo <- as.numeric(a[4]); hi <- as.numeric(a[5])
 gwas <- sprintf("/data/l2_bioinfo1/liq17/Cancer_GWAS_SS/CRC_GWAS_SS/Metal_202608/GC_Final/processed/EUR/rsid_annotated_CHRPOS/final_gc_maf0.01_CRC_EUR_META_1.chr%s.chrpos.rsid.assoc.dosage.gz", chr)
 comp <- function(x) chartr("ACGT", "TGCA", x)
 
-q <- fread(qfile)
+q <- as.data.table(arrow::read_parquet(qfile, col_select = c("phenotype_id", "variant_id")))
 q <- q[sub("\\.[0-9]+$", "", phenotype_id) == gene]
 v <- tstrsplit(sub("^[^;]+;", "", q$variant_id), ":", fixed = TRUE)
 q[, `:=`(SNP = tolower(sub(";.*$", "", variant_id)), CHR = sub("^chr", "", v[[1]]),
