@@ -351,7 +351,7 @@ resolve_genes <- function(sig, gtf, qtl_ids) {
     cand <- gtf[gene_name %in% sig$gene_name]
     hits <- cand[gene_id %in% qtl_ids]
     per_symbol <- hits[, .(n_qtl_ids = data.table::uniqueN(gene_id)), by = gene_name]
-    first <- hits[!duplicated(gene_name), .(gene_name, gene_id, chrom, tss)]
+    first <- hits[!duplicated(gene_name), .(gene_name, gene_id, chrom, tss, strand)]
     map <- merge(data.table::data.table(gene_name = unique(sig$gene_name)), first,
                  by = "gene_name", all.x = TRUE, sort = FALSE)
     map <- merge(map, per_symbol, by = "gene_name", all.x = TRUE, sort = FALSE)
@@ -413,6 +413,9 @@ omics_inputs <- function(opt) {
     }
     if (!nrow(sig)) stop("No TWAS genes selected")
 
+    # qtl_sdY = 1 by default: the QTL phenotype is the PEER-residual, inverse-normal (INT) protein
+    # file from config/qtl_vumc_protein.yaml (RESIDUALS inverse_normal: true), so its SD is about 1.
+    # Override with --qtl_sdY or the config key only if the QTL phenotype changes.
     settings <- utils::modifyList(list(qtl_sdY = 1, min_overlap_snps = 50L,
         batch_size = 250000L, p1 = 1e-4, p2 = 1e-4, p12 = 1e-5),
         cfg$Expr_QTLs$coloc %||% list())

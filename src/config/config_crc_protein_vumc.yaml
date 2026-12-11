@@ -79,6 +79,8 @@ Expr_QTLs:
     lm_cis: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/xQTLs_Genes/Protein_QTLs/VUMC/Expr_EUR_ALL_cis_BFsig.csv
     lm_trans: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/xQTLs_Genes/Protein_QTLs/VUMC/Expr_EUR_ALL_trans_BFsig.csv
     coloc:
+        # qtl_sdY = 1: the QTL phenotype is the PEER-residual, inverse-normal (INT) transformed protein file
+        # from config/qtl_vumc_protein.yaml (RESIDUALS inverse_normal: true), so its SD is about 1.
         qtl_sdY: 1.0
         min_overlap_snps: 50
         batch_size: 250000

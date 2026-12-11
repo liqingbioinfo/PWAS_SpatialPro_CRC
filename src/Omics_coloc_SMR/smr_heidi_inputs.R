@@ -117,11 +117,13 @@ smr_prepare <- function(row, g, inp) {
         Beta = m$aligned_beta, se = m$SE_q, p = m$P_q)
     data.table::fwrite(e[order(Bp, SNP)], esd, sep = "\t", quote = FALSE, na = "NA")
 
-    # BESD probe list: probe at the gene TSS, gene reported by Ensembl ID.
+    # BESD probe list: probe at the GTF TSS (gene end for minus-strand genes), gene reported by
+    # Ensembl ID, orientation taken from the GTF strand.
     flist <- file.path(task_dir, "eqtl.flist")
+    orientation <- if (identical(row$strand, "-")) "-" else "+"
     data.table::fwrite(data.table::data.table(Chr = as.integer(chrom), ProbeID = row$gene_name,
         GeneticDistance = 0, ProbeBp = as.integer(round(row$tss)), Gene = gene_key(row$gene_id),
-        Orientation = "+", PathOfEsd = normalizePath(esd, winslash = "/", mustWork = FALSE)),
+        Orientation = orientation, PathOfEsd = normalizePath(esd, winslash = "/", mustWork = FALSE)),
         flist, sep = "\t", quote = FALSE, na = "NA")
 
     smr_status_row("prepared", smr_n_overlap = n_overlap, smr_n_ld = nrow(m),

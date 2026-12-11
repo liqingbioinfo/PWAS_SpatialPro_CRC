@@ -61,7 +61,7 @@ Rscript Omics_coloc_SMR/coloc.R --config config/config_crc_protein_vumc.yaml \
 ```
 
 - Each gene is tested in TSS ± `--flank_bp` (default 500000).
-- GWAS sample sizes come from the config: N_case, N_control and N_total, with s = N_case / N_total. The GWAS is treated as case-control, and the QTL side as quantitative with `qtl_sdY` (1.0 from config). The per-gene output records the cohort values in `coloc_gwas_N_case`, `coloc_gwas_N_control`, `coloc_gwas_N_total` and `coloc_gwas_s`.
+- GWAS sample sizes come from the config: N_case, N_control and N_total, with s = N_case / N_total. The GWAS is treated as case-control, and the QTL side as quantitative with `qtl_sdY` (1.0 from config). The QTL phenotype is the PEER-residual, inverse-normal (INT) protein file from `config/qtl_vumc_protein.yaml` (`RESIDUALS: inverse_normal: true`), so its SD is about 1 and sdY = 1 is justified. Check that the per-protein SD in that file is close to 1 before changing this value. The per-gene output records the cohort values in `coloc_gwas_N_case`, `coloc_gwas_N_control`, `coloc_gwas_N_total` and `coloc_gwas_s`.
 - Priors and `min_overlap_snps` come from `Expr_QTLs$coloc` in the config: p1 = 1e-4, p2 = 1e-4, p12 = 1e-5, min overlap 50.
 - Output: `Omics_coloc_SMR/results/omics_coloc_EUR_cis.coloc.csv` (or `--outdir`), one row per TWAS gene.
 
