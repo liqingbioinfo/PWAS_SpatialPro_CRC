@@ -43,6 +43,7 @@
 *.bed
 *.bim
 *.fam
+*.gtf
 
 # Python
 __pycache__/
