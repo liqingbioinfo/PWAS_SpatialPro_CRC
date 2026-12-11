@@ -3,6 +3,7 @@
 /data/02_GTEx_colon_protein
 /data/Archive_202609
 !/data/README.md
+!/data/01_VUMC_colon_protein/src
 
 # Analysis outputs
 /results/*
@@ -12,6 +13,10 @@
 /logs/*
 !/logs/.gitkeep
 *.log
+
+# SLURM outputs
+*.error
+*.out
 
 # Sensitive information
 .env
