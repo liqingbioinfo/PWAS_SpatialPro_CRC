@@ -13,6 +13,23 @@ COVARIATES: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_prote
 smr_ld_eur: /data/l2_bioinfo1/liq17/LQ_references/1KG_hg38/EUR/processed/chr${chrom}.EUR.clean
 smr_ld_all: /data/l2_bioinfo1/liq17/LQ_references/1KG_hg38/ALL/processed/chr${chrom}.ALL.clean
 
+
+GWAS_SS:
+- name: EUR
+  N_case: 99260
+  N_control: 1119512
+  N_total: 1218772
+  lead_variants: /data/l2_bioinfo1/liq17/Cancer_GWAS_SS/CRC_GWAS_SS/Metal_202608/GC_Final/processed/CRC_GWAS_Clumping/EUR_plus_MULTI_loci_20261025/CRC_238signals_plus_additional_EUR_MULTI_loci.csv
+  dir: /data/l2_bioinfo1/liq17/Cancer_GWAS_SS/CRC_GWAS_SS/Metal_202608/GC_Final/processed/EUR/rsid_annotated_CHRPOS/
+  pattern: '^final_gc_maf0.01_CRC_EUR_META_1[.]chr([1-9]|1[0-9]|2[0-2])[.]chrpos[.]rsid[.]assoc[.]dosage[.]gz$'
+- name: Multi
+  N_case: 132261
+  N_control: 1752398
+  N_total: 1884659
+  lead_variants: /data/l2_bioinfo1/liq17/Cancer_GWAS_SS/CRC_GWAS_SS/Metal_202608/GC_Final/processed/CRC_GWAS_Clumping/EUR_plus_MULTI_loci_20261025/CRC_238signals_plus_additional_EUR_MULTI_loci.csv
+  dir: /data/l2_bioinfo1/liq17/Cancer_GWAS_SS/CRC_GWAS_SS/Metal_202608/GC_Final/processed/Multi/rsid_annotated_CHRPOS/
+  pattern: '^final_gc_maf0.01_CRC_Multi_META_1[.]chr([1-9]|1[0-9]|2[0-2])[.]chrpos[.]rsid[.]assoc[.]dosage[.]gz$'
+
 GENOTYPE:
   plink_prefix: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/genotype/processed_merge_5vcfs_T339_E328/nodup/E323/dosage_pfile/CRC_Pro_v2_E323.chr{chrom}.GT.traw
   build: b38
