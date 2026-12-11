@@ -5,7 +5,8 @@
 # bash Omics_coloc_SMR/smr_heidi_run.sh --manifest <outdir>/smr_heidi_manifest_EUR.tsv [--smr_bin smr]
 #
 # Options (defaults match smr_heidi_inputs.R / the existing pipeline):
-#   --smr_bin smr (or env SMR_BIN)  --thread_num 8  --peqtl_smr 5e-8  --peqtl_heidi 1.57e-3
+#   --smr_bin PATH (or env SMR_BIN; default: ACCRE smr 1.4.2 build, same as GWAS_leadvar_run_SMR_HEIDI.sh)
+#   --thread_num 8  --peqtl_smr 5e-8  --peqtl_heidi 1.57e-3
 #   --heidi_mtd 1  --heidi_min_m 3  --heidi_max_m 20  --ld_lower 0.05  --ld_upper 0.9
 #   --maf 0.01  --diff_freq 0.20  --diff_freq_prop 0.05
 #
@@ -17,7 +18,7 @@ set -uo pipefail
 
 declare -A opt=(
     [manifest]=""
-    [smr_bin]="${SMR_BIN:-smr}"
+    [smr_bin]="${SMR_BIN:-/data/l2_bioinfo1/liq17/biosoft/smr-1.4.2-linux-x86_64/smr}"
     [thread_num]=8
     [peqtl_smr]=5e-8
     [peqtl_heidi]=1.57e-3
