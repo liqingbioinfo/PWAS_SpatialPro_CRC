@@ -44,3 +44,34 @@ case "$MODE" in
     "$PY" 6_qtl_map.py --config "$CFG" --mode cis_fdr ;;
   *) echo "usage: bash hpc_run.sh toy | example [--dry-run] | run CONFIG [--dry-run]"; exit 1 ;;
 esac
+
+
+### Run 2026/12/10, Interactive
+# module load python/3.12.4 arrow
+# cd /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/src/M2_BulkTranscriptomics/02_quantitative_trait_loci
+# rm -rf .venv
+# bash setup_env.sh
+# .venv/bin/python -c "import pyarrow, tensorqtl; print('ok')"
+
+# CFG=/data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/src/config/qtl_vumc_protein.yaml
+# PY=.venv/bin/python
+# GT=/data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/genotype/processed_merge_5vcfs_T339_E328/nodup/E323/dosage_pfile
+
+# # stages 1
+# .venv/bin/python 1_prepare_phenotype.py --config $CFG
+
+# # stages 2-5
+# sbatch 2_hidden_factors.sh
+# squeue -u $USER
+
+# for s in 3_residualize 4_filter_impute 5_phenotype_bed; do
+  # $PY $s.py --config $CFG || exit 1
+# done
+
+# # stage 6: cis per chromosome, then FDR
+# for C in $(seq 1 22); do
+  # $PY 6_qtl_map.py --config $CFG --mode cis --chrom $C || exit 1
+# done
+# $PY 6_qtl_map.py --config $CFG --mode cis_fdr
+
+
