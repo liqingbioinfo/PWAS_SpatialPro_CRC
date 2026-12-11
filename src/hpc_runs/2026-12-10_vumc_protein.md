@@ -50,8 +50,7 @@ $PY 6_qtl_map.py --config $CFG --mode cis_fdr
 
 ## Notes
 - `hpc_run.sh run` reruns stages 1–5, including PEER, then runs cis and FDR. Use the explicit commands above to run stage 6 only.
-- The per-chromosome `sed` edit was made on ACCRE only. The repo config needs the same `genotype_perchr` value before it is committed.
+- Per-chromosome genotype files were already present at `dosage_pfile/CRC_Pro_v2_E323.chr{chrom}`, so the plink2 split is not needed. `genotype_perchr` points there directly.
 
 ## Open items
 - `n_factors`: 60 (current) or 30 (old run, per the config comment).
-- Repo config `genotype_perchr` still has the `{chrom}` TODO comment; update after the split.

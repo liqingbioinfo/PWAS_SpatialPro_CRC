@@ -42,8 +42,7 @@ FEATURE_POSITIONS:
   chrom_prefix: chr
 
 QTL:
-  # TODO: needs a {chrom} placeholder once per-chromosome pgen files exist
-  genotype_perchr: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/genotype/processed_merge_5vcfs_T339_E328/nodup/E323/dosage_pfile/chr1_22/CRC_Pro_v2_E323.chr1_22
+  genotype_perchr: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/genotype/processed_merge_5vcfs_T339_E328/nodup/E323/dosage_pfile/CRC_Pro_v2_E323.chr{chrom}
   cis: {window: 1000000, maf_threshold: 0.01, nperm: 10000, seed: 20250209, fdr: 0.05}
   trans: {pval_threshold: 1.0e-5, maf_threshold: 0.05, batch_size: 20000, cis_window: 5000000}
 
