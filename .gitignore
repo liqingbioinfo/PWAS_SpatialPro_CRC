@@ -8,6 +8,7 @@
 /data/02_GTEx_colon_protein/*
 /data/Archive_202609/*
 !/data/README.md
+!/data/02_GTEx_colon_protein/GTEx_download
 
 # Analysis outputs
 /results/*
