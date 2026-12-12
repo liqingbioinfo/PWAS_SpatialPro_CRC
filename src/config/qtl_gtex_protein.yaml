@@ -1,0 +1,53 @@
+# M2 QTL config: GTEx protein cohort (N=107), colon.
+# Same layout and cis/trans parameters as qtl_vumc_protein.yaml, so the two cohorts are comparable.
+# Run from 02_quantitative_trait_loci:
+#   bash hpc_run.sh run /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/src/config/qtl_gtex_protein.yaml --dry-run
+
+COHORT: GTEx_N107
+CHROMS: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22]
+
+PHENOTYPE:
+  modality: protein
+  # Full GTEx protein matrix, features x donors, NAs intact (stage 1b output_full_file).
+  input_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/protein/02_GTEx_colon_protein_N107.csv
+  delimiter: comma
+  feature_id_column: gene_name
+  drop_columns: [gene_id, chr, start, end]
+  min_observed_fraction: 0
+  normalization: none
+
+COVARIATES:
+  file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/genotype/02_GTEx_colon_protein_N107_AgeSexGenoPCs.csv
+  id_column: SUBJID
+  columns: [SEX, AGE, PC1, PC2, PC3, PC4, PC5]
+
+HIDDEN_FACTORS:
+  method: peer
+  n_factors: null                  # null = sample-size rule; check the value the rule gives for N=107
+  iterations: 1000
+  peertool: /data/l2_bioinfo1/liq17/biosoft/bin/peertool
+
+RESIDUALS:
+  input: full
+  min_residual_df: 30
+  inverse_normal: false            # GTEx matrix is normalised upstream by eGTEx; no INT in this pipeline
+
+FILTER_IMPUTE:
+  max_missing: 0.10                # fraction of donors; features above it are dropped (as in the existing GTEx QTL, maxmiss10)
+  min_observed: 0
+  method: median                   # features at or below max_missing are median-filled
+  use_int_residuals: false
+
+FEATURE_POSITIONS:
+  source: file
+  positions_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/protein/02_GTEx_colon_protein_N107.csv
+  chrom_prefix: chr
+
+QTL:
+  genotype_perchr: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/genotype/GTEx_v9_Colon_Protein_N107/GTEx_v9_N107.snp.bi.hwe.maf005.rmdup.chr{chrom}.rs
+  cis: {window: 1000000, maf_threshold: 0.01, nperm: 10000, seed: 20250209, fdr: 0.05}
+  trans: {pval_threshold: 1.0e-5, maf_threshold: 0.05, batch_size: 20000, cis_window: 5000000}
+
+OUTPUT:
+  dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/protein/qtl_02
+  bed_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/protein/02_GTEx_colon_protein_N107_PEER_M2.tensorqtl.bed.gz
