@@ -55,12 +55,12 @@ Matched whole-blood genotypes were generated using the Multi-Ethnic Global Array
 
 Genetically predicted protein abundance models incorporate susceptible transcription factor occupancy at cis-regulatory elements. The broader framework includes sTF-PWAS, transcription factor-linked trans-variant models (transTF-PWAS), and FUSION.
 
-The abstract describes separate analyses using two CRC GWAS datasets, with results combined to prioritize risk proteins:
+Separate analyses use two CRC GWAS datasets, with results combined to prioritize risk proteins. Counts below are from the current config (`config_crc_protein_vumc.yaml`, Metal_202608 meta-analysis):
 
 | GWAS dataset | Cases | Controls |
 |---|---:|---:|
-| European ancestry | 80,774 | 105,298 |
-| Trans-ancestry meta-analysis | 104,346 | 153,998 |
+| European ancestry | 99,260 | 1,119,512 |
+| Trans-ancestry meta-analysis | 132,261 | 1,752,398 |
 
 ### pQTL analysis and colocalization
 
