@@ -33,7 +33,15 @@ The study profiled **323 normal colon tissue samples** from the Tennessee Colore
 - **Mapping:** cis window 1 Mb, MAF >= 0.01, 10,000 permutations, FDR 0.05. Trans was not run.
 - **Output:** `data/01_VUMC_colon_protein/processed/protein/qtl_02/` on the HPC. Results are not in git. Summary: [to fill in].
 
-Note that the two analyses use different PEER inputs. The PWAS uses the complete-case, non-imputed matrix, and the cis-QTL run uses the imputed matrix.
+### Colocalisation and SMR/HEIDI for TWAS genes (`Omics_coloc_SMR`)
+- **Input:** TWAS genes from `CRC_MedianNorm_323_EUR_CRC.TWAS.csv`, with no p-value filter. Cis-QTLs from the tensorQTL pairs files `annot_file_imputation_result_MedianNorm_Log2_323.cis_qtl_pairs.chr{1-22}.parquet`. EUR CRC GWAS (N = 1,218,772; 99,260 cases).
+- **Region:** TSS ± 500 kb, with the strand-aware TSS taken from GENCODE v26.
+- **Colocalisation:** `coloc.abf`, with the GWAS as case-control and the QTL as quantitative with sdY = 1, because the QTL phenotype is inverse-normal residuals. Priors p1 = p2 = 1e-4 and p12 = 1e-5. At least 50 overlapping SNPs are required.
+- **SMR/HEIDI:** the instrument is the smallest-P cis SNP. SMR 1.4.2, cis-window 500 kb, p-threshold 5e-8, HEIDI with 3–20 SNPs.
+- **Scripts:** `Omics_coloc_SMR/coloc.R`, `smr_heidi_inputs.R`, `smr_heidi_run.sh`. Config: `config/config_crc_protein_vumc.yaml`.
+- **Status (2026-12-11):** checked on one gene (C1orf109), which gives 2,162 overlapping SNPs after harmonisation. The full coloc run and SMR/HEIDI run are not yet complete.
+
+Note that the two cis-QTL-based analyses use different PEER inputs. The PWAS uses the complete-case, non-imputed matrix, and the cis-QTL run uses the imputed matrix.
 
 ## Data and analytical workflow
 
