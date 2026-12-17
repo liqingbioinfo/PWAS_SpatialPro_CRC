@@ -9,7 +9,8 @@
 /data/02_GTEx_colon_protein/processed/pwas_TF51SNP
 /data/Archive_202609/*
 !/data/README.md
-!/data/02_GTEx_colon_protein/GTEx_download
+!/data/02_GTEx_colon_protein/GTEx_download/*
+/data/02_GTEx_colon_protein/Colon.allpairs_nobsGE72.txt.gz
 
 # Analysis outputs
 /results/*

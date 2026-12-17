@@ -1,5 +1,6 @@
 # M2 QTL config: GTEx protein cohort (N=107), colon.
 # Same layout and cis/trans parameters as qtl_vumc_protein.yaml, so the two cohorts are comparable.
+# Complete-case proteins only: no imputation (GTEx has ~107 donors and ~17% missing values).
 # Run from 02_quantitative_trait_loci:
 #   bash hpc_run.sh run /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/src/config/qtl_gtex_protein.yaml --dry-run
 
@@ -8,7 +9,7 @@ CHROMS: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 
 
 PHENOTYPE:
   modality: protein
-  # Full GTEx protein matrix, features x donors, NAs intact (stage 1b output_full_file).
+  # Full GTEx protein matrix for the 107-donor cohort, features x donors, NAs intact (stage 1b output_full_file).
   input_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/protein/02_GTEx_colon_protein_N107.csv
   delimiter: comma
   feature_id_column: gene_name
@@ -23,7 +24,7 @@ COVARIATES:
 
 HIDDEN_FACTORS:
   method: peer
-  n_factors: null                  # null = sample-size rule; check the value the rule gives for N=107
+  n_factors: null                  # null = sample-size rule; check the value it resolves to for N=107
   iterations: 1000
   peertool: /data/l2_bioinfo1/liq17/biosoft/bin/peertool
 
@@ -33,9 +34,9 @@ RESIDUALS:
   inverse_normal: false            # GTEx matrix is normalised upstream by eGTEx; no INT in this pipeline
 
 FILTER_IMPUTE:
-  max_missing: 0.10                # fraction of donors; features above it are dropped (as in the existing GTEx QTL, maxmiss10)
+  max_missing: 0                   # complete-case only: a feature is kept only if observed in all donors
   min_observed: 0
-  method: median                   # features at or below max_missing are median-filled
+  method: median                   # not applied when max_missing is 0 (no features have values to fill)
   use_int_residuals: false
 
 FEATURE_POSITIONS:
@@ -50,4 +51,4 @@ QTL:
 
 OUTPUT:
   dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/protein/qtl_02
-  bed_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/protein/02_GTEx_colon_protein_N107_PEER_M2.tensorqtl.bed.gz
+  bed_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/protein/02_GTEx_colon_protein_N107_complete_M2.tensorqtl.bed.gz
