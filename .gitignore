@@ -5,7 +5,8 @@
 !/data/01_VUMC_colon_protein/src/GT_323_code/
 /data/SpatialProteomics/
 /data/spatial_project_nCounter/
-/data/02_GTEx_colon_protein/*
+/data/02_GTEx_colon_protein/processed/genotype
+/data/02_GTEx_colon_protein/processed/pwas_TF51SNP
 /data/Archive_202609/*
 !/data/README.md
 !/data/02_GTEx_colon_protein/GTEx_download

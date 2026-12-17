@@ -1,0 +1,65 @@
+# Worked example: pQTLs in GTEx (eGTEx) colon proteomics, 107 donors of European ancestry.
+# Translated in 2026-12 from config_crc_protein_gtex.yaml (QTL part only; the PWAS / S-PrediXcan blocks
+# belong with the TWAS/PWAS workflows). Values are the original analysis values; paths are placeholders.
+# GTEx individual-level data are controlled access (dbGaP phs000424): never commit the data themselves.
+
+COHORT: GTEx_colon_protein_N107
+BUILD: hg38
+CHROMS: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22]
+
+# examples/gtex_cohort_covariates.py builds the cohort (protein AND genotype AND EUR) and its covariates
+GTEX_COHORT:
+  protein_file: /path/to/GTEX_V11/egtex/proteomics/pQTL_Input.Colon_20250215.protein_normalized.tsv
+  subject_phenotypes_file: /path/to/GTEX_V9/GTEx_Analysis_2021-02-11_v9_Annotations_SubjectPhenotypesDS.txt
+  dbgap_subject_phenotypes_file: /path/to/GTEX_V8/phs000424.v8.pht002742.v8.p2.c1.GTEx_Subject_Phenotypes.GRU.txt
+  genotype_pcs_file: /path/to/GTEX_V9/genotype_pcs/GTEx_v9_N944.chr1_22.PCA.eigenvec
+  genotype_header_file: /path/to/GTEX_V9/vcf_head.txt        # VCF #CHROM line: genotyped donor IDs
+  pc_columns: [PC1, PC2, PC3, PC4, PC5]
+  sample_id_keep_fields: 2
+  race_column: RACE
+  race_value: 3                      # 3 = White in the GTEx dbGaP data dictionary
+  subject_list_out: /path/to/results/GTEx_colon_protein_N107/GTEx_N107_subjects.txt
+  covariates_out: /path/to/results/GTEx_colon_protein_N107/GTEx_N107_AgeSexGenoPCs.csv
+
+PHENOTYPE:
+  modality: protein
+  input_file: /path/to/GTEX_V11/egtex/proteomics/pQTL_Input.Colon_20250215.protein_normalized.tsv
+  feature_id_column: gene_name
+  drop_columns: [gene_id, chr, start, end]
+  sample_id: {keep_fields: 2, separator: "-"}     # GTEX-17KNJ-1826-SM-DMJ5X -> GTEX-17KNJ
+  subject_list_file: /path/to/results/GTEx_colon_protein_N107/GTEx_N107_subjects.txt
+  min_observed_fraction: 0.0
+  # Already normalized by eGTEx (per-protein standardized, clipped at +/-2.62). Verified NOT a rank INT.
+  # Re-normalizing would be wrong, so: none.
+  normalization: none
+
+COVARIATES:
+  file: /path/to/results/GTEx_colon_protein_N107/GTEx_N107_AgeSexGenoPCs.csv
+  id_column: SUBJID
+  columns: [SEX, AGE, PC1, PC2, PC3, PC4, PC5]
+
+HIDDEN_FACTORS:
+  method: peer                       # original run; n_factors null -> 15 for 107 donors (GTEx rule)
+  n_factors: null
+  iterations: 1000
+
+RESIDUALS:
+  input: full                        # 7,774 proteins, 17.3% missing; 4,129 complete
+  min_residual_df: 30
+
+FILTER_IMPUTE:                       # original: --max-missing 0.10 --method median (min_observed 100)
+  max_missing: 0.10
+  min_observed: 100
+  method: median
+
+FEATURE_POSITIONS:
+  source: gtf_tss                    # features are gene symbols; resolved against GENCODE directly
+  gtf: /path/to/gencode/gencode.v26.annotation.gtf
+
+QTL:
+  genotype_perchr: /path/to/genotype/GTEx_v9_Colon_Protein_N107/GTEx_v9_N107.snp.bi.hwe.maf005.rmdup.chr{chrom}.rs
+  cis: {window: 1000000, maf_threshold: 0.0, nperm: 10000, fdr: 0.05}
+  trans: {pval_threshold: 1.0e-5, maf_threshold: 0.05, batch_size: 20000, cis_window: 5000000}
+
+OUTPUT:
+  dir: /path/to/results/GTEx_colon_protein_N107/qtl

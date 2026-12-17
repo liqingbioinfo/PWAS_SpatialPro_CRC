@@ -1,0 +1,79 @@
+# QTL mapping config: one file per cohort x molecular phenotype. Copy, replace the /path/to/
+# placeholders, then run stages 1-6 (see ../README.md). Only INPUT files are named here; every derived
+# file goes to OUTPUT.dir/<stage>/<COHORT>.* automatically. No credentials, no data in this file.
+
+COHORT: MyCohort_Colon_Expr          # used in every output file name
+BUILD: hg38                          # genotype, GTF and positions must share it
+CHROMS: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22]
+# PATH_REMAP: {/cluster/prefix/: /local/prefix/}   # optional: run the same config on another machine
+
+# ---- stage 1 -------------------------------------------------------------------------------------
+PHENOTYPE:
+  modality: expression               # expression | protein | splicing | apa | methylation | other (label)
+  input_file: /path/to/phenotype_matrix.tsv     # features x samples; .tsv/.txt tab, else comma
+  feature_id_column: gene_id         # one row per feature
+  drop_columns: [gene_name, chr, start, end]    # annotation columns that are not samples
+  sample_id:
+    keep_fields: null                # e.g. 1: TOY0001-PLATE-X1 -> TOY0001
+    separator: "-"
+    map_file: null                   # optional CSV: phenotype sample label -> genotype ID (.psam IID)
+    map_from_column: null
+    map_to_column: null
+  subject_list_file: null            # optional: one genotype ID per line (e.g. one ancestry)
+  min_observed_fraction: 0.5         # drop features observed in fewer samples
+  normalization: int                 # none | log2_median | int | log2_median_int  (README: by modality)
+  log2_pseudocount: 0                # for log2_* only
+
+COVARIATES:
+  file: /path/to/covariates.csv      # one row per sample; text columns (e.g. SEX) are one-hot encoded by stage 1
+  id_column: sample_id               # same IDs as the genotype .psam
+  columns: [SEX, AGE, PC1, PC2, PC3, PC4, PC5]   # genotype PCs from the cohort's own genotypes
+
+# ---- stage 2 -------------------------------------------------------------------------------------
+HIDDEN_FACTORS:
+  method: pca                        # pca | peer (peer needs peertool on PATH)
+  n_factors: null                    # null: Buja-Eyuboglu (pca) / sample-size rule 15/30/45/60 (peer)
+  iterations: 1000                   # peer only
+  peertool: peertool                 # peer only
+
+# ---- stage 3 -------------------------------------------------------------------------------------
+RESIDUALS:
+  input: full                        # full (gapped; per-feature fit) | complete
+  min_residual_df: 30
+  inverse_normal: false              # also write a rank-INT of the residuals
+
+# ---- stage 4 -------------------------------------------------------------------------------------
+FILTER_IMPUTE:
+  max_missing: 0.05                  # 0 = complete-case only
+  min_observed: 0                    # also require this many observed samples
+  method: median                     # median | mean | knn
+  use_int_residuals: false           # map the INT residuals instead (needs RESIDUALS.inverse_normal)
+
+# ---- stage 5 -------------------------------------------------------------------------------------
+FEATURE_POSITIONS:
+  source: gtf_tss                    # gtf_tss (gene-level features) | file (features with coordinates)
+  gtf: /path/to/gencode.v39.annotation.gtf.gz   # gtf_tss
+  feature_map_file: null             # gtf_tss, optional: translate feature IDs (e.g. UniProt -> gene)
+  feature_map_from: null
+  feature_map_to: null
+  feature_map_strip_suffix: ""       # e.g. "_HUMAN" if the map's keys carry it
+  positions_file: null               # file: TSV with feature_id, chr, start (0-based), end
+  chrom_prefix: chr                  # used only if the genotype .pvar cannot be read
+
+# ---- stage 6 -------------------------------------------------------------------------------------
+QTL:
+  genotype_perchr: /path/to/genotypes/chr{chrom}   # PLINK 2 pgen/pvar/psam prefix per chromosome
+  cis:
+    window: 1000000                  # +/- around the TSS (or the feature interval)
+    maf_threshold: 0.01
+    nperm: 10000
+    seed: 20250209
+    fdr: 0.05
+  trans:
+    pval_threshold: 1.0e-5           # pairs kept in the output
+    maf_threshold: 0.05
+    batch_size: 20000
+    cis_window: 5000000              # pairs closer than this are removed from trans results
+
+OUTPUT:
+  dir: /path/to/results/qtl/MyCohort_Colon_Expr
