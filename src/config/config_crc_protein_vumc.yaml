@@ -76,8 +76,11 @@ PWAS:
   genotype:
     traw_template: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/genotype/processed_merge_5vcfs_T339_E328/nodup/E323/dosage_pfile/CRC_Pro_v2_E323.chr{chrom}.GT.traw
     sample_id_mode: auto
+    snp_id_separator: ;
+    snp_id_rsid_field: 1
+    snp_id_varid_field: 2
+    missing_genotype: drop
     require_rsid: true
-    snp_id_separator: ";"
   sample_map:
     file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/raw_data_MetaInfo/ProIDs_MapTo_GenoIDs.csv
     protein_id_column: ProteinSampleIDs
