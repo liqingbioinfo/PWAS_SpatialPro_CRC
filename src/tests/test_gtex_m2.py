@@ -1,7 +1,7 @@
 """GTEx N107 regression test. No cluster jobs, no changes to cohort data."""
 from pathlib import Path
 import yaml
-src = Path(__file__).resolve().parent
+src = Path(__file__).resolve().parents[1]
 m = src / "M2_BulkTranscriptomics/02_quantitative_trait_loci"
 config = src / "config/config_crc_protein_gtex.yaml"
 cohort = yaml.safe_load(config.read_text(encoding="utf-8"))
@@ -19,7 +19,7 @@ with tempfile.TemporaryDirectory() as tmp:
     q = load_config(config)
     assert q['PHENOTYPE']['pre_peer_imputation'] == 'knn'
     assert p['OUTPUT']['dir'] != q['OUTPUT']['dir']
-    assert cohort['PWAS']['output_dir'] != cohort['LEGACY_PWAS_TF51']['PWAS']['output_dir']
+    assert cohort['PWAS']['output_dir'] == Path(cohort['PROCESSED'], 'M2_GTEx', 'pwas_models_covar').as_posix()
     design=pd.read_csv(next(data.glob('*PEER_covariates.txt')),sep='\t',index_col=0).T
     design.iloc[:,:7].to_csv(t/'cov.csv',index_label='SUBJID')
     original=pd.read_csv(data/'02_GTEx_colon_protein_N107.csv',index_col=0)

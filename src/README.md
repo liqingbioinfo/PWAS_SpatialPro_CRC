@@ -19,8 +19,8 @@ These checks leave analytical outputs unchanged.
 
 ## Preparation and training
 
-- [VUMC preprocessing](1_preprocess_protein.R) handles sample median normalization and log2 transformation. The archived PWAS inputs are already processed. VUMC `pwas-prep` checks the supplied covariates and PEER files.
-- [GTEx preparation](1b_prepare_gtex.py) creates the donor subset from normalized eGTEx data. GTEx `pwas-prep` produces the observed matrix and estimates PEER factors from complete proteins.
+- [VUMC preprocessing](prep/1_preprocess_protein.R) handles sample median normalization and log2 transformation. The current YAML uses processed inputs. Rebuilding from raw data requires a separate PREPROCESS block with raw input and output paths. VUMC `pwas-prep` checks the supplied covariates and PEER files.
+- [GTEx preparation](prep/1b_prepare_gtex.py) creates the donor subset from normalized eGTEx data. GTEx `pwas-prep` produces the observed matrix and estimates PEER factors from complete proteins.
 - [M2/02](M2_BulkTranscriptomics/02_quantitative_trait_loci/) handles pQTL preparation and mapping. Use the cohort wrapper with `pqtl-prep` and `pqtl cis` for new runs.
 - [M2/03](M2_BulkTranscriptomics/03_molecular_association_studies/) uses [3_xwas_models_covar.R](M2_BulkTranscriptomics/03_molecular_association_studies/3_xwas_models_covar.R) for both cohorts. Each array trains chromosomes 1–22 and schedules one database job after successful training. Run S-PrediXcan separately. Check the explicit association result paths before cross-cohort meta-analysis.
 
@@ -28,4 +28,10 @@ These checks leave analytical outputs unchanged.
 
 Use `python diag/check_variant_ids.py --config config/config_crc_protein_vumc.yaml --chroms 22` for the pQTL genotype IDs. Add `--source pwas` to inspect the training dosages.
 
-Historical [pQTL scripts](Archive/pre_M2/) and [PWAS scripts](Archive/pre_M2/) are kept for reference. Their original paths and Slurm commands assume the former directory layout. The two current cohort wrappers and batch scripts are the entry points for M2.
+Both wrappers call [the shared checker](diag/check_m2.py). Run
+`python tests/test_gtex_m2.py` with local GTEx inputs for a regression test.
+Use [M2/02 setup](M2_BulkTranscriptomics/02_quantitative_trait_loci/setup_env.sh)
+for Python and the cohort run guides for R. Keep `renv.lock` beside `renv/`.
+
+The [pre-M2 archive](Archive/pre_M2/) holds the earlier scripts, GTEx notebook,
+Python environment files and original guide. Historical commands assume the old layout.

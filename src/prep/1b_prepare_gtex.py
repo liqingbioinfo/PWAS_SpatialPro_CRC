@@ -18,19 +18,11 @@ What it does:
   1. drop the BED annotation columns (gene_name, gene_id, chr, start, end)
   2. trim specimen IDs to donor IDs: GTEX-17KNJ-1826-SM-DMJ5X -> GTEX-17KNJ
   3. subset the columns to the cohort donor list from phase A
-  4. write the FULL matrix (NAs intact)   -> kept for reference only
-     and the COMPLETE-CASE matrix         -> stage 2 PEER + stage 3 response
+  4. write the full input for both M2 branches and a complete-case reference.
+     M2 selects its own complete proteins for PWAS PEER estimation.
 
-Outputs are proteins x samples with the feature id in column 1. A transposed
-copy (samples as rows) is written only when the optional key
-PREPROCESS$output_complete_transposed_file is set; nothing downstream consumes
-it, because 2_peer_factors.py reads peer_input_file and works out the
-orientation from the sample IDs itself. Neither saved config sets the key, so
-by default no transposed copy is produced.
-
-Usage
-  python 1b_prepare_gtex.py --config ../02_GTEx_N100/config/config_crc_protein_gtex.yaml
-                            [--dry-run]
+Usage from src
+  python prep/1b_prepare_gtex.py --config config/config_crc_protein_gtex.yaml [--dry-run]
 """
 
 import argparse
@@ -174,7 +166,7 @@ def main():
         sys.exit("ERROR: invalid YAML: expected a top-level mapping in " + args.config)
     remap = cfg.get("PATH_REMAP") or {}
     pp = cfg.get("PREPROCESS") or {}
-    peer_cfg = cfg.get("PEER") or {}
+    cov_cfg = cfg.get("PWAS_PREP", {}).get("COVARIATES", {})
 
     in_file = resolve_path(pp.get("input_file"), remap)
     cov_file = resolve_path(pp.get("covariates_file") or cfg.get("COVARIATES"), remap)
@@ -255,13 +247,13 @@ def main():
 
     # ---- 3. keep donors in the analysis cohort ------------------------------
     # The GTEx cohort is colon protein INTERSECT genotype INTERSECT EUR ancestry
-    # (GTEx_PWAS.ipynb cell 11), NOT simply "has covariates". Prefer the explicit
+    # (Archive/pre_M2/GTEx_PWAS.ipynb cell 11), NOT simply "has covariates". Prefer the explicit
     # subject list so that criterion stays visible and auditable.
     cov = pd.read_csv(cov_file)
-    cov_id = peer_cfg.get("covariate_id_column", "SUBJID")
+    cov_id = cov_cfg.get("id_column", "SUBJID")
     if cov_id not in cov.columns:
         sys.exit(f"ERROR: covariates file has no '{cov_id}' column "
-                 f"(PEER$covariate_id_column). Columns seen: "
+                 f"(PWAS_PREP.COVARIATES.id_column). Columns seen: "
                  f"{', '.join(map(str, cov.columns[:6]))}\n"
                  "       A headerless peertool covariate file will fail here - "
                  "point COVARIATES at the version with a header row "

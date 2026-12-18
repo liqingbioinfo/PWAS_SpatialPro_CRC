@@ -13,7 +13,7 @@ prepare() {
 case "${1:-}" in
     check)
         shift
-        exec "$py" "$src/check_gtex_m2.py" --config "$cfg" "$@" ;;
+        exec "$py" "$src/diag/check_m2.py" --cohort gtex --config "$cfg" "$@" ;;
     pqtl-prep)
         prepare PQTL
         stage 3_residualize --section PQTL

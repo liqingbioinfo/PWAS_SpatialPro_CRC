@@ -32,7 +32,7 @@ module list > "$RUN/modules-m2.txt" 2>&1
 cat "$RUN/modules-m2.txt"
 cp "$Q/requirements.cluster.lock" "$RUN/"
 cp config/config_crc_protein_gtex.yaml "$RUN/"
-tar -czf "$RUN/code.tar.gz" run_gtex_m2.sh check_gtex_m2.py 1b_prepare_gtex.py config/config_crc_protein_gtex.yaml \
+tar -czf "$RUN/code.tar.gz" run_gtex_m2.sh sbatch_gtex_m2.sh diag/check_m2.py prep/1b_prepare_gtex.py config/config_crc_protein_gtex.yaml \
     M2_BulkTranscriptomics/02_*/*.py M2_BulkTranscriptomics/03_*/{*.R,*.sh}
 ```
 
@@ -80,9 +80,22 @@ Start from the same `02_GTEx_colon_protein_N107.csv`, covariates and eGTEx posit
 
 Run either branch below. Each preparation command applies the 50% filter. Keep the same shell and `$RUN` for the analysis.
 
+If the N107 matrix is missing, prepare it from the normalized eGTEx TSV.
+Run from `src` after checking the configured output paths.
+
+```bash
+"$PYTHON_BIN" prep/1b_prepare_gtex.py --config config/config_crc_protein_gtex.yaml
+```
+
+Keep joint adjustment enabled for the KNN abundance BED. Rebuild from stage 1
+after changing preparation settings. Compare hits with observed-only analyses
+because imputed measurements contribute to sample size. Before association,
+check chromosome 22 alleles and prediction metrics against the previous run.
+The SNP allowlist `EUR180K_CRC_Pro_v2_E323.chr1_22.annot.tsv` is read-only.
+
 ## Verify an existing run without overwriting it
 
-From `src`, use the [read-only checker](../check_gtex_m2.py) before deciding to repeat either branch.
+From `src`, use the [read-only checker](../diag/check_m2.py) before deciding to repeat either branch.
 The original logs name the former separate YAML files. The merged GTEx YAML
 resolves the same M2 preparation and cis output paths.
 
@@ -310,6 +323,6 @@ Save [the GTEx cohort YAML](../config/config_crc_protein_gtex.yaml) with each ru
 The wrapper selects `PQTL` for mapping and `PWAS_PREP` for the observed matrix and PEER design.
 When invoking stages 1–3 directly, pass `--section PWAS_PREP` for PWAS. The default is `PQTL`.
 M2/03 reads `PWAS` for training, database construction and association.
-The archived scripts in `src/Archive/pre_M2/` use `LEGACY_PWAS_TF51`. Keep those results separate from `processed/M2_GTEx`.
+The commented `LEGACY_PWAS_TF51` block records the old model settings. Keep those results separate from `processed/M2_GTEx`.
 
 Stage 4 writes new associations in `pwas_models_covar`. As in VUMC, `PWAS.association.result_files` still selects the previous tables for cross-cohort meta-analysis. Review both cohorts before switching those paths.

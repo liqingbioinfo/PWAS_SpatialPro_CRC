@@ -25,7 +25,7 @@ cmd="${1:-help}"
 if (($#)); then shift; fi
 case "$cmd" in
     -h|--help|help) usage; exit 0 ;;
-    check) exec "$py" "$src/check_vumc_m2.py" --config "$cfg" "$@" ;;
+    check) exec "$py" "$src/diag/check_m2.py" --cohort vumc --config "$cfg" "$@" ;;
     pqtl-prep)
         cd "$q"
         if [[ $# == 1 && $1 == --dry-run ]]; then

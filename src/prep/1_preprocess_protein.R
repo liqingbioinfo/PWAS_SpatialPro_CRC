@@ -14,10 +14,10 @@
 #   Step 7  write a complete-case copy for PEER factor estimation
 #
 # Usage
-#   Rscript src/1_preprocess_protein.R [--config PATH] [--phenotype Pro]
+#   Rscript src/prep/1_preprocess_protein.R [--config PATH] [--phenotype Pro]
 #                                    [--no-int] [--dry-run]
 #
-# Defaults to config/config_crc_protein_vumc.yaml relative to the repo root.
+# Defaults to src/config/config_crc_protein_vumc.yaml relative to the repo root.
 # =============================================================================
 
 suppressPackageStartupMessages({
@@ -83,7 +83,7 @@ int_vector <- function(x) {
 #' Only "complete_proteins" is supported -- keep proteins observed in every
 #' sample. Imputation is deliberately NOT offered: this project estimates PEER
 #' factors on the complete subset and then residualises all proteins by
-#' per-protein OLS on their observed samples (src/3_residualize_protein.py), so
+#' per-protein OLS on their observed samples (M2/03 3_xwas_models_covar.R), so
 #' no value is ever fabricated.
 #'
 #' Returns list(mat, note); mat is proteins x samples with Protein in column 1.
@@ -138,7 +138,7 @@ default_config <- function() {
   f <- sub("^--file=", "", grep("^--file=", args, value = TRUE))
   here <- if (length(f) == 1L) dirname(normalizePath(f, mustWork = FALSE)) else getwd()
   for (base in c(here, dirname(here), dirname(dirname(here)))) {
-    hits <- Sys.glob(file.path(base, "config", "config_crc_protein_*.yaml"))
+    hits <- Sys.glob(file.path(base, "config", "config_crc_protein_vumc.yaml"))
     if (length(hits) == 1L) return(hits)
     if (length(hits) > 1L)
       die("several configs under ", file.path(base, "config"),
@@ -353,7 +353,7 @@ main <- function(argv = commandArgs(trailingOnly = TRUE)) {
 
 `%||%` <- function(a, b) if (is.null(a)) b else a
 
-# Run only when invoked as a script (Rscript src/1_preprocess_protein.R ...).
+# Run only when invoked as a script (Rscript src/prep/1_preprocess_protein.R ...).
 # Sourcing the file just defines main() so it can be called interactively, e.g.
-#   source("src/1_preprocess_protein.R"); main(c("--config", "config/...yaml"))
+#   source("src/prep/1_preprocess_protein.R"); main(c("--config", "config/...yaml"))
 if (any(grepl("^--file=", commandArgs(trailingOnly = FALSE)))) main()

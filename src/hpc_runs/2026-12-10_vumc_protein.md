@@ -47,7 +47,7 @@ module list > "$RUN/modules-m2.txt" 2>&1
 cat "$RUN/modules-m2.txt"
 cp "$Q/requirements.cluster.lock" "$RUN/"
 cp config/config_crc_protein_vumc.yaml "$RUN/"
-tar -czf "$RUN/code.tar.gz" run_vumc_m2.sh sbatch_vumc_m2.sh check_vumc_m2.py config/config_crc_protein_vumc.yaml \
+tar -czf "$RUN/code.tar.gz" run_vumc_m2.sh sbatch_vumc_m2.sh diag/check_m2.py config/config_crc_protein_vumc.yaml \
     M2_BulkTranscriptomics/02_*/*.py M2_BulkTranscriptomics/03_*/{*.R,*.sh}
 ```
 
@@ -102,7 +102,7 @@ peertool checks. Set `PYTHON_BIN` to the absolute Python executable in either ca
 
 From `src` use `bash run_vumc_m2.sh check pwas` to inspect the archive inputs
 and `bash run_vumc_m2.sh check pqtl` after mapping to check the design, BED,
-and combined cis results. Run either branch independently. The [checker](../check_vumc_m2.py)
+and combined cis results. Run either branch independently. The [checker](../diag/check_m2.py)
 only reads files. Use `pwas-prep` below for the chromosome-specific input checks.
 
 The local observed CSV has 9,123 proteins, 5,335 complete, and 158,288 missing

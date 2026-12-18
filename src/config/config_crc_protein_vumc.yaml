@@ -32,7 +32,8 @@ GENOTYPE:
   plink_prefix: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/genotype/processed_merge_5vcfs_T339_E328/nodup/E323/dosage_pfile/CRC_Pro_v2_E323.chr{chrom}.GT.traw
   build: b38
 
-# VUMC protein preprocessing (src/1_preprocess_protein.R)
+# VUMC protein preprocessing (src/prep/1_preprocess_protein.R)
+# This YAML consumes processed data. Raw rebuilds require PREPROCESS input and output paths.
 # Compute each sample's median across observed protein abundances. Divide
 # each abundance by its sample median and multiply by the largest sample
 # median. Select the 323 donors and log2-transform the normalized values.
@@ -135,55 +136,6 @@ PWAS:
     gwas:
       - name: EUR
       - name: Multi
-     
-
-Expr_QTLs:
-    # Lead lists: ASSOCIATION_DEFAULTS.gwas[*].lead_variants; RNA inputs: TWAS.
-    lm_flank_bp: 500000
-    lm_outdir: /data/l2_bioinfo1/liq17/CRA_proteins_2026/xQTLs_Genes/Protein_QTLs/VUMC
-    gwas_leadvar_regions: /data/l2_bioinfo1/liq17/Cancer_GWAS_SS/CRC_GWAS_SS/Metal_202608/GC_Final/processed/CRC_GWAS_Clumping/EUR_plus_MULTI_loci_20261025/CRC_238signals_plus_41EURMULTI_flank500K.csv
-    genotype_22chrs: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/genotype/processed_merge_5vcfs_T339_E328/nodup/E323/dosage_pfile/chr1_22/CRC_Pro_v2_E323.chr1_22 #pvar/pgen/psam
-    tensorqtl_gwasloci_regions: /data/l2_bioinfo1/liq17/CRA_proteins_2026/xQTLs_Genes/GWAS_Loci_Trans_xQTLs/genotype/VUMC_N323_Protein_L275_flank500K 
-    # plink2 --pfile $genotype_22chrs --extract bed1 $gwas_leadvar_regions --make-pgen --out $tensorqtl_gwasloci_regions
-#rs72476502;chr1:21427995:G:A
-    tensorqtl_bed_file: 
-    tensorqtl_gwasloci_trans_parquet: 
-    lm_cis: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/xQTLs_Genes/Protein_QTLs/VUMC/Expr_EUR_ALL_cis_BFsig.csv
-    lm_trans: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/xQTLs_Genes/Protein_QTLs/VUMC/Expr_EUR_ALL_trans_BFsig.csv
-    coloc:
-        # qtl_sdY = 1: the QTL phenotype is the PEER-residual, inverse-normal (INT) transformed protein file
-        # from the PQTL section (RESIDUALS inverse_normal: true), so its SD is about 1.
-        qtl_sdY: 1.0
-        min_overlap_snps: 50
-        batch_size: 250000
-        p1: 0.0001
-        p2: 0.0001
-        p12: 0.00001
-    coloc_res: 
-        cis_vumc: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/xQTLs_Genes/Protein_QTLs/VUMC/coloc/Expr_EUR_ALL_cis_BFsig.coloc.csv
-        trans_vumc: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/xQTLs_Genes/Protein_QTLs/VUMC/coloc/Expr_EUR_ALL_trans_BFsig.coloc.csv
-    SMR_res: 
-        cis_trans_vumc: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/xQTLs_Genes/Protein_QTLs/VUMC/SMR_HEIDI/SMR_HEIDI.Expr.cis_and_trans.SMR_HEIDI.results.tsv
-    lm_coloc_SMR_res: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/xQTLs_Genes/Protein_QTLs/VUMC/Expr_EUR_ALL_cis_trans_BFsig.coloc_smrheidi.csv
-    #!!!!KEEP!!! QTls for lm sig genes
-    # Rscript GWAS_leadvar_coloc_SMR/01_LeadVariants_Profile_lm_complete.R --config config/config_cra_vumc.yaml --analysis Expr --cohort ALL
-    # Rscript GWAS_leadvar_coloc_SMR/01b_LeadVariants_BF_significant.R --config config/config_cra_vumc.yaml --analysis Expr --cohort ALL
-    # tensorqtl_bed_file: /data/l2_bioinfo1/RNA-seq/UVA_CRC_RNA-seq/processed/Expr/463samples_423white_QN.expression.PEER_inverse_tensorqtl.bed.gz
-    # lm_cis: /data/l2_bioinfo1/liq17/CRA_proteins_2026/xQTLs_Genes/Expr_QTLs/VUMC/Expr_EUR_ALL_cis_BFsig.csv
-    # lm_trans: /data/l2_bioinfo1/liq17/CRA_proteins_2026/xQTLs_Genes/Expr_QTLs/VUMC/Expr_EUR_ALL_trans_BFsig.csv
-    # gtf_file: /data/l2_bioinfo1/liq17/LQ_references/gencode/gencode.v26.annotation.gtf
-    # lm_cis_trans_tensorqtl_pheno: /data/l2_bioinfo1/liq17/CRA_proteins_2026/xQTLs_Genes/Expr_QTLs/VUMC/lm_cis_trans_463samples_423white_QN.expression.PEER_inverse_tensorqtl.pheno.txt.gz
-    # Rscript 01c_LeadVariants_BF_significant_tensorqtls.R "$tensorqtl_bed_file" "$lm_cis" "$lm_trans" "$gtf_file" "$lm_cis_trans_tensorqtl_pheno"
-    # module load StdEnvACCRE/2023 python/3.11 arrow/19.0.1
-    # source /data/l2_bioinfo1/liq17/LQ_frameworks/QTLS/pyenv/bin/activate
-    # python -m tensorqtl $tensorqtl_gwasloci_regions $lm_cis_trans_tensorqtl_pheno $tensorqtl_gwasloci_trans_parquet --mode trans --dosages --maf_threshold 0.01 --pval_threshold 1 --output_text
-    # source /data/l2_bioinfo1/liq17/LQ_frameworks/QTLS/coloc/activate_renv.sh
-    # Rscript GWAS_leadvar_coloc_SMR/coloc.R --config config/config_cra_vumc.yaml --analysis Expr
-    # bash GWAS_leadvar_coloc_SMR/GWAS_leadvar_run_SMR_HEIDI.sh --config config/config_cra_vumc.yaml --analysis Expr
-    # Rscript GWAS_leadvar_coloc_SMR/01d_LeadVariants_BF_significant_coloc_smrheidi.R --config config/config_cra_vumc.yaml --analysis Expr
-
-Expr_genes_cisQTLs:
-    tensorqtl_genes_cis_parquet: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/protein/qtl_02/6_qtl/annot_file_imputation_result_MedianNorm_Log2_323.cis_qtl.chr{chrom}.txt.gz
 
 # M2/02. The pQTL BED and covariates use genotype IDs.
 
@@ -238,3 +190,40 @@ PQTL:
   OUTPUT:
     dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/protein/qtl_02
     bed_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/protein/annot_file_imputation_result_MedianNorm_Log2_323_PEER_inverse_M2.tensorqtl.bed.gz
+
+# Optional downstream analyses. M2 training and mapping do not read these blocks.
+# Keep the Expr names for compatibility with coloc and lead-variant scripts.
+# Omics_coloc_SMR/coloc.R reads the coloc settings below. Other entries record
+# lead-variant and SMR paths. Some point to an earlier project and need review
+# before reuse. RNA lead-variant scripts requiring TWAS need a separate config.
+Expr_QTLs:
+    lm_flank_bp: 500000
+    lm_outdir: /data/l2_bioinfo1/liq17/CRA_proteins_2026/xQTLs_Genes/Protein_QTLs/VUMC
+    gwas_leadvar_regions: /data/l2_bioinfo1/liq17/Cancer_GWAS_SS/CRC_GWAS_SS/Metal_202608/GC_Final/processed/CRC_GWAS_Clumping/EUR_plus_MULTI_loci_20261025/CRC_238signals_plus_41EURMULTI_flank500K.csv
+    genotype_22chrs: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/genotype/processed_merge_5vcfs_T339_E328/nodup/E323/dosage_pfile/chr1_22/CRC_Pro_v2_E323.chr1_22 #pvar/pgen/psam
+    tensorqtl_gwasloci_regions: /data/l2_bioinfo1/liq17/CRA_proteins_2026/xQTLs_Genes/GWAS_Loci_Trans_xQTLs/genotype/VUMC_N323_Protein_L275_flank500K
+    # plink2 --pfile $genotype_22chrs --extract bed1 $gwas_leadvar_regions --make-pgen --out $tensorqtl_gwasloci_regions
+    tensorqtl_bed_file:
+    tensorqtl_gwasloci_trans_parquet:
+    lm_cis: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/xQTLs_Genes/Protein_QTLs/VUMC/Expr_EUR_ALL_cis_BFsig.csv
+    lm_trans: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/xQTLs_Genes/Protein_QTLs/VUMC/Expr_EUR_ALL_trans_BFsig.csv
+    coloc:
+        # qtl_sdY = 1: the QTL phenotype is the PEER-residual, inverse-normal (INT) transformed protein file
+        # from the PQTL section (RESIDUALS inverse_normal: true), so its SD is about 1.
+        qtl_sdY: 1.0
+        min_overlap_snps: 50
+        batch_size: 250000
+        p1: 0.0001
+        p2: 0.0001
+        p12: 0.00001
+    coloc_res:
+        cis_vumc: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/xQTLs_Genes/Protein_QTLs/VUMC/coloc/Expr_EUR_ALL_cis_BFsig.coloc.csv
+        trans_vumc: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/xQTLs_Genes/Protein_QTLs/VUMC/coloc/Expr_EUR_ALL_trans_BFsig.coloc.csv
+    SMR_res:
+        cis_trans_vumc: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/xQTLs_Genes/Protein_QTLs/VUMC/SMR_HEIDI/SMR_HEIDI.Expr.cis_and_trans.SMR_HEIDI.results.tsv
+    lm_coloc_SMR_res: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/xQTLs_Genes/Protein_QTLs/VUMC/Expr_EUR_ALL_cis_trans_BFsig.coloc_smrheidi.csv
+# Omics_coloc_SMR/coloc.R uses this default unless --qtl is supplied.
+# The historical key names refer to per-chromosome protein cis tables (.txt.gz).
+# Generate them with pqtl cis --chrom N. The combined cis file alone is insufficient.
+Expr_genes_cisQTLs:
+    tensorqtl_genes_cis_parquet: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/protein/qtl_02/6_qtl/annot_file_imputation_result_MedianNorm_Log2_323.cis_qtl.chr{chrom}.txt.gz
