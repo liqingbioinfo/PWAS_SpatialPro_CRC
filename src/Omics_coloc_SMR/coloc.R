@@ -414,7 +414,7 @@ omics_inputs <- function(opt) {
     if (!nrow(sig)) stop("No TWAS genes selected")
 
     # qtl_sdY = 1 by default: the QTL phenotype is the PEER-residual, inverse-normal (INT) protein
-    # file from config/qtl_vumc_protein.yaml (RESIDUALS inverse_normal: true), so its SD is about 1.
+    # file from config/config_crc_protein_vumc.yaml (PQTL.RESIDUALS inverse_normal: true), so its SD is about 1.
     # Override with --qtl_sdY or the config key only if the QTL phenotype changes.
     settings <- utils::modifyList(list(qtl_sdY = 1, min_overlap_snps = 50L,
         batch_size = 250000L, p1 = 1e-4, p2 = 1e-4, p12 = 1e-5),

@@ -22,7 +22,7 @@ set -euo pipefail
 # Usage
 #   sbatch sbatch_pwas_asso_meta.sh \
 #       ../01_VUMC_colon_protein/config/config_crc_protein_vumc.yaml \
-#       ../02_GTEx_colon_protein/config/config_crc_protein_gtex.yaml
+#       config/config_crc_protein_gtex.yaml
 #
 #   # pick the meta output directory (default below)
 #   sbatch sbatch_pwas_asso_meta.sh CFG1 CFG2 --output-dir /path/to/meta

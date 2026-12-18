@@ -1,56 +1,366 @@
-# VUMC protein QTL run, 2026-12-10
+# VUMC colon proteins on ACCRE · M2
 
-Config: `src/config/qtl_vumc_protein.yaml`
-Output prefix (`COHORT`): `annot_file_imputation_result_MedianNorm_Log2_323`
-Input: `data/01_VUMC_colon_protein/processed/protein/annot_file_imputation_result_MedianNorm_Log2_323.csv.bed.gz` (imputed; sample columns are genotype IDs)
-Covariates: `src/metadata/covariates323_genoIDs.csv` (keyed by `GenotypeIDInVCF`; 7 columns: SexEncoded, AgeImputedMedian, PC1–PC5)
-Output folder: `data/01_VUMC_colon_protein/processed/protein/qtl_02`
+Use the [VUMC wrapper](../run_vumc_m2.sh) from `src` with the
+[cohort YAML](../config/config_crc_protein_vumc.yaml). Choose either branch.
+For PWAS with an existing PEER file, go from the environment checks directly to B1.
 
-## Settings
-- Hidden factors: PEER, `peertool` at `/data/l2_bioinfo1/liq17/biosoft/bin/peertool`, `n_factors: null` (sample-size rule: 60 for N=323), 1000 iterations
-- cis: window 1 Mb, MAF 0.01, nperm 10000, seed 20250209, FDR 0.05
-- trans: not run
+| Decision | pQTL mapping | PWAS model building |
+| --- | --- | --- |
+| Starting matrix | Imputed protein BED with genotype IDs | Observed median-normalized log2 CSV with protein sample IDs |
+| Missing proteins | Complete adjusted values required for the BED | Each protein uses its own observed donors |
+| Covariates | SexEncoded, AgeImputedMedian, PC1–PC5 | Numeric columns of the supplied covariate and PEER files |
+| PEER | Estimate on complete features in M2/02 | Read existing factors from `PWAS.peer_file` |
+| Adjustment | Regress, inverse-normalize residuals, then map | Regress once in `3_xwas_models_covar.R`, with no INT |
+| Genotype | Per-chromosome PLINK 2 files | Existing per-chromosome `.GT.traw` exports |
+| Main output | `processed/protein/qtl_02` | `processed/M2_VUMC/pwas_models_covar` |
 
-## Commands (run on ACCRE)
+**December 10 record.** The stage-2 dry run reported 8,766 complete features,
+323 samples and seven covariates. The earlier notes listed 60 PEER factors and
+mentioned an older 30-factor run. With `PQTL.HIDDEN_FACTORS.n_factors: null`,
+the current [PEER code](../M2_BulkTranscriptomics/02_quantitative_trait_loci/peer_func.py)
+selects **45** for 323 samples. Check the actual run log for historical comparisons.
+The archived note did not confirm the final number of cis hits or tested proteins.
+Trans mapping was not run. The PWAS factor count comes from its own input file.
+
+## Step 1. Load modules and record the run
+
+Use an allocated ACCRE compute shell. Run this block from a fresh Bash session. Stop on any failed check. Use the same modules for a repeat run, including the exact Arrow version.
+
 ```bash
-cd /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/src/M2_BulkTranscriptomics/02_quantitative_trait_loci
-CFG=/data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/src/config/qtl_vumc_protein.yaml
-PY=.venv/bin/python
-GT=/data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/genotype/processed_merge_5vcfs_T339_E328/nodup/E323/dosage_pfile
-
-# stage 1 (real)
-$PY 1_prepare_phenotype.py --config $CFG
-
-# stages 2-5
-$PY 2_hidden_factors.py --config $CFG || exit 1
-for s in 3_residualize 4_filter_impute 5_phenotype_bed; do
-  $PY $s.py --config $CFG || exit 1
-done
-
-# per-chromosome genotype files for stage 6
-which plink2 || module load plink2
-mkdir -p $GT/perchr
-for c in $(seq 1 22); do
-  plink2 --pfile $GT/chr1_22/CRC_Pro_v2_E323.chr1_22 --chr $c --make-pgen --out $GT/perchr/CRC_Pro_v2_E323.chr$c || exit 1
-done
-sed -i "s#^  genotype_perchr: .*#  genotype_perchr: $GT/perchr/CRC_Pro_v2_E323.chr{chrom}#" $CFG
-grep '^  genotype_perchr' $CFG
-
-# stage 6: cis per chromosome, then FDR
-for C in $(seq 1 22); do
-  $PY 6_qtl_map.py --config $CFG --mode cis --chrom $C || exit 1
-done
-$PY 6_qtl_map.py --config $CFG --mode cis_fdr
+cd /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/src || exit 1
+module load python/3.12.4 arrow/25.0.0
+export PYTHONNOUSERSITE=1
+Q="$PWD/M2_BulkTranscriptomics/02_quantitative_trait_loci"
+P="$PWD/M2_BulkTranscriptomics/03_molecular_association_studies"
+export PYTHON_BIN="$Q/.venv/bin/python"
+OUT="$PWD/../data/01_VUMC_colon_protein/processed/M2_VUMC"
+RUN="$OUT/run_records/$(date -u +%Y%m%dT%H%M%SZ)_${SLURM_JOB_ID:-shell}"
+ROOT="$PWD/../data/01_VUMC_colon_protein"
+CFG="$PWD/config/config_crc_protein_vumc.yaml"
+QT="$ROOT/processed/protein/qtl_02"
+ID=annot_file_imputation_result_MedianNorm_Log2_323
+MODELS="$OUT/pwas_models_covar"
+PREFIX=VUMC_N323_EUR180K_addCovPEER1_noinv
+mkdir -p "$RUN"
+echo "$RUN"
+module list > "$RUN/modules-m2.txt" 2>&1
+cat "$RUN/modules-m2.txt"
+cp "$Q/requirements.cluster.lock" "$RUN/"
+cp config/config_crc_protein_vumc.yaml "$RUN/"
+tar -czf "$RUN/code.tar.gz" run_vumc_m2.sh check_vumc_m2.py config/config_crc_protein_vumc.yaml \
+    M2_BulkTranscriptomics/02_*/*.py M2_BulkTranscriptomics/03_*/{*.R,*.sh}
 ```
 
-## Checks
-- Stage 1: 323 samples with covariates and genotypes (to fill in from the stage 1 output).
-- Stage 2 dry run: 8766 complete features × 323 samples, 7 covariates, method peer.
-- Results (to fill in): features tested, cis QTLs at FDR 0.05, and output file names.
+## Step 2. Verify the M2 environment
 
-## Notes
-- `hpc_run.sh run` reruns stages 1–5, including PEER, then runs cis and FDR. Use the explicit commands above to run stage 6 only.
-- Per-chromosome genotype files were already present at `dosage_pfile/CRC_Pro_v2_E323.chr{chrom}`, so the plink2 split is not needed. `genotype_perchr` points there directly.
+The [cluster package list](../M2_BulkTranscriptomics/02_quantitative_trait_loci/requirements.cluster.lock) gives the following **reference versions**. Several builds carry a `+computecanada` suffix. Use the files in `$RUN` to identify the actual versions.
 
-## Open items
-- `n_factors`: 60 (current) or 30 (old run, per the config comment).
+| Component | Cluster reference |
+| --- | --- |
+| Python and Arrow modules | Python 3.12.4, Arrow 25.0.0 |
+| Protein processing and KNN | NumPy 2.5.3, pandas 2.3.3, SciPy 1.18.1, scikit-learn 1.8.0, PyYAML 6.0.3 |
+| QTL mapping | tensorQTL 1.0.10, PyTorch 2.14.1, pgenlib 0.95.2, pandas-plink-ng 2.3.3, statsmodels 0.14.6 |
+| PWAS | R 4.5.0, renv 1.2.3. See B2 for package versions. |
+
+<details>
+<summary>First setup only, if the M2 virtual environment is missing</summary>
+
+The cluster lock points to a temporary PyArrow build path. Load Arrow by module and install the other recorded builds from the cluster wheelhouse. If the module or a pinned wheel is unavailable, check `module spider arrow` and the cluster wheelhouse before changing versions. The generic flex installer can select newer versions and rewrite the cluster lock.
+
+```bash
+if [[ ! -x "$PYTHON_BIN" ]]; then
+    python3 -m venv "$Q/.venv" &&
+    grep -vi '^pyarrow ' "$Q/requirements.cluster.lock" > "$RUN/cluster-pins.txt" &&
+    "$PYTHON_BIN" -m pip install -r "$RUN/cluster-pins.txt"
+fi
+```
+
+</details>
+
+```bash
+set -eo pipefail
+"$PYTHON_BIN" - <<'PY' | tee "$RUN/python-m2.txt"
+import sys, pandas, torch, pyarrow, sklearn, tensorqtl, pgenlib, yaml
+print(sys.executable, sys.version)
+print("pandas", pandas.__version__, pandas.__file__)
+print("Arrow", pyarrow.__version__, "CUDA available", torch.cuda.is_available())
+assert sys.version_info[:3] == (3, 12, 4), "Check the M2 venv and module"
+PY
+"$PYTHON_BIN" -m pip check
+"$PYTHON_BIN" -m pip freeze --all > "$RUN/python-m2.freeze"
+sha256sum /data/l2_bioinfo1/liq17/biosoft/bin/peertool > "$RUN/peertool.sha256"
+```
+
+Keep the same shell and working directory. Record input releases or checksums with
+the logs. Archive previous files before rerunning a stage. The run directory stores
+provenance only. It does not isolate analytical outputs. The pQTL BED is also
+written to the fixed `PQTL.OUTPUT.bed_file` path. PWAS can run with Python and
+PyYAML plus the R environment if you skip the pQTL-specific dependencies and
+peertool checks. Set `PYTHON_BIN` to the absolute Python executable in either case.
+
+## Verify prepared data without rerunning the analysis
+
+From `src` use `bash run_vumc_m2.sh check pwas` to inspect the archive inputs
+and `bash run_vumc_m2.sh check pqtl` after mapping to check the design, BED,
+and combined cis results. Run either branch independently. The [checker](../check_vumc_m2.py)
+only reads files. Use `pwas-prep` below for the chromosome-specific input checks.
+
+The local observed CSV has 9,123 proteins, 5,335 complete, and 158,288 missing
+measurements across 323 donors. All 323 donor columns matched the local ID map.
+These are counts before gene mapping and model filters. The complete subset is
+a reference for PEER preparation. Train on the observed CSV with gaps intact.
+The local imputed BED has 8,766 complete autosomal features and 323 donors.
+The two BEDs have matching coordinates. For each donor, the imputed BED shifts the observed values by a constant (offsets range from -0.1584 to +0.2620). Use the original observed CSV for PWAS.
+
+## A. pQTL mapping
+
+### Step A1. Check samples, estimate factors and build the BED
+
+```bash
+bash run_vumc_m2.sh pqtl-prep --dry-run
+bash run_vumc_m2.sh pqtl-prep 2>&1 | tee "$RUN/pqtl-prep.log"
+```
+
+The dry run checks the stage-1 inputs only. The full command runs M2/02 stages 1–5.
+
+1. Read `annot_file_imputation_result_MedianNorm_Log2_323.csv.bed.gz` and
+   `src/metadata/covariates323_genoIDs.csv`. Match on `GenotypeIDInVCF` and
+   confirm all 323 donors overlap the genotype samples. Investigate any missing
+   `.psam` warning. No additional normalization is applied at input.
+2. Fit PEER with up to 1,000 iterations. Check the number of complete proteins,
+   known covariates and factors. Record convergence and the actual factor count.
+3. Adjust the full matrix. Require more than 30 residual degrees of freedom and
+   inverse-normalize the residuals.
+4. Keep proteins with no remaining gaps. Although the method is set to median,
+   `max_missing: 0` excludes incomplete proteins before filling.
+5. Use the input BED coordinates. Inspect feature placement and the final BED.
+   TensorQTL receives adjusted residuals without a second covariate adjustment.
+
+```bash
+head -n 3 "$QT/4_filter_impute/$ID.missingness_report.tsv"
+head -n 3 "$QT/5_bed/$ID.feature_positions.tsv"
+gzip -cd "$QT/5_bed/$ID.phenotype.bed.gz" | awk -F '\t' 'NR==1 {print NF-4, "donors"} END {print NR-1, "proteins"}'
+```
+
+### Step A2. Map cis-pQTLs and control FDR
+
+The expected PLINK prefix ends in `dosage_pfile/CRC_Pro_v2_E323.chr{chrom}`.
+The December record found these files already split. Keep the configured paths.
+For a complete analysis in one job, run the first two commands below.
+
+```bash
+bash run_vumc_m2.sh pqtl cis --dry-run
+bash run_vumc_m2.sh pqtl cis 2>&1 | tee "$RUN/pqtl-cis.log"
+```
+
+Alternatively, use the following chromosome-wise route to reproduce the original
+file layout. **Use this route for downstream analyses that read
+`Expr_genes_cisQTLs.tensorqtl_genes_cis_parquet`**. Despite the key name, it
+expects per-chromosome gzipped tables. Do not combine partial runs.
+
+```bash
+for c in $(seq 1 22); do
+    bash run_vumc_m2.sh pqtl cis --chrom "$c" 2>&1 | tee "$RUN/cis-chr$c.log" || exit 1
+done
+bash run_vumc_m2.sh pqtl cis_fdr 2>&1 | tee "$RUN/cis-fdr.log"
+```
+
+Both routes use a 1 Mb window, MAF ≥ 0.01, 10,000 permutations and seed
+20250209. Assess FDR across all chromosomes at 0.05. Record whether the run
+used R qvalue via rpy2 or Benjamini–Hochberg on beta-adjusted p-values.
+
+```bash
+"$PYTHON_BIN" - "$QT/6_qtl/$ID.cis_qtl.txt.gz" <<'PY' | tee "$RUN/cis-counts.txt"
+import sys, pandas as pd
+t = pd.read_csv(sys.argv[1], sep="\t")
+key = "qval" if "qval" in t else "pval_beta_bh"
+print(len(t), "rows,", t[key].notna().sum(), "with", key, "and", (t[key] <= .05).sum(), "at FDR <= 0.05")
+PY
+```
+
+### Step A3. Optional trans mapping
+
+```bash
+bash run_vumc_m2.sh pqtl trans 2>&1 | tee "$RUN/pqtl-trans.log"
+```
+
+Check `6_qtl/*.trans_qtl_pairs.*.parquet`. The configured nominal threshold is
+1e-5, MAF ≥ 0.05, batch size 20,000 and cis exclusion window 5 Mb.
+
+## B. PWAS model training and association
+
+### Step B1. Verify observed proteins and existing PEER factors
+
+Use the original `TWAS_modelbuilding_202502_addCovPEER1_noinv.R` inputs under
+`/data/l2_bioinfo1/liq17/CRC_proteins_2026/Archive_202609/01_VUMC_colon_protein/`.
+The YAML overrides the shared paths for PWAS only. The chromosome-specific
+`PWAS.genotype.traw_template`, EUR180K annotation and both mapping files also
+use this archive. GENCODE v26 retains the external reference path.
+
+Use `PWAS.phenotype_file` (`annot_file_MedianNorm_Log2_323.csv`),
+`PWAS.covariates_file` (`covariates323.csv`) and `PWAS.peer_file`
+(`annot_file_MedianNorm_Log2_323.PEERFactors.csv`). The latter two tables
+have donors in rows and IDs in column one. Null column selectors use every
+remaining column, which must be numeric. Inspect the headers before training.
+
+```bash
+"$PYTHON_BIN" - "$CFG" <<'PY' | tee "$RUN/pwas-inputs.txt"
+import csv, sys, yaml
+with open(sys.argv[1]) as f:
+    config = yaml.safe_load(f)
+p = config["PWAS"]
+for path in (p["covariates_file"], p["peer_file"]):
+    with open(path, newline="") as f:
+        rows = csv.reader(f)
+        header = next(rows)
+        ids = [r[0] for r in rows]
+    assert len(ids) == len(set(ids)) == 323 and all(ids), path
+    print(path, len(ids), "donors,", len(header)-1, "terms", header[1:])
+PY
+```
+
+VUMC `pwas-prep` checks the trainer inputs. It never estimates factors or
+creates a residual matrix. If the factor file is missing, recover the matching
+observed-protein factors and verify their provenance before continuing.
+The imputed pQTL design belongs to branch A.
+
+### Step B2. Test chromosome 22
+
+Load R for training. The [M2/03 lockfile](../M2_BulkTranscriptomics/03_molecular_association_studies/renv.lock) only pins `renv`. The separate [project lockfile](../renv.lock) records glmnet 5.2, Matrix 1.7-3, data.table 1.18.6.1, dplyr 1.2.1, yaml 2.3.12, DBI 1.3.0 and RSQLite 3.53.3. These are reference versions, not evidence of what ran on ACCRE.
+
+<details>
+<summary>First R setup only, for a fresh M2/03 project</summary>
+
+Use a saved full M2 lock from a previous run if available. Otherwise the block below uses the project lock as a starting point in a new project. It saves the original M2 lock first. Skip this for an existing R installation.
+
+```bash
+module load r/4.5.0
+(
+    set -e
+    cd "$P"
+    if [[ ! -e renv/activate.R && ! -e .Rprofile ]]; then
+        if ! grep -q '"glmnet"' renv.lock; then
+            cp renv.lock "$RUN/renv-before-setup.lock"
+            cp ../../renv.lock renv.lock
+        fi
+        Rscript setup_renv.R
+    fi
+)
+```
+
+</details>
+
+```bash
+module load r/4.5.0
+module list > "$RUN/modules-r.txt" 2>&1
+(
+    set -e
+    cd "$P"
+    Rscript - <<'RS' > "$RUN/r-session.txt"
+pkgs <- c("renv", "glmnet", "Matrix", "data.table", "dplyr", "yaml", "DBI", "RSQLite")
+print(.libPaths())
+print(sapply(pkgs, function(p) as.character(packageVersion(p))))
+print(sessionInfo())
+renv::status()
+RS
+    cp renv.lock "$RUN/renv.lock"
+    Rscript -e 'renv::snapshot(type="all", lockfile=commandArgs(TRUE)[1], prompt=FALSE)' "$RUN/r-installed.lock"
+)
+cat "$RUN/r-session.txt"
+```
+
+Check the R versions before training. Keep `r-installed.lock` for future restores.
+
+```bash
+bash run_vumc_m2.sh pwas-prep --chrom 22 2>&1 | tee "$RUN/pwas-check.log"
+bash run_vumc_m2.sh pwas --chrom 22 --to 2 2>&1 | tee "$RUN/pwas-pilot.log"
+head -n 3 "$MODELS/${PREFIX}_chr22_model_summaries.txt"
+head -n 3 "$MODELS/${PREFIX}_chr22_weights.txt"
+```
+
+The [shared trainer](../M2_BulkTranscriptomics/03_molecular_association_studies/3_xwas_models_covar.R)
+runs as stage 2. The leading 3 in its filename is independent of the stage number.
+
+- Match protein IDs to genotype IDs using `ProIDs_MapTo_GenoIDs.csv`. Inspect
+  `_protein_genotype_mapping.txt` and `_matched_samples.txt` for dropped donors
+  and incomplete adjustments. The dry run checks paths, not the overlap.
+- Map UniProt entries to Ensembl IDs with the supplied From/To table and
+  GENCODE v26. Inspect `_feature_gene_mapping.txt`. For multiple features per
+  gene, the trainer selects the best observed coverage, breaking ties by feature ID.
+- Reuse `.GT.traw` dosages and the chromosome-specific EUR180K SNP allowlist.
+  Verify that COUNTED is the effect allele. MAF ≥ 0.05 is calculated across matched
+  donors. The cis window spans ±1 Mb from the strand-aware TSS.
+- For each protein, retain donors with finite observations, covariates and factors.
+  Fit an intercept, covariates and PEER together before cross-validation. Skip
+  fits with no residual degrees of freedom or no remaining variation. There is no
+  100-donor cutoff and no additional inverse-normal transformation.
+- Drop missing or monomorphic variants within the retained donors. Require at
+  least two usable cis SNPs. Fit Elastic Net with alpha 0.5, three repeats of
+  balanced 10-fold CV and seed 20250209. Inspect per-protein `n_samples`, fitted
+  and skipped counts, nonzero weights and `R2_global`. Resolve any failures
+  before combining chromosomes.
+
+### Step B3. Train all chromosomes and build the database
+
+```bash
+bash run_vumc_m2.sh pwas-prep 2>&1 | tee "$RUN/pwas-input-check-all.log"
+bash run_vumc_m2.sh pwas --to 3 2>&1 | tee "$RUN/pwas-models.log"
+```
+
+The full run trains chromosomes 1–22 including the pilot again. Alternatively,
+run `bash run_vumc_m2.sh pwas --chrom "$SLURM_ARRAY_TASK_ID" --to 2` in a
+1–22 array. After every task succeeds, use `bash run_vumc_m2.sh pwas --from 3 --to 3`
+once. Keep all model files from the same run. The database builder checks for
+nonempty summary, weight and covariance files for each chromosome. It keeps
+models with finite correlation and **R2_global > 0.01**. Existing database and
+covariance files at the M2 destination are replaced.
+
+```bash
+ls -lh "$MODELS/$PREFIX.db" "$MODELS/${PREFIX}_model_summaries.csv" "$MODELS/${PREFIX}_cov.txt.gz"
+gzip -t "$MODELS/${PREFIX}_cov.txt.gz"
+"$PYTHON_BIN" - "$MODELS/$PREFIX.db" <<'PY' | tee "$RUN/db-counts.txt"
+import sqlite3, sys
+with sqlite3.connect("file:" + sys.argv[1] + "?mode=ro", uri=True) as db:
+    print("models, min N, max N", db.execute("SELECT count(*), min(n_samples), max(n_samples) FROM extra").fetchone())
+    print("weights", db.execute("SELECT count(*) FROM weights").fetchone()[0])
+PY
+```
+
+### Step B4. Run S-PrediXcan
+
+The wrapper stops after database construction by default. For association,
+`PWAS.m2_association` uses the VUMC YAML's `GWAS_SS` EUR and Multi releases.
+Check 22 chromosome files per release and verify RSID, A1, A2, BETA and P in
+their headers. The runner warns on unexpected counts. Inspect any warning
+before interpreting the results. Use an empty association directory for a
+rebuilt database because existing CSVs are skipped by default.
+
+Use the project's default Conda environment name `spredixcan` or set `PWAS_ASSO_ENV` to the installed equivalent. The YAML calls `python` for MetaXcan. Keep `PYTHON_BIN` pointing to M2 for reading YAML.
+
+```bash
+source "$(conda info --base)/etc/profile.d/conda.sh"
+conda activate "${PWAS_ASSO_ENV:-spredixcan}"
+SP=/data/l2_bioinfo1/liq17/biosoft/MetaXcan/software/SPrediXcan.py
+module list > "$RUN/modules-metaxcan.txt" 2>&1
+conda list --explicit > "$RUN/metaxcan-conda.txt"
+python -m pip freeze --all > "$RUN/metaxcan-pip.txt"
+python -c 'import sys, pandas; print(sys.executable, sys.version, pandas.__version__)' > "$RUN/metaxcan-python.txt"
+sha256sum "$SP" > "$RUN/spredixcan.sha256"
+if git -C "$(dirname "$SP")" rev-parse HEAD > "$RUN/metaxcan-commit.txt" 2>/dev/null; then
+    git -C "$(dirname "$SP")" status --short >> "$RUN/metaxcan-commit.txt"
+fi
+python "$SP" --help >/dev/null &&
+bash run_vumc_m2.sh pwas --from 4 --to 4 2>&1 | tee "$RUN/spredixcan.log"
+ls -lh "$OUT/pwas_models_covar/SPrediXcan_PWAS_association/"*.PWAS.csv
+```
+
+Expect EUR and Multi results. Existing association files are skipped by default. Keep the recorded versions, code, cohort YAML and logs in `$RUN` with the results. For an exact repeat, check the same input revisions, executable checksums, resolved modules and full package lists. The PEER command specifies no random seed, so identical numeric output is not guaranteed.
+
+## Output history
+
+The current models and association CSVs stay under `processed/M2_VUMC/pwas_models_covar`.
+Check `SPrediXcan_PWAS_association/logs` and the matched model counts for both releases.
+The historical `PWAS.association.result_files` entries still select the prior
+`PWAS_202611` EUR and Multi outputs for cross-cohort meta-analysis.
+Running stage 4 does not switch those inputs. Verify the selected release and
+model set in both cohorts before running a new meta-analysis.

@@ -16,7 +16,7 @@ set -euo pipefail
 # SLURM array wrapper for stage 4: one chromosome per task.
 #
 #   sbatch sbatch_pwas_models.sh ../01_VUMC_colon_protein/config/config_crc_protein_vumc.yaml
-#   sbatch sbatch_pwas_models.sh ../02_GTEx_colon_protein/config/config_crc_protein_gtex.yaml
+#   sbatch sbatch_pwas_models.sh config/config_crc_protein_gtex.yaml
 #   sbatch --array=1-5 sbatch_pwas_models.sh $CFG      # subset of chromosomes
 #
 # conda activate the environment that carries R with glmnet, data.table, dplyr,

@@ -10,7 +10,7 @@
 #
 # Usage
 #   Rscript 4_pwas_models.R --config ../01_VUMC_colon_protein/config/config_crc_protein_vumc.yaml --chrom 1
-#   Rscript 4_pwas_models.R --config ../02_GTEx_colon_protein/config/config_crc_protein_gtex.yaml  --chrom 1
+#   Rscript 4_pwas_models.R --config config/config_crc_protein_gtex.yaml  --chrom 1
 #   Rscript 4_pwas_models.R --config $CFG --chrom 1 --dry-run     # resolve inputs only
 #
 # Every path comes from the cohort YAML (PWAS block); nothing is hard-coded.
@@ -56,6 +56,7 @@ if (!file.exists(opt$config)) die("config not found: ", opt$config)
 if (is.null(opt$chrom)) die("pass the chromosome with --chrom N")
 
 cfg <- yaml::read_yaml(opt$config)
+if (!is.null(cfg$LEGACY_PWAS_TF51)) cfg[c("COHORT", "PWAS")] <- cfg$LEGACY_PWAS_TF51[c("COHORT", "PWAS")]
 remap <- cfg$PATH_REMAP %||% list()
 rp <- function(p) resolve_path(p, remap)
 

@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# GTEx and VUMC use PWAS.trainer = 3_xwas_models_covar.R (default stages 2-3).
+# Stage 4 requires explicit --from 4 or --to 4. Other configs retain the residual trainer.
 # Run the PWAS workflow in order on the outputs of 02_quantitative_trait_loci:
 #   1 genotype -> .traw   2 per-chromosome models   3 model DB   4 S-PrediXcan   [5 cross-cohort meta, separate]
 #
@@ -14,12 +16,12 @@ set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
 CFG="${1:?usage: bash run_pwas.sh config/pwas.yaml [--dry-run] [--from STAGE] [--to STAGE] [--chrom C]}"; shift
-FROM=1; TO=4; DRY=""; ONE=""
+FROM=1; TO=4; DRY=""; ONE=""; TO_SET=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --dry-run) DRY=1; shift ;;
     --from) FROM="$2"; shift 2 ;;
-    --to)   TO="$2";   shift 2 ;;
+    --to)   TO="$2"; TO_SET=1; shift 2 ;;
     --chrom) ONE="$2"; shift 2 ;;
     *) echo "unknown argument: $1" >&2; exit 1 ;;
   esac
@@ -44,17 +46,41 @@ import sys, yaml, shlex
 c = yaml.safe_load(open(sys.argv[1])); P = c["PWAS"]
 ch = P.get("chromosomes") or c.get("CHROMS") or list(range(1, 23))
 print("CHROMS=(%s)" % " ".join(str(x) for x in ch))
-print("RESID=%s" % shlex.quote(str(P["residuals_file"])))
+print("TRAINER=%s" % shlex.quote(P.get("trainer", "2_pwas_models.R")))
+print("RESID=%s" % shlex.quote(str(P.get("residuals_file", ""))))
 print("GTF=%s" % shlex.quote(str(P.get("gene_annot_file") or c.get("gene_annot_file") or "")))
-print("SPREDIXCAN=%s" % shlex.quote(str((P.get("association") or {}).get("spredixcan", ""))))
+print("SPREDIXCAN=%s" % shlex.quote(str((P.get("m2_association") or P.get("association") or {}).get("spredixcan", ""))))
 PY
 )" || { echo "ERROR: could not read $CFG with $PYTHON_BIN"; exit 1; }
 eval "$CFG_SH"
+# GTEx and VUMC reuse .traw files. A pilot cannot build a pooled database.
+case "$TRAINER" in
+  2_pwas_models.R) ;;
+  3_xwas_models_covar.R)
+    [[ $FROM != 1 ]] || FROM=2
+    if [[ -z $TO_SET ]]; then
+      if [[ -n $ONE ]]; then TO=2
+      elif [[ $FROM == 4 ]]; then TO=4
+      else TO=3; fi
+    fi
+    if [[ -n $ONE && ( $FROM != 2 || $TO != 2 ) ]]; then
+      echo "Use --chrom for training only (--to 2)" >&2; exit 2
+    fi
+    if [[ -n $DRY && $FROM != 2 ]]; then
+      echo "--dry-run checks trainer inputs only" >&2; exit 2
+    fi ;;
+  *) echo "Unsupported PWAS trainer: $TRAINER" >&2; exit 2 ;;
+esac
+if [[ ! $FROM =~ ^[1-4]$ || ! $TO =~ ^[1-4]$ || $FROM -gt $TO ]]; then
+  echo "Invalid stage range: $FROM .. $TO" >&2; exit 2
+fi
 [[ -n "$ONE" ]] && CHROMS=("$ONE")
 
 echo "python    : $PYTHON_BIN"; echo "config    : $CFG"; echo "chromosomes: ${CHROMS[*]}"; echo "stages    : $FROM .. $TO ${DRY:+(dry run)}"
+if [[ $TRAINER == 2_pwas_models.R ]]; then
 [[ -s "$RESID" ]] || { echo "ERROR: 02 residuals not found: $RESID"; echo "Run 02 stages 1-3 first (cd ../02_quantitative_trait_loci && bash hpc_run.sh example)."; exit 1; }
 [[ "$GTF" != /path/to/* && -s "$GTF" ]] || { echo "ERROR: set gene_annot_file in $CFG to an existing GTF (now: ${GTF:-<unset>})"; exit 1; }
+fi
 if { run_stage 2 || run_stage 3; } && [[ ! -f renv/activate.R && -z "${PWAS_RENV_ACTIVATE:-}" ]]; then
   echo "NOTE: no renv environment here (renv/activate.R); the R packages must come from your own library. To create it: Rscript setup_renv.R"
 fi
@@ -68,10 +94,14 @@ fi
 if run_stage 2; then
   for C in "${CHROMS[@]}"; do
     echo "== 2 models, chr$C"
-    if [[ -n "$DRY" ]]; then   # before stage 1 has run the .traw does not exist yet; report instead of stopping
-      Rscript 2_pwas_models.R --config "$CFG" --chrom "$C" --dry-run || echo "  (dry run: an input is missing, probably the .traw that stage 1 writes)"
+    if [[ -n "$DRY" ]]; then
+      if [[ "$TRAINER" == 2_pwas_models.R ]] && run_stage 1; then
+        Rscript "$TRAINER" --config "$CFG" --chrom "$C" --dry-run || echo "  (check stage 1 inputs)"
+      else
+        Rscript "$TRAINER" --config "$CFG" --chrom "$C" --dry-run
+      fi
     else
-      Rscript 2_pwas_models.R --config "$CFG" --chrom "$C"
+      Rscript "$TRAINER" --config "$CFG" --chrom "$C"
     fi
   done
 fi

@@ -37,8 +37,9 @@ from qtl_common import banner, die, ensure_dir, get, int_rows_nan_safe, load_con
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", required=True)
+    ap.add_argument("--section", choices=("PQTL", "PWAS_PREP"), default="PQTL")
     a = ap.parse_args()
-    cfg = load_config(a.config)
+    cfg = load_config(a.config, a.section)
     P = paths(cfg)
     banner("stage 3 · residualize", a.config, cfg)
 

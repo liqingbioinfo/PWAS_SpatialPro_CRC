@@ -22,7 +22,7 @@ set -euo pipefail
 # missingness are handled in stage 4 so the thresholds live in one place.
 #
 # Usage
-#   bash   4b_genotype_to_traw.sh --config ../02_GTEx_colon_protein/config/config_crc_protein_gtex.yaml
+#   bash   4b_genotype_to_traw.sh --config config/config_crc_protein_gtex.yaml
 #   sbatch 4b_genotype_to_traw.sh --config $CFG --chrom 7
 #   bash   4b_genotype_to_traw.sh --config $CFG --force
 # ==============================================================================
@@ -62,7 +62,7 @@ import sys
 import yaml
 
 cfg = yaml.safe_load(open(sys.argv[1]))
-P = cfg.get("PWAS") or sys.exit("ERROR: the cohort config has no PWAS block")
+P = cfg.get("LEGACY_PWAS_TF51", cfg).get("PWAS") or sys.exit("ERROR: the cohort config has no PWAS block")
 G = P.get("genotype") or {}
 remap = cfg.get("PATH_REMAP") or {}
 

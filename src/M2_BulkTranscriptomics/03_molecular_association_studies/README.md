@@ -5,7 +5,19 @@ with a disease GWAS**: cis elastic-net prediction models per feature, packaged a
 tested against GWAS summary statistics with S-PrediXcan. The same code works for any phenotype whose features map to
 genes (protein, expression); for a protein cohort this is a PWAS, for expression a TWAS.
 
-**Input:** the stage-3 residual matrix from 02, genotypes (PLINK 2), a GENCODE-style GTF, GWAS summary statistics.
+## GTEx and VUMC on ACCRE
+
+Run from `src` with the [GTEx guide](../../hpc_runs/2026-12-17_gtex_protein_m2.md)
+or the [VUMC guide](../../hpc_runs/2026-12-10_vumc_protein.md). Both cohort files
+select [3_xwas_models_covar.R](3_xwas_models_covar.R) at stage 2. GTEx uses
+the observed matrix and the combined design from M2/02 stages 1–2. VUMC
+uses separate covariate and PEER CSVs. Each protein is adjusted once on observed
+donors. Both reuse existing dosages. The default `pwas` command trains and
+builds the database. Run stage 4 explicitly in the MetaXcan environment.
+
+## Residual-based example
+
+**Example input** includes the stage-3 residual matrix from 02, genotypes (PLINK 2), a GENCODE-style GTF and GWAS summary statistics.
 **Output:** a model DB (`.db` + covariance), per-GWAS association tables (`*.PWAS.csv`), and optionally a cross-cohort
 Cauchy (ACAT) meta-analysis.
 

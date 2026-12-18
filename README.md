@@ -28,8 +28,8 @@ The study profiled **323 normal colon tissue samples** from the Tennessee Colore
 ### VUMC protein cis-QTL analysis (imputed protein)
 - **Input:** imputed protein BED, `annot_file_imputation_result_MedianNorm_Log2_323.csv.bed.gz`. Sample labels are genotype IDs. N = 323.
 - **Covariates:** sex, age, and PC1-PC5, from `src/metadata/covariates323_genoIDs.csv`.
-- **Hidden factors:** PEER via peertool, with the sample-size rule (60 factors for N = 323). The alternative is 30, which the earlier run used. Final choice to confirm.
-- **Pipeline:** stages 1-6 in `src/M2_BulkTranscriptomics/02_quantitative_trait_loci/`. Config: `src/config/qtl_vumc_protein.yaml`. Run records: `src/hpc_runs/`.
+- **Hidden factors:** PEER via peertool, with the sample-size rule (45 factors for N = 323). The alternative is 30, which the earlier run used. Final choice to confirm.
+- **Pipeline:** stages 1-6 in `src/M2_BulkTranscriptomics/02_quantitative_trait_loci/`. Config: `src/config/config_crc_protein_vumc.yaml` (section `PQTL`). Run records: `src/hpc_runs/`.
 - **Mapping:** cis window 1 Mb, MAF >= 0.01, 10,000 permutations, FDR 0.05. Trans was not run.
 - **Output:** `data/01_VUMC_colon_protein/processed/protein/qtl_02/` on the HPC. Results are not in git. Summary: [to fill in].
 

@@ -2,7 +2,7 @@
 qtl_common.py -- helpers shared by the stage scripts of the M2 QTL tutorial.
 
 Config conventions (see config/qtl.example.yaml):
-  * one YAML per analysis; only INPUT files are named in it;
+  * cohort YAMLs select PQTL by default or PWAS_PREP for stages 1-3.
   * every derived file lives under OUTPUT.dir/<stage folder>/<COHORT>.<name>, built by paths(),
     so stage N always finds stage N-1's output without the config repeating it;
   * optional PATH_REMAP {prefix: replacement} lets one config serve a cluster and a laptop.
@@ -19,11 +19,18 @@ def die(msg):
     sys.exit("ERROR: " + msg)
 
 
-def load_config(path):
-    with open(path) as fh:
+def load_config(path, section="PQTL"):
+    with open(path, encoding="utf-8") as fh:
         cfg = yaml.safe_load(fh)
     if not isinstance(cfg, dict):
         die("invalid YAML (expected a top-level mapping): " + path)
+    # Flat standalone configs (including the tutorial) still work.
+    if "PQTL" in cfg or "PWAS_PREP" in cfg or section != "PQTL":
+        selected = cfg.get(section)
+        if not isinstance(selected, dict):
+            die(f"config has no {section} section: {path}")
+        shared = {k: cfg[k] for k in ("CHROMS", "PATH_REMAP") if k in cfg}
+        cfg = {**shared, **selected}
     for key in ("COHORT", "OUTPUT"):
         if key not in cfg:
             die(f"config has no {key}: {path}")

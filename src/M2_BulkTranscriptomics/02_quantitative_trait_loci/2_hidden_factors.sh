@@ -15,6 +15,6 @@ set -euo pipefail
 
 module load python/3.12.4 arrow
 cd /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/src/M2_BulkTranscriptomics/02_quantitative_trait_loci
-CFG=/data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/src/config/qtl_vumc_protein.yaml
+CFG=/data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/src/config/config_crc_protein_vumc.yaml
 
 .venv/bin/python 2_hidden_factors.py --config "$CFG"

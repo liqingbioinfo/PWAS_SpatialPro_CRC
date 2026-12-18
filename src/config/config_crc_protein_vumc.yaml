@@ -1,6 +1,4 @@
-# Converted from config_crc_protein_vumc.py; original values preserved.
-# REVIEW: bed_file has a GTEx_N107 basename in the VUMC cohort configuration.
-# Verify the source file before using it; the value below is intentionally unchanged.
+# VUMC colon proteins. M2 mapping uses PQTL and model training uses PWAS.
 
 COHORT: VUMC_N323
 ROOT: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/
@@ -14,7 +12,7 @@ smr_ld_eur: /data/l2_bioinfo1/liq17/LQ_references/1KG_hg38/EUR/processed/chr${ch
 smr_ld_all: /data/l2_bioinfo1/liq17/LQ_references/1KG_hg38/ALL/processed/chr${chrom}.ALL.clean
 
 
-GWAS_SS:
+GWAS_SS: &vumc_gwas
 - name: EUR
   N_case: 99260
   N_control: 1119512
@@ -41,17 +39,72 @@ PHENOTYPES:
     processed_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/protein/annot_file_MedianNorm_Log2_INT_323_rmPEER_INT.csv
     impute_median: false
     # We use imputed protein files to generate pQTLs
-    imputed_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/protein/annot_file_imputation_result_MedianNorm_Log2_323.csv.bed.gz
+    imputed_file: &vumc_imputed /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/protein/annot_file_imputation_result_MedianNorm_Log2_323.csv.bed.gz
     bed_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/protein/annot_file_imputation_result_MedianNorm_Log2_323_PEER_inverse.tensorqtl.bed.gz
     output_dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/protein/tensorqtls
     covariates_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/raw_data_MetaInfo/covariates323.csv
     feature_type: gene_tss
 
 
-# Existing association results consumed by PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/src/GT_323_code/TWAS_modelbuilding_202502_addCovPEER1_noinv.R
 PWAS:
-  model_prefix: CRC_MedianNorm_323_EUR_CRC
-  output_dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/PWAS_202611/TFTWAS_EUR180K/addCovPEER1_noinv
+  trainer: 3_xwas_models_covar.R
+  # Archived addCovPEER1_noinv inputs override the shared project paths for training only.
+  phenotype_file: /data/l2_bioinfo1/liq17/CRC_proteins_2026/Archive_202609/01_VUMC_colon_protein/processed/protein/annot_file_MedianNorm_Log2_323.csv
+  covariates_file: /data/l2_bioinfo1/liq17/CRC_proteins_2026/Archive_202609/01_VUMC_colon_protein/raw_data_MetaInfo/covariates323.csv
+  model_prefix: VUMC_N323_EUR180K_addCovPEER1_noinv
+  output_dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/M2_VUMC/pwas_models_covar
+  # Samples in rows, IDs first. Null selects all remaining numeric columns.
+  covariate_columns: null
+  peer_file: /data/l2_bioinfo1/liq17/CRC_proteins_2026/Archive_202609/01_VUMC_colon_protein/processed/protein/annot_file_MedianNorm_Log2_323.PEERFactors.csv
+  peer_columns: null
+  genotype:
+    traw_template: /data/l2_bioinfo1/liq17/CRC_proteins_2026/Archive_202609/01_VUMC_colon_protein/processed/genotype/processed_merge_5vcfs_T339_E328/nodup/E323/dosage_pfile/CRC_Pro_v2_E323.chr{chrom}.GT.traw
+    sample_id_mode: auto
+    require_rsid: true
+    snp_id_separator: ";"
+  sample_map:
+    file: /data/l2_bioinfo1/liq17/CRC_proteins_2026/Archive_202609/01_VUMC_colon_protein/raw_data_MetaInfo/ProIDs_MapTo_GenoIDs.csv
+    protein_id_column: ProteinSampleIDs
+    genotype_id_column: GenotypeIDInVCF
+    drop_unmapped: true
+  feature_mapping:
+    mode: mapping_file
+    file: /data/l2_bioinfo1/liq17/CRC_proteins_2026/Archive_202609/01_VUMC_colon_protein/raw_data_MetaInfo/ProteinName_MapToEnsembl_20250122.tsv
+    feature_column: From
+    feature_suffix: _HUMAN
+    gene_id_column: To
+  snp_filter_rsid_file: /data/l2_bioinfo1/liq17/CRC_proteins_2026/Archive_202609/01_VUMC_colon_protein/processed/genotype/processed_merge_5vcfs_T339_E328/nodup/E323/dosage_pfile/snps_in_gwas_ss/EUR180K_CRC_Pro_v2_E323.chr{chrom}.annot.tsv
+  snp_filter_rsid_column: SNP
+  model:
+    maf: 0.05
+    cis_window: 1000000
+    n_times: 3
+    n_k_folds: 10
+    alpha: 0.5
+    seed: 20250209
+    min_common_samples: 0
+    min_cis_snps: 2
+
+  model_filter:
+    min_R2_global: 0.01
+
+  # New M2 runs use the cohort GWAS releases above. Legacy meta-analysis
+  # still reads association.result_files below.
+  m2_association:
+    spredixcan: /data/l2_bioinfo1/liq17/biosoft/MetaXcan/software/SPrediXcan.py
+    python_bin: python
+    output_dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/M2_VUMC/pwas_models_covar/SPrediXcan_PWAS_association
+    gwas: *vumc_gwas
+    snp_column: RSID
+    effect_allele_column: A1
+    non_effect_allele_column: A2
+    beta_column: BETA
+    pvalue_column: P
+    expected_gwas_files: 22
+    skip_existing: true
+    throw: true
+
+  # Historical association inputs for cross-cohort meta-analysis.
   association:
     output_dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/PWAS_202611/TFTWAS_EUR180K/addCovPEER1_noinv
     # VUMC model IDs are symbols; GTEx model IDs are Ensembl IDs.
@@ -80,7 +133,7 @@ Expr_QTLs:
     lm_trans: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/xQTLs_Genes/Protein_QTLs/VUMC/Expr_EUR_ALL_trans_BFsig.csv
     coloc:
         # qtl_sdY = 1: the QTL phenotype is the PEER-residual, inverse-normal (INT) transformed protein file
-        # from config/qtl_vumc_protein.yaml (RESIDUALS inverse_normal: true), so its SD is about 1.
+        # from the PQTL section (RESIDUALS inverse_normal: true), so its SD is about 1.
         qtl_sdY: 1.0
         min_overlap_snps: 50
         batch_size: 250000
@@ -112,3 +165,53 @@ Expr_QTLs:
 
 Expr_genes_cisQTLs:
     tensorqtl_genes_cis_parquet: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/protein/qtl_02/6_qtl/annot_file_imputation_result_MedianNorm_Log2_323.cis_qtl.chr{chrom}.txt.gz
+
+# M2/02. The pQTL BED and covariates use genotype IDs.
+
+PQTL:
+  COHORT: annot_file_imputation_result_MedianNorm_Log2_323
+
+  PHENOTYPE:
+    modality: protein
+    input_file: *vumc_imputed
+    delimiter: tab
+    feature_id_column: gene_id
+    drop_columns: ["#chr", start, end]
+    min_observed_fraction: 0
+    normalization: none
+
+  COVARIATES:
+    file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/src/metadata/covariates323_genoIDs.csv
+    id_column: GenotypeIDInVCF
+    columns: [SexEncoded, AgeImputedMedian, PC1, PC2, PC3, PC4, PC5]
+
+  HIDDEN_FACTORS:
+    method: peer
+    n_factors: null                  # null = sample-size rule (45 for N=323)
+    iterations: 1000
+    peertool: /data/l2_bioinfo1/liq17/biosoft/bin/peertool
+
+  RESIDUALS:
+    input: full
+    min_residual_df: 30
+    inverse_normal: true
+
+  FILTER_IMPUTE:
+    max_missing: 0
+    min_observed: 0
+    method: median
+    use_int_residuals: true
+
+  FEATURE_POSITIONS:
+    source: file
+    positions_file: *vumc_imputed
+    chrom_prefix: chr
+
+  QTL:
+    genotype_perchr: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/genotype/processed_merge_5vcfs_T339_E328/nodup/E323/dosage_pfile/CRC_Pro_v2_E323.chr{chrom}
+    cis: {window: 1000000, maf_threshold: 0.01, nperm: 10000, seed: 20250209, fdr: 0.05}
+    trans: {pval_threshold: 1.0e-5, maf_threshold: 0.05, batch_size: 20000, cis_window: 5000000}
+
+  OUTPUT:
+    dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/protein/qtl_02
+    bed_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/protein/annot_file_imputation_result_MedianNorm_Log2_323_PEER_inverse_M2.tensorqtl.bed.gz

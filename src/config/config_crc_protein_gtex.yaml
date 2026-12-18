@@ -1,11 +1,9 @@
-##changes
-# 1. 
-# 2. snp_annotation: source: /data/l2_bioinfo1/liq17/Cancer_GWAS_SS/CRC_GWAS_SS/MetaXcan-UK-US-180K/hg38/CRC_51TFs_occupied_chr1_22.chr_pos.tsv
+# Historical SNP annotation source: /data/l2_bioinfo1/liq17/Cancer_GWAS_SS/CRC_GWAS_SS/MetaXcan-UK-US-180K/hg38/CRC_51TFs_occupied_chr1_22.chr_pos.tsv
 
 # Converted from config_crc_protein_gtex.py; original values preserved.
 # Absolute paths refer to the ACCRE filesystem.
 
-COHORT: GTEx_N107_TF51
+COHORT: &observed GTEx_N107_observed
 ROOT: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/
 PROCESSED: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed
 BUILD: hg38
@@ -14,13 +12,13 @@ CHROMS: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 
 
 
 GENOTYPE:
-  plink_prefix: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/genotype/GTEx_v9_Colon_Protein_N107/GTEx_v9_N107.snp.bi.hwe.maf005.rmdup.chr{chrom}.rs
+  plink_prefix: &gtex_plink /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/genotype/GTEx_v9_Colon_Protein_N107/GTEx_v9_N107.snp.bi.hwe.maf005.rmdup.chr{chrom}.rs
   build: b38
 
 PHENOTYPES:
   Pro:
     datatype: Protein
-    raw_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/protein/pQTL_Input.Colon_20250215.protein_normalized.tsv
+    raw_file: &gtex_positions /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/protein/pQTL_Input.Colon_20250215.protein_normalized.tsv
     impute_median: false
     feature_type: gene_tss
 
@@ -45,7 +43,7 @@ COHORT_BUILD:
 
   covariates_all_file: /data/l2_bioinfo1/liq17/LQ_resources/GTEX_V9/GTEx_v9_N944_age_sex_geno5PCs.csv
   subject_list_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/genotype/GTEx_N107_genotype.txt
-  covariates_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/genotype/02_GTEx_colon_protein_N107_AgeSexGenoPCs.csv
+  covariates_file: &gtex_covariates /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/genotype/02_GTEx_colon_protein_N107_AgeSexGenoPCs.csv
 
 # ---------------------------------------------------------------------------
 # Stage 1b (src/1b_prepare_gtex.py). The supplied matrix is already normalised
@@ -57,7 +55,8 @@ COHORT_BUILD:
 # pointed at this cohort.
 # ---------------------------------------------------------------------------
 PREPROCESS:
-  input_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/protein/pQTL_Input.Colon_20250215.protein_normalized.tsv
+  input_file: *gtex_positions
+  covariates_file: *gtex_covariates
 
   feature_id_column: gene_name
   annotation_columns: ["gene_name", "gene_id", "chr", "start", "end"]
@@ -66,16 +65,15 @@ PREPROCESS:
   # Leave false: no inverse normal transform is applied in this pipeline.
   reinvnorm_after_subset: false
 
-  # Full matrix, all 7,774 features with NAs intact - kept for reference.
-  output_full_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/protein/02_GTEx_colon_protein_N107.csv
-  # Stage 3 response: the complete-case matrix (same file PEER was fitted on).
-  
-  # Complete-case only (4,129 of 7,774 = 53.1%), nothing imputed. This is both
-  # the stage-2 PEER input and the matrix stage 3 residualises.
+  # Both M2 branches start from this 7,774-protein matrix with missing values.
+  output_full_file: &gtex_matrix /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/protein/02_GTEx_colon_protein_N107.csv
+  # Stage 1b also exports the 4,129 complete proteins. M2/02 writes its own
+  # complete file for PEER under PWAS_PREP. The trainer uses all 6,505 retained rows.
   output_complete_log2_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/protein/02_GTEx_colon_protein_N107_complete.csv
-  
 
 
+
+# Historical top-level scripts only. M2 uses the sections below QTL.
 PEER:
   peer_input_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/protein/02_GTEx_colon_protein_N107_complete.csv
   output_dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/protein/PEER_outputs
@@ -85,78 +83,140 @@ PEER:
   covariate_columns: ["SEX", "AGE", "PC1", "PC2", "PC3", "PC4", "PC5"]
   # Named after the matrix it is computed from (residualize_input_file).
   # No INT is applied anywhere, so residuals_int_file is absent.
-  residualize_input_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/protein/02_GTEx_colon_protein_N107.csv
+  residualize_input_file: *gtex_matrix
   residuals_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/protein/02_GTEx_colon_protein_N107.residual.csv
 
 # ---------------------------------------------------------------------------
-# Stages 4-6: PWAS (cis elastic-net protein models -> SPrediXcan).
-#   4  src/4_pwas_models.R        per-chromosome models      (4a_pwas_funcs.R)
-#   4b src/4b_genotype_to_traw.sh .traw export -- not needed, already exported
-#   5  src/5_pwas_db.R            model summaries -> SQLite model DB
-#   6  src/6_spredixcan_pwas.sh   model DB x CRC GWAS
-#
-# Fit each protein on observed residuals with matching genotypes.
-# No additional donor-count threshold is imposed.
-# ---------------------------------------------------------------------------
+# Historical residual BED. For M2 mapping use PQTL below.
+QTL:
+    tensorqtl_covariates_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/protein/02_GTEx_colon_protein_N107_complete.PEER_covariates.txt
+    # complete-case original (kept for reference): /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/protein/02_GTEx_colon_protein_N107.residual.csv
+    tensorqtl_input_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/protein/02_GTEx_colon_protein_N107.residual.maxmiss10.median.csv
+    # complete-case original (kept for reference): /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/protein/02_GTEx_colon_protein_N107.residual.bed.gz
+    bed_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/protein/02_GTEx_colon_protein_N107.residual.maxmiss10.median.bed.gz
+    output_dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/protein/tensorqtls
+    genotype_perchr: *gtex_plink
+    genotype_22chrs: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/genotype/GTEx_v9_Colon_Protein_N107/chr1_22/geno_for_CRC_leadvar_flank500k/GTEx_v9_N107.chr1_22.leadvar_flank500k
+    # ID: rs61769351;chr1:758443:G:C
+
+# M2/02. The two preparations use separate output prefixes.
+
+PQTL:
+  # Combined cis output under OUTPUT.dir is 6_qtl/GTEx_N107_knn10.cis_qtl.txt.gz.
+  COHORT: GTEx_N107_knn10
+
+  PHENOTYPE:
+    modality: protein
+    # Full GTEx protein matrix for the 107-donor cohort, features x donors, NAs intact (stage 1b output_full_file).
+    input_file: *gtex_matrix
+    delimiter: comma
+    feature_id_column: gene_name
+    drop_columns: [gene_id, chr, start, end]
+    expected_samples: 107
+    min_observed_fraction: 0.5
+    pre_peer_imputation: knn
+    n_neighbors: 10
+    normalization: none
+
+  COVARIATES:
+    file: *gtex_covariates
+    id_column: SUBJID
+    columns: [SEX, AGE, PC1, PC2, PC3, PC4, PC5]
+
+  HIDDEN_FACTORS:
+    method: peer
+    n_factors: null                  # null = sample-size rule; check the value it resolves to for N=107
+    iterations: 1000
+    peertool: /data/l2_bioinfo1/liq17/biosoft/bin/peertool
+
+  RESIDUALS:
+    input: full
+    min_residual_df: 30
+    inverse_normal: false            # GTEx matrix is normalised upstream by eGTEx; no INT in this pipeline
+
+  FILTER_IMPUTE:
+    max_missing: 0
+    min_observed: 0
+    method: none  # no gaps allowed at this stage
+    use_int_residuals: false
+
+  FEATURE_POSITIONS:
+    source: file
+    id_column: gene_name
+    positions_file: *gtex_positions
+    chrom_prefix: chr
+
+  QTL:
+    joint_adjustment: true
+    genotype_perchr: *gtex_plink
+    cis: {window: 1000000, maf_threshold: 0.01, nperm: 10000, seed: 20250209, fdr: 0.05}
+    trans: {pval_threshold: 1.0e-5, maf_threshold: 0.05, batch_size: 20000, cis_window: 5000000}
+
+  OUTPUT:
+    dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/M2_GTEx/pqtl_knn10
+
+PWAS_PREP:
+  COHORT: *observed
+
+  PHENOTYPE:
+    modality: protein
+    # Full GTEx protein matrix for the 107-donor cohort, features x donors, NAs intact (stage 1b output_full_file).
+    input_file: *gtex_matrix
+    delimiter: comma
+    feature_id_column: gene_name
+    drop_columns: [gene_id, chr, start, end]
+    expected_samples: 107
+    min_observed_fraction: 0.5
+    pre_peer_imputation: none
+    normalization: none
+
+  COVARIATES:
+    file: *gtex_covariates
+    id_column: SUBJID
+    columns: [SEX, AGE, PC1, PC2, PC3, PC4, PC5]
+
+  HIDDEN_FACTORS:
+    method: peer
+    n_factors: null                  # null = sample-size rule; check the value it resolves to for N=107
+    iterations: 1000
+    peertool: /data/l2_bioinfo1/liq17/biosoft/bin/peertool
+
+  RESIDUALS:
+    input: full
+    min_residual_df: 30
+    inverse_normal: false            # GTEx matrix is normalised upstream by eGTEx; no INT in this pipeline
+
+  QTL:
+    genotype_perchr: *gtex_plink
+
+  OUTPUT:
+    dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/M2_GTEx/pwas_observed
+
+# M2/03. Trainer fits one regression per protein using PWAS_PREP stages 1 and 2.
 PWAS:
-  model_prefix: GTEx_colon_protein_N107_CRC180K_51TFs_occupied
-  output_dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/pwas_TF51SNP/GTEx_colon_protein_N107_CRC180K_51TFs_occupied
-  # Defaults to PEER$residuals_file when unset; stated here so the model
-  # phenotype is explicit in one place.
-  residuals_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/protein/02_GTEx_colon_protein_N107.residual.csv
-  # Defaults to the top-level gene_annot_file (GENCODE v26, hg38).
-
+  trainer: 3_xwas_models_covar.R
+  # Observed protein abundance and its own 22-term design. Adjustment happens once in R.
+  phenotype_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/M2_GTEx/pwas_observed/1_phenotype/GTEx_N107_observed.phenotype.full.csv
+  design_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/M2_GTEx/pwas_observed/2_hidden_factors/GTEx_N107_observed.covariates_and_factors.txt
+  model_prefix: GTEx_N107_observed_CRC180K
+  output_dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/M2_GTEx/pwas_models_covar
   genotype:
-    # Dosages are already exported under GTEx_N107_export/ (ALT counted), so
-    # stage 4b has nothing to do for this cohort. Note the directory: this
-    # export lives under Archive_202609/, not under the cohort root that
-    # GENOTYPE$plink_prefix points at. If the export ever has to be rebuilt,
-    # 4b_genotype_to_traw.sh falls back to GENOTYPE$plink_prefix as its source.
     traw_template: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/genotype/GTEx_v9_Colon_Protein_N107/GTEx_N107_export/GTEx_v9_N107.chr{chrom}.ALT.traw
-    # auto: exact IID, then PLINK's FID_IID form (0_GTEX-1R9JW -> GTEX-1R9JW).
     sample_id_mode: auto
-    # The export's SNP column is a composite GTEx variant ID:
-    #   rs1266430702;chr10_11404_G_C
-    # Field 1 is the rsID SPrediXcan keys on, field 2 is the GTEx varID
-    # (chr_pos_REF_ALT), which stage 4 adopts as its internal cis/covariance
-    # key instead of rebuilding one. Leave both unset for a cohort whose SNP
-    # column is already a bare rsID, as VUMC's is.
-    snp_id_separator: ";"
+    snp_id_separator: ;
     snp_id_rsid_field: 1
     snp_id_varid_field: 2
-    # drop | mean_impute -- drop matches the TWAS example.
     missing_genotype: drop
-    # SPrediXcan keys on rsid; the .rs genotype set is already rsID-annotated.
     require_rsid: true
-
-  # The residual matrix is indexed by gene_name, so features resolve against
-  # GENCODE directly (exact ID -> version-insensitive -> symbol). No lookup
-  # table is needed, unlike the VUMC UniProt entry names.
   feature_mapping:
     mode: gencode
-
-  # Protein columns and genotype IDs are both GTEx SUBJID, so the map is the
-  # identity and the covariates table supplies the subject list/order.
   sample_map:
-    file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/genotype/02_GTEx_colon_protein_N107_AgeSexGenoPCs.csv
+    file: *gtex_covariates
     protein_id_column: SUBJID
     genotype_id_column: SUBJID
     drop_unmapped: true
-
-  # Variant alleles and positions always come from the .traw itself
-  # (effect = COUNTED, ref = ALT). There is no snp_annotation key any more --
-  # the only way to change which variants enter a model is the rsID filter below.
-  # Restrict the elastic net to variants occupied by the 51 CRC TF tracks, the
-  # PWAS analogue of the scATAC peakSNP TWAS models. The occupancy table from
-  # LQ_frameworks/Epigenetic_Genetic_annotation/04_variant_annotation is
-  # CHR / POS38 / POS / SNP / A1 / A2 plus one 0/1 column per Cistrome track,
-  # so the rsID is in "SNP", not column 1, and snp_filter_rsid_column must name
-  # it. Every rsID in that table has >=1 track hit, so its SNP column IS the
-  # occupied set. {chrom} is supported if the list is ever split per chromosome.
-  # snp_filter_rsid_file: /data/l2_bioinfo1/liq17/Cancer_GWAS_SS/CRC_GWAS_SS/MetaXcan-UK-US-180K/hg38/CRC_51TFs_occupied_chr1_22.chr_pos.tsv
   snp_filter_rsid_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/genotype/processed_merge_5vcfs_T339_E328/nodup/E323/dosage_pfile/snps_in_gwas_ss/EUR180K_CRC_Pro_v2_E323.chr1_22.annot.tsv
   snp_filter_rsid_column: SNP
-
   model:
     maf: 0.05
     n_times: 3
@@ -166,28 +226,17 @@ PWAS:
     seed: 20250209
     min_common_samples: 0  # Disable the default 100-donor cutoff.
     min_cis_snps: 2
-
-  # Defaults to the top-level CHROMS when unset.
-  # chromosomes: [1, 2, ..., 22]
-
-  # Model selection for the SPrediXcan DB (stage 5): a protein model is kept
-  # only when R2_global -- the cross-validated coefficient of determination in
-  # the stage-4 model summaries -- EXCEEDS this value. The key is named after
-  # that column. Stage 5's --min-r2-global overrides it; "off" disables it.
   model_filter:
     min_R2_global: 0.01
-
   association:
     spredixcan: /data/l2_bioinfo1/liq17/biosoft/MetaXcan/software/SPrediXcan.py
     python_bin: python
-    output_dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/pwas_TF51SNP/GTEx_colon_protein_N107_CRC180K_51TFs_occupied/SPrediXcan_PWAS_association
-    # Explicit stage-7 inputs; stage-6 output generation is unchanged.
+    output_dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/M2_GTEx/pwas_models_covar/SPrediXcan_PWAS_association
     meta_gene_column: gene_name
+    # Keep previous meta-analysis inputs until both new cohorts are reviewed.
     result_files:
-      EUR: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/pwas_TF51SNP/GTEx_colon_protein_N107_CRC180K_51TFs_occupied/SPrediXcan_PWAS_association/GTEx_colon_protein_N107_CRC180K_51TFs_occupied.EUR.PWAS.csv
-      Multi: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/pwas_TF51SNP/GTEx_colon_protein_N107_CRC180K_51TFs_occupied/SPrediXcan_PWAS_association/GTEx_colon_protein_N107_CRC180K_51TFs_occupied.Multi.PWAS.csv
-    # GWAS columns: SNP = CHR:POS:REF:ALT, SNP_CHR_POS = CHR:POS,
-    # RSID matches the model DB weights, BETA is the effect for A1.
+      EUR: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/M2_GTEx/pwas_models/SPrediXcan_PWAS_association/GTEx_N107_observed_CRC180K.EUR.PWAS.csv
+      Multi: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/M2_GTEx/pwas_models/SPrediXcan_PWAS_association/GTEx_N107_observed_CRC180K.Multi.PWAS.csv
     snp_column: RSID
     effect_allele_column: A1
     non_effect_allele_column: A2
@@ -196,26 +245,134 @@ PWAS:
     verbosity: 1
     skip_existing: true
     expected_gwas_files: 22
-    # SPrediXcan catches exceptions and logs only "INFO - Unexpected error: ...".
-    # true re-raises, so the log carries the traceback with the failing file and
-    # line. Set while diagnosing the pandas>=3 / MetaXcan to_numeric(errors=
-    # "ignore") incompatibility; drop back to false once stage 6 runs clean.
     throw: true
     gwas:
-      - name: EUR
-        dir: /data/l2_bioinfo1/GWAS_SS/BIOVU/CRC/metal/GC_Final/processed/EUR/rsid_annotated_CHRPOS
-        pattern: '^final_gc_maf0[.]01_CRC_EUR_META_1[.]chr([1-9]|1[0-9]|2[0-2])[.]chrpos[.]rsid[.]assoc[.]dosage[.]gz$'
-      - name: Multi
-        dir: /data/l2_bioinfo1/GWAS_SS/BIOVU/CRC/metal/GC_Final/processed/Multi/rsid_annotated_CHRPOS
-        pattern: '^final_gc_maf0[.]01_CRC_Multi_META_1[.]chr([1-9]|1[0-9]|2[0-2])[.]chrpos[.]rsid[.]assoc[.]dosage[.]gz$'
-        
-QTL:
-    tensorqtl_covariates_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/protein/02_GTEx_colon_protein_N107_complete.PEER_covariates.txt
-    # complete-case original (kept for reference): /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/protein/02_GTEx_colon_protein_N107.residual.csv
-    tensorqtl_input_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/protein/02_GTEx_colon_protein_N107.residual.maxmiss10.median.csv
-    # complete-case original (kept for reference): /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/protein/02_GTEx_colon_protein_N107.residual.bed.gz
-    bed_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/protein/02_GTEx_colon_protein_N107.residual.maxmiss10.median.bed.gz
-    output_dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/protein/tensorqtls
-    genotype_perchr: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/genotype/GTEx_v9_Colon_Protein_N107/GTEx_v9_N107.snp.bi.hwe.maf005.rmdup.chr{chrom}.rs
-    genotype_22chrs: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/genotype/GTEx_v9_Colon_Protein_N107/chr1_22/geno_for_CRC_leadvar_flank500k/GTEx_v9_N107.chr1_22.leadvar_flank500k
-    # ID: rs61769351;chr1:758443:G:C 
+    - name: EUR
+      dir: /data/l2_bioinfo1/GWAS_SS/BIOVU/CRC/metal/GC_Final/processed/EUR/rsid_annotated_CHRPOS
+      pattern: ^final_gc_maf0[.]01_CRC_EUR_META_1[.]chr([1-9]|1[0-9]|2[0-2])[.]chrpos[.]rsid[.]assoc[.]dosage[.]gz$
+    - name: Multi
+      dir: /data/l2_bioinfo1/GWAS_SS/BIOVU/CRC/metal/GC_Final/processed/Multi/rsid_annotated_CHRPOS
+      pattern: ^final_gc_maf0[.]01_CRC_Multi_META_1[.]chr([1-9]|1[0-9]|2[0-2])[.]chrpos[.]rsid[.]assoc[.]dosage[.]gz$
+
+# Historical workflow used by the top-level src scripts only.
+LEGACY_PWAS_TF51:
+  COHORT: GTEx_N107_TF51
+  # Stages 4-6: PWAS (cis elastic-net protein models -> SPrediXcan).
+  #   4  src/4_pwas_models.R        per-chromosome models      (4a_pwas_funcs.R)
+  #   4b src/4b_genotype_to_traw.sh .traw export -- not needed, already exported
+  #   5  src/5_pwas_db.R            model summaries -> SQLite model DB
+  #   6  src/6_spredixcan_pwas.sh   model DB x CRC GWAS
+  #
+  # Fit each protein on observed residuals with matching genotypes.
+  # No additional donor-count threshold is imposed.
+  # ---------------------------------------------------------------------------
+  PWAS:
+    model_prefix: GTEx_colon_protein_N107_CRC180K_51TFs_occupied
+    output_dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/pwas_TF51SNP/GTEx_colon_protein_N107_CRC180K_51TFs_occupied
+    # Defaults to PEER$residuals_file when unset; stated here so the model
+    # phenotype is explicit in one place.
+    residuals_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/protein/02_GTEx_colon_protein_N107.residual.csv
+    # Defaults to the top-level gene_annot_file (GENCODE v26, hg38).
+
+    genotype:
+      # Dosages are already exported under GTEx_N107_export/ (ALT counted), so
+      # stage 4b has nothing to do for this cohort. Note the directory: this
+      # export lives under Archive_202609/, not under the cohort root that
+      # GENOTYPE$plink_prefix points at. If the export ever has to be rebuilt,
+      # 4b_genotype_to_traw.sh falls back to GENOTYPE$plink_prefix as its source.
+      traw_template: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/genotype/GTEx_v9_Colon_Protein_N107/GTEx_N107_export/GTEx_v9_N107.chr{chrom}.ALT.traw
+      # auto: exact IID, then PLINK's FID_IID form (0_GTEX-1R9JW -> GTEX-1R9JW).
+      sample_id_mode: auto
+      # The export's SNP column is a composite GTEx variant ID:
+      #   rs1266430702;chr10_11404_G_C
+      # Field 1 is the rsID SPrediXcan keys on, field 2 is the GTEx varID
+      # (chr_pos_REF_ALT), which stage 4 adopts as its internal cis/covariance
+      # key instead of rebuilding one. Leave both unset for a cohort whose SNP
+      # column is already a bare rsID, as VUMC's is.
+      snp_id_separator: ";"
+      snp_id_rsid_field: 1
+      snp_id_varid_field: 2
+      # drop | mean_impute -- drop matches the TWAS example.
+      missing_genotype: drop
+      # SPrediXcan keys on rsid; the .rs genotype set is already rsID-annotated.
+      require_rsid: true
+
+    # The residual matrix is indexed by gene_name, so features resolve against
+    # GENCODE directly (exact ID -> version-insensitive -> symbol). No lookup
+    # table is needed, unlike the VUMC UniProt entry names.
+    feature_mapping:
+      mode: gencode
+
+    # Protein columns and genotype IDs are both GTEx SUBJID, so the map is the
+    # identity and the covariates table supplies the subject list/order.
+    sample_map:
+      file: *gtex_covariates
+      protein_id_column: SUBJID
+      genotype_id_column: SUBJID
+      drop_unmapped: true
+
+    # Variant alleles and positions always come from the .traw itself
+    # (effect = COUNTED, ref = ALT). There is no snp_annotation key any more --
+    # the only way to change which variants enter a model is the rsID filter below.
+    # Restrict the elastic net to variants occupied by the 51 CRC TF tracks, the
+    # PWAS analogue of the scATAC peakSNP TWAS models. The occupancy table from
+    # LQ_frameworks/Epigenetic_Genetic_annotation/04_variant_annotation is
+    # CHR / POS38 / POS / SNP / A1 / A2 plus one 0/1 column per Cistrome track,
+    # so the rsID is in "SNP", not column 1, and snp_filter_rsid_column must name
+    # it. Every rsID in that table has >=1 track hit, so its SNP column IS the
+    # occupied set. {chrom} is supported if the list is ever split per chromosome.
+    # snp_filter_rsid_file: /data/l2_bioinfo1/liq17/Cancer_GWAS_SS/CRC_GWAS_SS/MetaXcan-UK-US-180K/hg38/CRC_51TFs_occupied_chr1_22.chr_pos.tsv
+    snp_filter_rsid_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/genotype/processed_merge_5vcfs_T339_E328/nodup/E323/dosage_pfile/snps_in_gwas_ss/EUR180K_CRC_Pro_v2_E323.chr1_22.annot.tsv
+    snp_filter_rsid_column: SNP
+
+    model:
+      maf: 0.05
+      n_times: 3
+      n_k_folds: 10
+      cis_window: 1000000
+      alpha: 0.5
+      seed: 20250209
+      min_common_samples: 0  # Disable the default 100-donor cutoff.
+      min_cis_snps: 2
+
+    # Defaults to the top-level CHROMS when unset.
+    # chromosomes: [1, 2, ..., 22]
+
+    # Model selection for the SPrediXcan DB (stage 5): a protein model is kept
+    # only when R2_global -- the cross-validated coefficient of determination in
+    # the stage-4 model summaries -- EXCEEDS this value. The key is named after
+    # that column. Stage 5's --min-r2-global overrides it; "off" disables it.
+    model_filter:
+      min_R2_global: 0.01
+
+    association:
+      spredixcan: /data/l2_bioinfo1/liq17/biosoft/MetaXcan/software/SPrediXcan.py
+      python_bin: python
+      output_dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/pwas_TF51SNP/GTEx_colon_protein_N107_CRC180K_51TFs_occupied/SPrediXcan_PWAS_association
+      # Explicit stage-7 inputs; stage-6 output generation is unchanged.
+      meta_gene_column: gene_name
+      result_files:
+        EUR: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/pwas_TF51SNP/GTEx_colon_protein_N107_CRC180K_51TFs_occupied/SPrediXcan_PWAS_association/GTEx_colon_protein_N107_CRC180K_51TFs_occupied.EUR.PWAS.csv
+        Multi: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/pwas_TF51SNP/GTEx_colon_protein_N107_CRC180K_51TFs_occupied/SPrediXcan_PWAS_association/GTEx_colon_protein_N107_CRC180K_51TFs_occupied.Multi.PWAS.csv
+      # GWAS columns: SNP = CHR:POS:REF:ALT, SNP_CHR_POS = CHR:POS,
+      # RSID matches the model DB weights, BETA is the effect for A1.
+      snp_column: RSID
+      effect_allele_column: A1
+      non_effect_allele_column: A2
+      beta_column: BETA
+      pvalue_column: P
+      verbosity: 1
+      skip_existing: true
+      expected_gwas_files: 22
+      # SPrediXcan catches exceptions and logs only "INFO - Unexpected error: ...".
+      # true re-raises, so the log carries the traceback with the failing file and
+      # line. Set while diagnosing the pandas>=3 / MetaXcan to_numeric(errors=
+      # "ignore") incompatibility; drop back to false once stage 6 runs clean.
+      throw: true
+      gwas:
+        - name: EUR
+          dir: /data/l2_bioinfo1/GWAS_SS/BIOVU/CRC/metal/GC_Final/processed/EUR/rsid_annotated_CHRPOS
+          pattern: '^final_gc_maf0[.]01_CRC_EUR_META_1[.]chr([1-9]|1[0-9]|2[0-2])[.]chrpos[.]rsid[.]assoc[.]dosage[.]gz$'
+        - name: Multi
+          dir: /data/l2_bioinfo1/GWAS_SS/BIOVU/CRC/metal/GC_Final/processed/Multi/rsid_annotated_CHRPOS
+          pattern: '^final_gc_maf0[.]01_CRC_Multi_META_1[.]chr([1-9]|1[0-9]|2[0-2])[.]chrpos[.]rsid[.]assoc[.]dosage[.]gz$'

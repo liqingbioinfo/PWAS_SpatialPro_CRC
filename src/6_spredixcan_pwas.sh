@@ -16,7 +16,7 @@ set -euo pipefail
 #
 # Usage
 #   bash   6_spredixcan_pwas.sh --config ../01_VUMC_colon_protein/config/config_crc_protein_vumc.yaml
-#   sbatch 6_spredixcan_pwas.sh --config ../02_GTEx_colon_protein/config/config_crc_protein_gtex.yaml
+#   sbatch 6_spredixcan_pwas.sh --config config/config_crc_protein_gtex.yaml
 #   bash   6_spredixcan_pwas.sh --config $CFG --cohort EUR     # one GWAS cohort only
 #   bash   6_spredixcan_pwas.sh --config $CFG --throw          # real traceback on failure
 #
@@ -71,7 +71,7 @@ import sys
 import yaml
 
 cfg = yaml.safe_load(open(sys.argv[1]))
-P = cfg.get("PWAS") or sys.exit("ERROR: the cohort config has no PWAS block")
+P = cfg.get("LEGACY_PWAS_TF51", cfg).get("PWAS") or sys.exit("ERROR: the cohort config has no PWAS block")
 A = P.get("association") or sys.exit("ERROR: the config has no PWAS.association block")
 remap = cfg.get("PATH_REMAP") or {}
 

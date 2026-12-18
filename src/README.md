@@ -36,7 +36,14 @@ Run either branch, both, or neither; numeric order holds within a branch only.
 | 8 | `8_qtl_phenotype_bed.py` | **pQTL.** Residual matrix → tensorQTL phenotype BED: protein→gene→TSS, protein sample label→genotype ID | `QTL`, `PWAS.feature_mapping`, `PWAS.sample_map` |
 | 9 | `9_qtl_map.py` | **pQTL.** cis nominal + cis permutation + trans, via the shared `LQ_frameworks/QTLS` framework | `QTL`, `GENOTYPE.plink_prefix` |
 
-## Commands
+## Current M2 workflows
+
+From `src`, use [GTEx](hpc_runs/2026-12-17_gtex_protein_m2.md) with `config/config_crc_protein_gtex.yaml`
+or [VUMC](hpc_runs/2026-12-10_vumc_protein.md) with `config/config_crc_protein_vumc.yaml`.
+The GTEx scripts in this directory retain the historical TF51 settings. Use the
+numbered M2 directories for current models.
+
+## Historical commands
 
 VUMC:
 

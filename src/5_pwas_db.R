@@ -89,6 +89,7 @@ if (is.null(opt$config)) {
 if (!file.exists(opt$config)) die("config not found: ", opt$config)
 
 cfg <- yaml::read_yaml(opt$config)
+if (!is.null(cfg$LEGACY_PWAS_TF51)) cfg[c("COHORT", "PWAS")] <- cfg$LEGACY_PWAS_TF51[c("COHORT", "PWAS")]
 remap <- cfg$PATH_REMAP %||% list()
 P <- cfg$PWAS %||% die("the cohort config has no PWAS block: ", opt$config)
 

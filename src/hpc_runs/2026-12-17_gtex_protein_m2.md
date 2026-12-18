@@ -1,185 +1,284 @@
-# GTEx colon protein analysis on ACCRE with M2
+# GTEx colon proteins on ACCRE · M2
 
-Suggested commands for N107, 2026-12-17. This is a run guide. No cluster jobs were submitted during preparation.
+Start with **7,774 proteins across 107 donors**. Both workflows remove proteins with **more than 50% missing values**. A protein must have measurements in at least 54 donors. This leaves **6,505 proteins**.
 
-Run the blocks in Bash from the same login session. First sync the current `src/` to ACCRE, including `run_gtex_m2.sh`, the three GTEx M2 YAMLs, and the renamed `03_molecular_association_studies` directory. The two preparation jobs are independent.
+| Step | pQTL mapping | PWAS model training |
+| --- | --- | --- |
+| Missing values | Fill 44,707 gaps by donor KNN (k = 10) | Keep all 44,707 gaps |
+| Estimate PEER factors | All 6,505 proteins after imputation | Only the 4,129 proteins measured in every donor |
+| Adjust for PEER and covariates | TensorQTL adjusts protein abundance and genotype together | Fit covariates and PEER factors per protein inside `3_xwas_models_covar.R` |
+| Main output | cis-pQTLs and optional trans-pQTLs | Elastic Net models and S-PrediXcan associations |
 
-| Branch | YAML under `src/config/` | PEER input | Analysis |
-| --- | --- | --- | --- |
-| pQTL | `qtl_gtex_protein.yaml` | Donor KNN, k=10, before PEER | TensorQTL with imputed abundance and joint covariate adjustment |
-| PWAS | `pwas_prep_gtex.yaml` then `pwas_gtex_protein.yaml` | Complete proteins only | Observed residuals, Elastic Net, database, S-PrediXcan |
+Each workflow estimates **15 PEER factors** separately using 1,000 iterations and seven known covariates (age, sex and genotype PC1–PC5). The input is already normalized. Neither workflow applies another log2 or inverse normal transformation.
 
-Both branches retain proteins observed in at least 50% of donors. Each fits 15 PEER factors for 1,000 iterations with age, sex and PC1–PC5. There is no explicit batch column. PWAS has `min_common_samples: 0`. Residual degrees of freedom, variant and cross-validation checks still apply.
+## Step 1. Load modules and record the run
 
-## 1. Set paths and check the environment
+Use an allocated ACCRE compute shell. Run this block from a fresh Bash session. Stop on any failed check. Use the same modules for a repeat run, including the exact Arrow version.
 
-```bash
-ROOT=/data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC
-SRC="$ROOT/src"
-Q="$SRC/M2_BulkTranscriptomics/02_quantitative_trait_loci"
-P="$SRC/M2_BulkTranscriptomics/03_molecular_association_studies"
-DATA="$ROOT/data/02_GTEx_colon_protein/processed"
-OUT="$DATA/M2_GTEx"
-LOG="$OUT/logs/$(date +%Y%m%d_%H%M%S)"
-mkdir -p "$LOG"
-cd "$SRC" || exit 1
-module load python/3.12.4 arrow
-PY="$Q/.venv/bin/python"
-if [[ ! -x "$PY" ]]; then
-    (cd "$Q" && PYTHON_BIN=python3 bash setup_env.sh)
-fi
-"$PY" -c 'import yaml, pandas, sklearn, torch, pyarrow, tensorqtl, pgenlib'
-(cd "$P" && module load r/4.5.0 && {
-    if [[ ! -f renv/activate.R ]]; then Rscript setup_renv.R; fi
-    Rscript -e 'library(glmnet); library(data.table); library(dplyr); library(yaml); library(DBI); library(RSQLite)'
-})
-```
-
-Use the Python and R modules that match your installed environments. The module names and account here follow the repository examples. Adjust memory and wall time to the partition. Stop if a check fails.
-
-The existing N107 CSV and covariates are normally sufficient. Only if the N107 input needs rebuilding, run `"$PY" "$SRC/1b_prepare_gtex.py" --config "$SRC/config/config_crc_protein_gtex.yaml"` on a compute node. That command can rewrite the original GTEx preparation files. Check the source TSV and cohort files first.
+**Earlier run:** the pasted PWAS log loaded pandas from `~/.local/lib/python3.10` and reported Bottleneck 1.3.5. It did not record the full environment. The commands below use the M2 cluster environment and disable Python user-site packages. They cannot establish an exact match to that earlier run.
 
 ```bash
-"$PY" - <<'PY'
-from pathlib import Path
-import os, yaml
-def load(name):
-    return yaml.safe_load(Path("config", name + ".yaml").read_text())
-q, p, m = map(load, ["qtl_gtex_protein", "pwas_prep_gtex", "pwas_gtex_protein"])
-w = m["PWAS"]
-assert q["PHENOTYPE"]["pre_peer_imputation"] == "knn"
-assert p["PHENOTYPE"]["pre_peer_imputation"] == "none"
-assert w["model"]["min_common_samples"] == 0
-assert Path(w["residuals_file"]) == Path(p["OUTPUT"]["dir"], "3_residuals", p["COHORT"]+".residuals.csv")
-files = [q["FEATURE_POSITIONS"]["positions_file"], m["gene_annot_file"],
-         w["snp_filter_rsid_file"], w["sample_map"]["file"], w["association"]["spredixcan"]]
-for cfg in (q, p):
-    files.extend([cfg["PHENOTYPE"]["input_file"], cfg["COVARIATES"]["file"]])
-    assert os.access(cfg["HIDDEN_FACTORS"]["peertool"], os.X_OK), "Check peertool"
-for c in range(1, 23):
-    prefix = q["QTL"]["genotype_perchr"].format(chrom=c)
-    files.extend(prefix + ext for ext in (".pgen", ".pvar", ".psam"))
-    files.append(w["genotype"]["traw_template"].format(chrom=c))
-missing = [x for x in files if not Path(x).is_file() or not Path(x).stat().st_size]
-if missing:
-    raise SystemExit("Missing or empty files\n" + "\n".join(missing))
-print("GTEx inputs present")
-PY
-```
-
-The SNP allowlist is read from the VUMC genotype directory. No VUMC outputs are written. The GTEx launcher reuses existing ALT `.traw` files. Check existing `$OUT` subdirectories before submitting. Repeated runs reuse output names, and S-PrediXcan skips existing results. Use a fresh set of consistent YAML output and input paths for a separate analysis.
-
-## 2. Define the Slurm job helper
-
-This block writes one job script into the timestamped log folder. Run it once per submission session. Each task receives one CPU. The array limit of four concurrent tasks is adjustable.
-
-```bash
-cat > "$LOG/gtex.sbatch" <<'JOB'
-#!/bin/bash -l
-set -eo pipefail
-cd /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/src
+cd /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/src || exit 1
+module load python/3.12.4 arrow/25.0.0
+export PYTHONNOUSERSITE=1
 Q="$PWD/M2_BulkTranscriptomics/02_quantitative_trait_loci"
 P="$PWD/M2_BulkTranscriptomics/03_molecular_association_studies"
-CFG="$PWD/config/qtl_gtex_protein.yaml"
-MODEL="$PWD/config/pwas_gtex_protein.yaml"
-module load python/3.12.4 arrow
 export PYTHON_BIN="$Q/.venv/bin/python"
-export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
-case "$1" in
-  pqtl-prep|pwas-prep) bash run_gtex_m2.sh "$1" ;;
-  cis|trans)
-    "$PYTHON_BIN" "$Q/6_qtl_map.py" --config "$CFG" --mode "$1" --chrom "${SLURM_ARRAY_TASK_ID:?}" ;;
-  fdr) "$PYTHON_BIN" "$Q/6_qtl_map.py" --config "$CFG" --mode cis_fdr ;;
-  pilot|models|db)
-    module load r/4.5.0
-    if [[ "$1" == db ]]; then
-        bash "$P/run_pwas.sh" "$MODEL" --from 3 --to 3
-    else
-        c=22
-        if [[ "$1" == models ]]; then c="${SLURM_ARRAY_TASK_ID:?}"; fi
-        bash run_gtex_m2.sh pwas --chrom "$c" --to 2
-    fi ;;
-  *) exit 2 ;;
-esac
-JOB
-
-submit_gtex() {
-    local task="$1" id
-    shift
-    id=$(sbatch --parsable --chdir="$SRC" --account=l2_bioinfo1 --job-name="gt_$task" \
-        --nodes=1 --ntasks=1 --cpus-per-task=1 --mem=40G --time=3-00:00:00 \
-        --output="$LOG/%x-%A_%a.log" "$@" "$LOG/gtex.sbatch" "$task") || return 1
-    printf '%s\n' "${id%%;*}"
-}
+OUT="$PWD/../data/02_GTEx_colon_protein/processed/M2_GTEx"
+RUN="$OUT/run_records/$(date -u +%Y%m%dT%H%M%SZ)_${SLURM_JOB_ID:-shell}"
+mkdir -p "$RUN"
+echo "$RUN"
+module list > "$RUN/modules-m2.txt" 2>&1
+cat "$RUN/modules-m2.txt"
+cp "$Q/requirements.cluster.lock" "$RUN/"
+cp config/config_crc_protein_gtex.yaml "$RUN/"
+tar -czf "$RUN/code.tar.gz" run_gtex_m2.sh check_gtex_m2.py 1b_prepare_gtex.py config/config_crc_protein_gtex.yaml \
+    M2_BulkTranscriptomics/02_*/*.py M2_BulkTranscriptomics/03_*/{*.R,*.sh}
 ```
 
-## 3. Prepare both branches
+## Step 2. Verify the M2 environment
+
+The [cluster package list](../M2_BulkTranscriptomics/02_quantitative_trait_loci/requirements.cluster.lock) gives the following **reference versions**. Several builds carry a `+computecanada` suffix. Use the files in `$RUN` to identify the actual versions.
+
+| Component | Cluster reference |
+| --- | --- |
+| Python and Arrow modules | Python 3.12.4, Arrow 25.0.0 |
+| Protein processing and KNN | NumPy 2.5.3, pandas 2.3.3, SciPy 1.18.1, scikit-learn 1.8.0, PyYAML 6.0.3 |
+| QTL mapping | tensorQTL 1.0.10, PyTorch 2.14.1, pgenlib 0.95.2, pandas-plink-ng 2.3.3, statsmodels 0.14.6 |
+| PWAS | R 4.5.0, renv 1.2.3. See B2 for package versions. |
+
+<details>
+<summary>First setup only, if the M2 virtual environment is missing</summary>
+
+The cluster lock points to a temporary PyArrow build path. Load Arrow by module and install the other recorded builds from the cluster wheelhouse. If the module or a pinned wheel is unavailable, check `module spider arrow` and the cluster wheelhouse before changing versions. The generic flex installer can select newer versions and rewrite the cluster lock.
 
 ```bash
-QPRE=$(submit_gtex pqtl-prep)
-PPRE=$(submit_gtex pwas-prep)
-echo "pQTL prep $QPRE   PWAS prep $PPRE   logs $LOG"
-squeue -u "$USER"
+if [[ ! -x "$PYTHON_BIN" ]]; then
+    python3 -m venv "$Q/.venv" &&
+    grep -vi '^pyarrow ' "$Q/requirements.cluster.lock" > "$RUN/cluster-pins.txt" &&
+    "$PYTHON_BIN" -m pip install -r "$RUN/cluster-pins.txt"
+fi
 ```
 
-Check `sacct -j "$QPRE,$PPRE" --format=JobID,State,ExitCode,Elapsed,MaxRSS` and the two logs before continuing. Expect 107 donors and 6,505 retained proteins. The local N107 matrix had 44,707 missing cells after filtering. KNN fills these for pQTL only. Expect 6,505 pQTL PEER input rows, 6,296 autosomal BED rows and 4,129 PWAS PEER input rows. The PWAS residual file can contain gaps. Confirm the PEER logs report 15 factors in each branch.
-
-## 4. Map pQTLs
+</details>
 
 ```bash
-CIS=$(submit_gtex cis --array=1-22%4 --dependency="afterok:$QPRE") &&
-FDR=$(submit_gtex fdr --dependency="afterok:$CIS") &&
-echo "cis array $CIS   combined FDR $FDR"
+set -o pipefail
+"$PYTHON_BIN" - <<'PY' | tee "$RUN/python-m2.txt"
+import sys, pandas, torch, pyarrow, sklearn, tensorqtl, pgenlib, yaml
+print(sys.executable, sys.version)
+print("pandas", pandas.__version__, pandas.__file__)
+print("Arrow", pyarrow.__version__, "CUDA available", torch.cuda.is_available())
+assert sys.version_info[:3] == (3, 12, 4), "Check the M2 venv and module"
+PY
+"$PYTHON_BIN" -m pip check
+"$PYTHON_BIN" -m pip freeze --all > "$RUN/python-m2.freeze"
+sha256sum /data/l2_bioinfo1/liq17/biosoft/bin/peertool > "$RUN/peertool.sha256"
 ```
 
-Each task computes nominal pairs and 10,000 cis permutations within 1 Mb. Combine all chromosomes once for FDR. Check `$OUT/pqtl_knn10/6_qtl/GTEx_N107_knn10.cis_qtl.txt.gz` for `qval` or the fallback `pval_beta_bh` and record which was used. For optional trans mapping run `TRANS=$(submit_gtex trans --array=1-22%4 --dependency="afterok:$QPRE")`.
+Start from the same `02_GTEx_colon_protein_N107.csv`, covariates and eGTEx positions TSV. Use the same per-chromosome PLINK files for pQTL and ALT `.traw` exports, GTF, SNP allowlist and GWAS files for PWAS. Paths are in the saved cohort YAML. Record the dataset releases or input checksums with the run. Repeated commands reuse output names, so preserve older results before rerunning.
 
-## 5. Train PWAS models and build the database
+Run either branch below. Each preparation command applies the 50% filter. Keep the same shell and `$RUN` for the analysis.
+
+## Verify an existing run without overwriting it
+
+From `src`, use the [read-only checker](../check_gtex_m2.py) before deciding to repeat either branch.
+The original logs name the former separate YAML files. The merged GTEx YAML
+resolves the same M2 preparation and cis output paths.
 
 ```bash
-PILOT=$(submit_gtex pilot --dependency="afterok:$PPRE")
-echo "Chromosome 22 pilot $PILOT"
+bash run_gtex_m2.sh check pwas
+bash run_gtex_m2.sh check pqtl
 ```
 
-Inspect the pilot log and `$OUT/pwas_models/GTEx_N107_observed_CRC180K_chr22_model_summaries.txt`. Compare the matched donors, SNP alleles, weights and prediction metrics with the previous run for shared proteins. If the pilot is usable, retain its chromosome 22 files and run chromosomes 1–21 with the same settings.
+The first command compares the filtered matrix and complete rows with the N107
+source and verifies the design and trainer paths. The second checks the imputed
+matrix, BED, design and combined cis table. It also recomputes BH values when
+`pval_beta_bh` is present. Neither check runs PEER, TensorQTL or model training.
+Use the chromosome 22 dry run in B2 to check the genotype and annotation paths.
+
+## A. pQTL mapping
+
+### Step A1. Filter proteins, impute gaps and estimate PEER factors
 
 ```bash
-MODELS=$(submit_gtex models --array=1-21%4 --dependency="afterok:$PILOT")
-echo "Model array $MODELS"
+bash run_gtex_m2.sh pqtl-prep 2>&1 | tee "$RUN/pqtl-prep.log"
 ```
 
-After every array task completes successfully, check all chromosome files before aggregation. The database builder can skip missing files. Investigate header-only files before proceeding.
+1. Retain 6,505 proteins. For each missing value, use the mean from 10 similar donors with measurements for that protein.
+2. Estimate 15 PEER factors from the imputed matrix.
+3. Fit residuals to check which proteins are eligible. Write their **imputed abundance** to the TensorQTL BED. Expect 6,296 autosomal proteins after excluding 207 on X and 2 on Y.
+
+### Step A2. Map cis-pQTLs
+
+**Reported ACCRE result.** The supplied all-chromosome log records 6,296
+phenotypes tested and **324 (5.15%)** with `pval_beta_bh <= 0.05`.
+The R q-value interface was unavailable. The script applied Benjamini–Hochberg
+to the beta-approximated permutation p-values across chromosomes. This count
+is per phenotype. Do not use the 324 hits as a filter for training.
+Run the following only for a fresh mapping analysis.
 
 ```bash
-PREFIX="$OUT/pwas_models/GTEx_N107_observed_CRC180K"
-check_gtex_models() {
-    local c part f
-    for c in {1..22}; do
-        for part in model_summaries weights covariances; do
-            f="${PREFIX}_chr${c}_${part}.txt"
-            [[ -s "$f" ]] || { echo "Missing or empty $f" >&2; return 1; }
-            if [[ $(head -n 2 "$f" | wc -l) -lt 2 ]]; then
-                echo "Check header-only file $f" >&2
-                return 1
-            fi
-        done
-    done
-}
-check_gtex_models && DB=$(submit_gtex db --dependency="afterok:$MODELS") && echo "Database $DB"
+bash run_gtex_m2.sh pqtl cis 2>&1 | tee "$RUN/pqtl_cis.log"
 ```
 
-## 6. Run S-PrediXcan
+TensorQTL uses the 15 PEER factors and seven covariates to adjust both genotype and abundance during mapping. This is why the BED contains abundance values. Keep `joint_adjustment: true`.
 
-After the database job succeeds, use an allocated compute shell with the MetaXcan Python environment activated. The YAML selects `python` for S-PrediXcan. `PYTHON_BIN` below reads YAML using the M2 environment. Recreate the path variables from section 1 if you changed shells.
+The command runs chromosomes 1–22 with a 1 Mb cis window, 10,000 permutations and FDR correction across chromosomes (seed `20250209`, MAF ≥ 0.01). Record the FDR method from the log. The `qval` route uses R `qvalue` via `rpy2`. If that fails the script applies Benjamini–Hochberg. Use the same method on reruns. Check the combined results for `qval` or the fallback `pval_beta_bh`.
 
 ```bash
-cd "$SRC" || exit 1
-export PYTHON_BIN="$Q/.venv/bin/python"
-PREFIX="$OUT/pwas_models/GTEx_N107_observed_CRC180K"
-test -s "$PREFIX.db" &&
-gzip -t "${PREFIX}_cov.txt.gz" &&
-python /data/l2_bioinfo1/liq17/biosoft/MetaXcan/software/SPrediXcan.py --help >/dev/null &&
-bash "$P/run_pwas.sh" "$SRC/config/pwas_gtex_protein.yaml" --from 4 --to 4
+gzip -cd "$OUT/pqtl_knn10/6_qtl/GTEx_N107_knn10.cis_qtl.txt.gz" | sed -n '1,3p'
 ```
 
-Check both `EUR` and `Multi` CSVs in `$OUT/pwas_models/SPrediXcan_PWAS_association/`. Record job IDs and software versions alongside the logs. For a retry, rerun only the failed stage or chromosome and resubmit any dependent jobs that Slurm cancelled or left pending. Dependencies refer to current job IDs. Slurm can forget completed jobs before you submit a later step. Once you have verified successful completion and outputs, omit any expired dependency.
+### Step A3. Map trans-pQTLs (optional)
+
+```bash
+bash run_gtex_m2.sh pqtl trans 2>&1 | tee "$RUN/pqtl_trans.log"
+```
+
+## B. PWAS model training and association
+
+### Step B1. Reuse or prepare the observed matrix and the PEER design
+
+The reported ACCRE run retained **6,505 proteins × 107 donors** with 44,707 missing values.
+PEER used the 4,129 complete proteins, converged after 159 iterations, and produced
+15 factors alongside seven covariates. Reuse these two files if the inputs and settings
+are unchanged. The loader checks the modification times, so keep the original timestamps.
+
+```bash
+D="$OUT/pwas_observed"
+F="$D/1_phenotype/GTEx_N107_observed.phenotype.full.csv"
+X="$D/2_hidden_factors/GTEx_N107_observed.covariates_and_factors.txt"
+ls -lh "$F" "$X"
+```
+
+For a fresh preparation, run the following command once. Preserve any previous preparation first.
+
+```bash
+bash run_gtex_m2.sh pwas-prep 2>&1 | tee "$RUN/pwas-prep.log"
+```
+
+The wrapper runs M2/02 stages 1 and 2 under `PWAS_PREP`. The earlier stage-3 log
+reported 6,505 fits, zero skipped and rank 23 including the intercept. Keep that
+residual matrix for comparison. **Do not supply either residual CSV to the trainer.**
+The unlabelled `Alpha.csv` warning concerns an unused diagnostic. The earlier pandas
+warning identified Bottleneck 1.3.5 in the user library. Use the isolated environment above.
+
+```bash
+"$PYTHON_BIN" - "$F" "$X" <<'PY'
+import sys, numpy as np, pandas as pd
+y = pd.read_csv(sys.argv[1], index_col=0)
+x = pd.read_csv(sys.argv[2], sep="\t", index_col=0)
+assert y.shape == (6505,107) and y.isna().sum().sum() == 44707
+assert x.shape == (22,107) and x.columns.equals(y.columns)
+assert sum(x.index.str.startswith("PEER")) == 15
+assert np.linalg.matrix_rank(np.column_stack([np.ones(107), x.T])) == 23
+print("GTEx PWAS inputs verified")
+PY
+sha256sum "$F" "$X" > "$RUN/pwas-inputs.sha256"
+```
+
+The shared [trainer](../M2_BulkTranscriptomics/03_molecular_association_studies/3_xwas_models_covar.R)
+uses the full matrix with its gaps intact. It matches the 22 design rows to donors by ID,
+regresses each protein on the intercept and those terms using its observed donors,
+and fits Elastic Net to the residuals. Fits with 30 or fewer residual degrees of freedom
+are skipped. The genotype input is `PWAS.genotype.traw_template`, the existing ALT export.
+
+### Step B2. Test chromosome 22
+
+Load R for training. The [M2/03 lockfile](../M2_BulkTranscriptomics/03_molecular_association_studies/renv.lock) only pins `renv`. The separate [project lockfile](../renv.lock) records glmnet 5.2, Matrix 1.7-3, data.table 1.18.6.1, dplyr 1.2.1, yaml 2.3.12, DBI 1.3.0 and RSQLite 3.53.3. These are reference versions, not evidence of what ran on ACCRE.
+
+<details>
+<summary>First R setup only, for a fresh M2/03 project</summary>
+
+Use a saved full M2 lock from a previous run if available. Otherwise the block below uses the project lock as a starting point in a new project. It saves the original M2 lock first. Skip this for an existing R installation.
+
+```bash
+module load r/4.5.0
+(
+    set -e
+    cd "$P"
+    if [[ ! -e renv/activate.R && ! -e .Rprofile ]]; then
+        if ! grep -q '"glmnet"' renv.lock; then
+            cp renv.lock "$RUN/renv-before-setup.lock"
+            cp ../../renv.lock renv.lock
+        fi
+        Rscript setup_renv.R
+    fi
+)
+```
+
+</details>
+
+```bash
+module load r/4.5.0
+module list > "$RUN/modules-r.txt" 2>&1
+(
+    set -e
+    cd "$P"
+    Rscript - <<'RS' > "$RUN/r-session.txt"
+pkgs <- c("renv", "glmnet", "Matrix", "data.table", "dplyr", "yaml", "DBI", "RSQLite")
+print(.libPaths())
+print(sapply(pkgs, function(p) as.character(packageVersion(p))))
+print(sessionInfo())
+renv::status()
+RS
+    cp renv.lock "$RUN/renv.lock"
+    Rscript -e 'renv::snapshot(type="all", lockfile=commandArgs(TRUE)[1], prompt=FALSE)' "$RUN/r-installed.lock"
+)
+cat "$RUN/r-session.txt"
+```
+
+Check the R versions before training. Keep `r-installed.lock` for future restores.
+
+```bash
+bash run_gtex_m2.sh pwas --chrom 22 --to 2 --dry-run || exit 1
+bash run_gtex_m2.sh pwas --chrom 22 --to 2 2>&1 | tee "$RUN/pwas-pilot.log"
+head -n 3 "$OUT/pwas_models_covar/GTEx_N107_observed_CRC180K_chr22_model_summaries.txt"
+```
+
+Check sample counts, alleles and prediction metrics against the previous run. There is **no 100-donor cutoff**. The Elastic Net uses alpha 0.5, three repeats of 10-fold cross-validation and seed `20250209`. Models still require usable cis variants and valid cross-validation folds.
+
+### Step B3. Train all chromosomes and build the database
+
+```bash
+bash run_gtex_m2.sh pwas --to 3 2>&1 | tee "$RUN/pwas-models.log"
+```
+
+This reuses the existing ALT `.traw` files and trains chromosomes 1–22, including chromosome 22 again. Stage 3 checks for the summary, weight and covariance files from all configured chromosomes.
+New models and associations use `pwas_models_covar`. Earlier `pwas_models` and TF51 outputs remain separate.
+After successful array training, resume with `bash run_gtex_m2.sh pwas --from 3 --to 3`.
+The default `pwas` command stops after the database. Run stage 4 explicitly.
+
+### Step B4. Run S-PrediXcan
+
+Use the project's default Conda environment name `spredixcan` or set `PWAS_ASSO_ENV` to the installed equivalent. The YAML calls `python` for MetaXcan. Keep `PYTHON_BIN` pointing to M2 for reading YAML.
+
+```bash
+source "$(conda info --base)/etc/profile.d/conda.sh"
+conda activate "${PWAS_ASSO_ENV:-spredixcan}"
+SP=/data/l2_bioinfo1/liq17/biosoft/MetaXcan/software/SPrediXcan.py
+module list > "$RUN/modules-metaxcan.txt" 2>&1
+conda list --explicit > "$RUN/metaxcan-conda.txt"
+python -m pip freeze --all > "$RUN/metaxcan-pip.txt"
+python -c 'import sys, pandas; print(sys.executable, sys.version, pandas.__version__)' > "$RUN/metaxcan-python.txt"
+sha256sum "$SP" > "$RUN/spredixcan.sha256"
+if git -C "$(dirname "$SP")" rev-parse HEAD > "$RUN/metaxcan-commit.txt" 2>/dev/null; then
+    git -C "$(dirname "$SP")" status --short >> "$RUN/metaxcan-commit.txt"
+fi
+python "$SP" --help >/dev/null &&
+bash run_gtex_m2.sh pwas --from 4 --to 4 2>&1 | tee "$RUN/spredixcan.log"
+ls -lh "$OUT/pwas_models_covar/SPrediXcan_PWAS_association/"*.PWAS.csv
+```
+
+Expect EUR and Multi results. Existing association files are skipped by default. Keep the recorded versions, code, cohort YAML and logs in `$RUN` with the results. For an exact repeat, check the same input revisions, executable checksums, resolved modules and full package lists. The PEER command specifies no random seed, so identical numeric output is not guaranteed.
+
+## Configuration
+
+Save [the GTEx cohort YAML](../config/config_crc_protein_gtex.yaml) with each run.
+The wrapper selects `PQTL` for mapping and `PWAS_PREP` for the observed matrix and PEER design.
+When invoking stages 1–3 directly, pass `--section PWAS_PREP` for PWAS. The default is `PQTL`.
+M2/03 reads `PWAS` for training, database construction and association.
+The historical top-level scripts use `LEGACY_PWAS_TF51`. Keep those results separate from `processed/M2_GTEx`.
+
+Stage 4 writes new associations in `pwas_models_covar`. As in VUMC, `PWAS.association.result_files` still selects the previous tables for cross-cohort meta-analysis. Review both cohorts before switching those paths.

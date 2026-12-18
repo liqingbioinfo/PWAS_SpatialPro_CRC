@@ -76,11 +76,12 @@ def run_pca(expr_fs, n_factors):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", required=True)
+    ap.add_argument("--section", choices=("PQTL", "PWAS_PREP"), default="PQTL")
     ap.add_argument("--method", choices=("peer", "pca"), default=None)
     ap.add_argument("--factors", type=int, default=None)
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
-    cfg = load_config(a.config)
+    cfg = load_config(a.config, a.section)
     P = paths(cfg)
     banner("stage 2 · hidden factors", a.config, cfg)
 

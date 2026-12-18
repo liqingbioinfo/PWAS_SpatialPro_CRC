@@ -67,9 +67,10 @@ def genotype_samples(cfg):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", required=True)
+    ap.add_argument("--section", choices=("PQTL", "PWAS_PREP"), default="PQTL")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
-    cfg = load_config(a.config)
+    cfg = load_config(a.config, a.section)
     P = paths(cfg)
     banner("stage 1 · prepare phenotype", a.config, cfg)
 

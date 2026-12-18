@@ -1,12 +1,10 @@
-"""Temporary GTEx N107 regression test. No cluster jobs, no changes to cohort data."""
+"""GTEx N107 regression test. No cluster jobs, no changes to cohort data."""
 from pathlib import Path
 import yaml
 src = Path(__file__).resolve().parent
 m = src / "M2_BulkTranscriptomics/02_quantitative_trait_loci"
-p = (src / "config/pwas_prep_gtex.yaml").read_text()
-q = (src / "config/qtl_gtex_protein.yaml").read_text()
-s = (src / "config/pwas_gtex_protein.yaml").read_text()
-
+config = src / "config/config_crc_protein_gtex.yaml"
+cohort = yaml.safe_load(config.read_text(encoding="utf-8"))
 import tempfile, sys, runpy
 import pandas as pd,numpy as np
 from contextlib import redirect_stdout
@@ -15,24 +13,31 @@ data=src.parent/'data/02_GTEx_colon_protein/processed/protein'
 with tempfile.TemporaryDirectory() as tmp:
     t=Path(tmp)
     sys.path.insert(0,str(m))
-    from qtl_common import paths
+    from qtl_common import paths, load_config
+    assert cohort["PREPROCESS"]["covariates_file"] == cohort["COHORT_BUILD"]["covariates_file"]
+    p = load_config(config, 'PWAS_PREP')
+    q = load_config(config)
+    assert q['PHENOTYPE']['pre_peer_imputation'] == 'knn'
+    assert p['OUTPUT']['dir'] != q['OUTPUT']['dir']
+    assert cohort['PWAS']['output_dir'] != cohort['LEGACY_PWAS_TF51']['PWAS']['output_dir']
     design=pd.read_csv(next(data.glob('*PEER_covariates.txt')),sep='\t',index_col=0).T
     design.iloc[:,:7].to_csv(t/'cov.csv',index_label='SUBJID')
     original=pd.read_csv(data/'02_GTEx_colon_protein_N107.csv',index_col=0)
     orig=original.loc[original.count(axis=1)>=54]
-    for label,content in [('pwas',p),('pqtl',q)]:
-        cfg=yaml.safe_load(content)
+    for label,section in [('pwas','PWAS_PREP'),('pqtl','PQTL')]:
+        cfg=load_config(config,section)
         cfg['QTL']['genotype_perchr']=str(t/'chr{chrom}')
         cfg['OUTPUT']['dir']=str(t/label)
         cfg['COVARIATES']['file']=str(t/'cov.csv')
         cfg['PHENOTYPE']['input_file']=str(data/'02_GTEx_colon_protein_N107.csv')
         if label=='pqtl':cfg['FEATURE_POSITIONS']['positions_file']=str(next(data.glob('pQTL*.tsv')))
         f=t/'cfg.yaml'
-        f.write_text(yaml.safe_dump(cfg))
+        f.write_text(yaml.safe_dump({**cohort,section:cfg}),encoding="utf-8")
         P=paths(cfg)
         def run(n,*args):
             file=next(m.glob(str(n)+'_*.py'))
             sys.argv=[str(file),'--config',str(f),*args]
+            if n <= 3: sys.argv.extend(["--section", section])
             buf=StringIO()
             with redirect_stdout(buf):
                 runpy.run_path(str(file), run_name='__main__')
@@ -48,6 +53,12 @@ with tempfile.TemporaryDirectory() as tmp:
         print('original gaps',orig.isna().sum().sum())
         run(2,'--dry-run')
         run(2,'--method','pca','--factors','3')
+        if label == 'pwas':
+            pd.testing.assert_frame_equal(b, orig.dropna(), check_names=False)
+            terms = pd.read_csv(P['design'], sep='\t', index_col=0)
+            assert terms.shape == (10, 107)  # 7 known + 3 test PCs
+            assert terms.columns.equals(a.columns)
+            continue
         run(3)
         r=pd.read_csv(P['residuals'],index_col=0)
         assert r.isna().equals(a.isna())
@@ -59,10 +70,13 @@ with tempfile.TemporaryDirectory() as tmp:
             print('BED rows',len(bed))
             print(pd.read_csv(P['bed_map'],sep='\t').groupby(['placed_by','chr']).size().head(5))
             assert len(bed)==6296
-            assert yaml.safe_load(s)['PWAS']['model']['min_common_samples'] == 0
-            assert yaml.safe_load(s)['PWAS']['residuals_file']==Path(paths(yaml.safe_load(p))['residuals']).as_posix()
-            assert yaml.safe_load(q)['QTL']['joint_adjustment'] is True
-            assert yaml.safe_load(p)['PHENOTYPE']['pre_peer_imputation']=='none'
+            assert cohort['PWAS']['model']['min_common_samples'] == 0
+            assert cohort['PWAS']['trainer'] == '3_xwas_models_covar.R'
+            assert cohort['PWAS']['phenotype_file'] == Path(paths(p)['full']).as_posix()
+            assert cohort['PWAS']['design_file'] == Path(paths(p)['design']).as_posix()
+            assert 'residuals_file' not in cohort['PWAS']
+            assert q['QTL']['joint_adjustment'] is True
+            assert p['PHENOTYPE']['pre_peer_imputation']=='none'
             # Only test argument and input-path handling. Do not load genotypes.
             for chrom in cfg['CHROMS']:
                 for ext in ['pgen','psam','pvar']:

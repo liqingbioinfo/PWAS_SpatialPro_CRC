@@ -146,6 +146,7 @@ if (length(missing_cfg)) die("config not found:\n  ", paste(missing_cfg, collaps
 # --------------------------------------------------------------- cohorts ----
 cohorts <- lapply(opt$configs, function(path) {
   cfg <- yaml::read_yaml(path)
+  if (!is.null(cfg$LEGACY_PWAS_TF51)) cfg[c("COHORT", "PWAS")] <- cfg$LEGACY_PWAS_TF51[c("COHORT", "PWAS")]
   remap <- cfg$PATH_REMAP %||% list()
   P <- cfg$PWAS %||% die("the cohort config has no PWAS block: ", path)
   A <- P$association %||% die("the config has no PWAS$association block: ", path)
