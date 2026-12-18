@@ -95,12 +95,8 @@ PEER:
 #   5  src/5_pwas_db.R            model summaries -> SQLite model DB
 #   6  src/6_spredixcan_pwas.sh   model DB x CRC GWAS
 #
-# The phenotype is PEER$residuals_file: the stage-3 residual of the
-# complete-case matrix, 4,129 proteins x 107 donors with no gaps. The gapped
-# 02_GTEx_colon_protein_N107 residual can be used instead -- stage 4
-# fits each protein on its own observed donors and never imputes -- but with
-# 107 donors and 17.3% missingness many proteins then fall below
-# min_common_samples, so the complete-case matrix is the default here.
+# Fit each protein on observed residuals with matching genotypes.
+# No additional donor-count threshold is imposed.
 # ---------------------------------------------------------------------------
 PWAS:
   model_prefix: GTEx_colon_protein_N107_CRC180K_51TFs_occupied
@@ -168,8 +164,7 @@ PWAS:
     cis_window: 1000000
     alpha: 0.5
     seed: 20250209
-    # Floor on donors with both protein and genotype (107 expected here).
-    min_common_samples: 100
+    min_common_samples: 0  # Disable the default 100-donor cutoff.
     min_cis_snps: 2
 
   # Defaults to the top-level CHROMS when unset.

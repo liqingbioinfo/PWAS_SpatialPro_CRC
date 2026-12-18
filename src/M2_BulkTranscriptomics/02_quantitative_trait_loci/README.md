@@ -27,7 +27,7 @@ genotypes (pgen) ─► 6 tensorQTL: cis nominal · cis permutation (FDR) · tra
 ## Quick start (fresh clone, e.g. on an HPC login node)
 
 ```bash
-git clone <your repository URL> && cd <repo>/M2_BulkTranscriptomics/02_quantitative_trait_loci
+git clone <your repository URL> && cd <repo>/src/M2_BulkTranscriptomics/02_quantitative_trait_loci
 module load python/3.12.4 arrow         # Compute Canada stack; elsewhere any Python >= 3.10
 bash setup_env.sh                       # creates .venv with the tested packages (see "Environment")
 source .venv/bin/activate

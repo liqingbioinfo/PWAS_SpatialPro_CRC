@@ -5,4 +5,7 @@ Not copied    : examples/ (bundled test genotypes), example/, TWAS_GeneExp_Enric
 Rule          : do not edit in place unless the change is project-only; record project-only edits below.
 
 Project-local changes
-(none yet)
+2026-12-17  GTEx donor KNN before PEER and joint TensorQTL adjustment are opt-in.
+2026-12-17  Consolidated QTL code under 02_quantitative_trait_loci and PWAS under
+            03_molecular_association_studies. Earlier copies are in
+            ../Archive/M2_2026-12-17. Historical tutorial outputs remain in results/.

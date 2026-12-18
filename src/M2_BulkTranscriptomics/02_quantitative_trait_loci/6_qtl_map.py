@@ -17,6 +17,7 @@
                           done, run --mode cis_fdr to combine them and calibrate the FDR once.
   --mode cis_fdr          combine the per-chromosome permutation files -> <COHORT>.cis_qtl.txt.gz
 
+QTL.joint_adjustment enables the stage-2 design automatically with stage-5 abundance BEDs.
 Covariates: none by default, because the phenotype is the stage-3 residual (covariates and hidden
 factors already removed); giving them again would adjust twice. --covariates passes the stage-2 design
 (OUTPUT.dir/2_hidden_factors/<COHORT>.covariates_and_factors.txt) -- use it only if stage 5 was fed a
@@ -117,6 +118,10 @@ def main():
         res = res.drop(columns=[c for c in ("qval", "pval_nominal_threshold", "pval_beta_bh") if c in res.columns])
         write_cis(res, os.path.join(out_dir, f"{prefix}.cis_qtl.txt.gz"), fdr)
         return
+    if get(cfg, "QTL.joint_adjustment", False):
+        require_fresh(P["design"], [P["complete"], P["covariates"]], "2_hidden_factors.py")
+        require_fresh(P["bed"], [P["full"], P["design"]], "5_phenotype_bed.py")
+        a.covariates = True
     require_fresh(P["bed"], [P["filtered"], P["residuals"]], "5_phenotype_bed.py")
     print(f"  BED      : {P['bed']}\n  genotype : {tmpl}\n  mode     : {a.mode}; chromosomes {', '.join(chroms)}")
     print("  covariates: " + (P["design"] + " (passed)" if a.covariates else "none (residual phenotype)"))
@@ -166,6 +171,12 @@ def main():
         print(f"\n== chromosome {c} ==")
         g, v, common = load_chr(c)
         cv = None if cov is None else cov.loc[common]
+        if get(cfg, "QTL.joint_adjustment", False):
+            if len(common) != pheno.shape[1]:
+                die(f"chromosome {c} is missing phenotype donors")
+            design = np.column_stack([np.ones(len(common)), cv.to_numpy(dtype=float)])
+            if not np.isfinite(design).all() or np.linalg.matrix_rank(design) < design.shape[1]:
+                die("joint adjustment needs finite, independent covariates and factors")
         m = chrom_mask(v, c)
         if m.any() and do_nom:
             cis.map_nominal(g, v, pheno.loc[m, common], pheno_pos[m], prefix, covariates_df=cv,

@@ -2,6 +2,9 @@
 """
 5_phenotype_bed.py -- stage 5: give every feature a genomic position and write the tensorQTL BED.
 
+With QTL.joint_adjustment, use stage-1 abundances for the stage-4 eligible rows.
+Stage 6 supplies the design to TensorQTL. Otherwise write residuals as before.
+
 Two position sources (FEATURE_POSITIONS.source):
   gtf_tss  gene-level features (expression, protein): the gene's TSS from a GTF. A feature is matched
            to a gene by, in order: exact gene_id -> gene_id without version -> gene_name. If features
@@ -100,7 +103,16 @@ def main():
     banner("stage 5 · phenotype BED", a.config, cfg)
 
     # ---- phenotype matrix --------------------------------------------------
-    if os.path.exists(P["filtered"]):
+    if get(cfg, "QTL.joint_adjustment", False):
+        # TensorQTL projects both genotype and abundance on the stage-2 design.
+        require_fresh(P["design"], [P["complete"], P["covariates"]], "2_hidden_factors.py")
+        require_fresh(P["filtered"], [P["design"], P["residuals"]], "4_filter_impute.py")
+        eligible = pd.read_csv(P["filtered"], index_col=0).index
+        expr = pd.read_csv(P["full"], index_col=0).loc[eligible]
+        if expr.isna().any().any():
+            die("joint adjustment requires complete pre-residualization phenotypes")
+        print(f"  joint adjustment: {len(expr)} stage-4 eligible features from {P['full']}")
+    elif os.path.exists(P["filtered"]):
         require_fresh(P["filtered"], [P["residuals"], P["residuals_int"]], "4_filter_impute.py")
         expr = pd.read_csv(P["filtered"], index_col=0)
         print(f"  input  : {P['filtered']} (stage 4)")
@@ -127,6 +139,11 @@ def main():
     audit = []
     if source == "file":
         pos = pd.read_csv(input_path(cfg, "FEATURE_POSITIONS.positions_file"), sep="\t", dtype=str)
+        key = get(cfg, "FEATURE_POSITIONS.id_column")
+        if key:
+            pos = pos[[key, "chr", "start", "end"]].rename(columns={key: "feature_id"})
+            if pos["feature_id"].duplicated().any():
+                die("ambiguous position IDs in FEATURE_POSITIONS.positions_file")
         # a tensorQTL-style BED (#chr/start/end/phenotype_id, optionally followed by sample columns) is accepted as is
         pos = pos.rename(columns={"#chr": "chr", "#chrom": "chr", "chrom": "chr", "phenotype_id": "feature_id", "gene_id": "feature_id"})
         pos = pos[[c for c in ("feature_id", "chr", "start", "end") if c in pos.columns]]

@@ -13,7 +13,8 @@ Steps
   3. cohort = phenotype samples AND covariates AND (optional) subject list AND (optional) genotype .psam
   4. feature filter: observed in >= min_observed_fraction of the cohort
   5. normalization: none | log2_median | int | log2_median_int   (see README, "Normalization by modality")
-  6. write   full matrix (NA kept)  and  complete-case matrix (features with no NA)
+  6. optional donor KNN before PEER (archive observed values separately)
+  7. write full and complete matrices (identical when KNN is enabled)
             plus the cohort covariates table, in the same sample order
 
 Outputs (OUTPUT.dir/1_phenotype/): <COHORT>.phenotype.full.csv, .phenotype.complete.csv, .covariates.csv
@@ -168,6 +169,31 @@ def main():
     if norm.endswith("int"):
         mat = int_rows_nan_safe(mat)
         print("  rank-based inverse normal transform per feature (NA kept)")
+
+    # Optional abundance imputation after donor QC and filtering, before PEER.
+    expected = get(cfg, "PHENOTYPE.expected_samples")
+    if expected is not None and (len(samples) != expected or not cov.index.is_unique):
+        die(f"expected {expected} unique donors with complete covariates")
+    mode = get(cfg, "PHENOTYPE.pre_peer_imputation", "none")
+    if mode == "knn":
+        from sklearn.impute import KNNImputer
+        k = int(get(cfg, "PHENOTYPE.n_neighbors", 10))
+        if mat.empty or mat.isna().all().any() or (mat.count(axis=1) < k).any() or k < 1:
+            die("KNN requires nonempty donors and at least k observations per protein")
+        if get(cfg, "FILTER_IMPUTE.max_missing") != 0:
+            die("set FILTER_IMPUTE.max_missing to 0 to disable residual imputation")
+        raw = mat.to_numpy(dtype=float, copy=True)
+        missing = np.isnan(raw)
+        filled = KNNImputer(n_neighbors=k, weights="uniform").fit_transform(raw.T).T
+        if filled.shape != raw.shape or not np.isfinite(filled).all() or not np.array_equal(
+                filled[~missing], raw[~missing]):
+            die("KNN failed to preserve shape, observed values or finite output")
+        ensure_dir(P["full"])
+        mat.to_csv(P["full"].replace(".full.csv", ".observed.csv"))
+        mat = pd.DataFrame(filled, index=mat.index, columns=mat.columns)
+        print(f"  pre-PEER donor KNN: k={k}, filled {missing.sum()} values")
+    elif mode != "none":
+        die("PHENOTYPE.pre_peer_imputation must be none or knn")
 
     # 6. write
     n_na = int(mat.isna().sum().sum())

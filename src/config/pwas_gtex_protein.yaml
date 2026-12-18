@@ -1,0 +1,86 @@
+# M2/03. Retains the active legacy SNP allowlist and existing ALT dosage exports.
+COHORT: GTEx_N107_observed
+BUILD: hg38
+gene_annot_file: /data/l2_bioinfo1/liq17/LQ_references/gencode/gencode.v26.annotation.gtf
+CHROMS:
+- 1
+- 2
+- 3
+- 4
+- 5
+- 6
+- 7
+- 8
+- 9
+- 10
+- 11
+- 12
+- 13
+- 14
+- 15
+- 16
+- 17
+- 18
+- 19
+- 20
+- 21
+- 22
+GENOTYPE:
+  plink_prefix: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/genotype/GTEx_v9_Colon_Protein_N107/GTEx_v9_N107.snp.bi.hwe.maf005.rmdup.chr{chrom}.rs
+  build: b38
+PWAS:
+  model_prefix: GTEx_N107_observed_CRC180K
+  output_dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/M2_GTEx/pwas_models
+  residuals_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/M2_GTEx/pwas_observed/3_residuals/GTEx_N107_observed.residuals.csv
+  genotype:
+    traw_template: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/genotype/GTEx_v9_Colon_Protein_N107/GTEx_N107_export/GTEx_v9_N107.chr{chrom}.ALT.traw
+    sample_id_mode: auto
+    snp_id_separator: ;
+    snp_id_rsid_field: 1
+    snp_id_varid_field: 2
+    missing_genotype: drop
+    require_rsid: true
+  feature_mapping:
+    mode: gencode
+  sample_map:
+    file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/genotype/02_GTEx_colon_protein_N107_AgeSexGenoPCs.csv
+    protein_id_column: SUBJID
+    genotype_id_column: SUBJID
+    drop_unmapped: true
+  snp_filter_rsid_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/genotype/processed_merge_5vcfs_T339_E328/nodup/E323/dosage_pfile/snps_in_gwas_ss/EUR180K_CRC_Pro_v2_E323.chr1_22.annot.tsv
+  snp_filter_rsid_column: SNP
+  model:
+    maf: 0.05
+    n_times: 3
+    n_k_folds: 10
+    cis_window: 1000000
+    alpha: 0.5
+    seed: 20250209
+    min_common_samples: 0  # Disable the default 100-donor cutoff.
+    min_cis_snps: 2
+  model_filter:
+    min_R2_global: 0.01
+  association:
+    spredixcan: /data/l2_bioinfo1/liq17/biosoft/MetaXcan/software/SPrediXcan.py
+    python_bin: python
+    output_dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/M2_GTEx/pwas_models/SPrediXcan_PWAS_association
+    meta_gene_column: gene_name
+    result_files:
+      EUR: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/M2_GTEx/pwas_models/SPrediXcan_PWAS_association/GTEx_N107_observed_CRC180K.EUR.PWAS.csv
+      Multi: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/M2_GTEx/pwas_models/SPrediXcan_PWAS_association/GTEx_N107_observed_CRC180K.Multi.PWAS.csv
+    snp_column: RSID
+    effect_allele_column: A1
+    non_effect_allele_column: A2
+    beta_column: BETA
+    pvalue_column: P
+    verbosity: 1
+    skip_existing: true
+    expected_gwas_files: 22
+    throw: true
+    gwas:
+    - name: EUR
+      dir: /data/l2_bioinfo1/GWAS_SS/BIOVU/CRC/metal/GC_Final/processed/EUR/rsid_annotated_CHRPOS
+      pattern: ^final_gc_maf0[.]01_CRC_EUR_META_1[.]chr([1-9]|1[0-9]|2[0-2])[.]chrpos[.]rsid[.]assoc[.]dosage[.]gz$
+    - name: Multi
+      dir: /data/l2_bioinfo1/GWAS_SS/BIOVU/CRC/metal/GC_Final/processed/Multi/rsid_annotated_CHRPOS
+      pattern: ^final_gc_maf0[.]01_CRC_Multi_META_1[.]chr([1-9]|1[0-9]|2[0-2])[.]chrpos[.]rsid[.]assoc[.]dosage[.]gz$
