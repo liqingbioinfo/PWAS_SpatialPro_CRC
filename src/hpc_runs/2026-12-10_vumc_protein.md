@@ -47,7 +47,7 @@ module list > "$RUN/modules-m2.txt" 2>&1
 cat "$RUN/modules-m2.txt"
 cp "$Q/requirements.cluster.lock" "$RUN/"
 cp config/config_crc_protein_vumc.yaml "$RUN/"
-tar -czf "$RUN/code.tar.gz" run_vumc_m2.sh check_vumc_m2.py config/config_crc_protein_vumc.yaml \
+tar -czf "$RUN/code.tar.gz" run_vumc_m2.sh sbatch_vumc_m2.sh check_vumc_m2.py config/config_crc_protein_vumc.yaml \
     M2_BulkTranscriptomics/02_*/*.py M2_BulkTranscriptomics/03_*/{*.R,*.sh}
 ```
 
@@ -302,15 +302,43 @@ runs as stage 2. The leading 3 in its filename is independent of the stage numbe
 
 ### Step B3. Train all chromosomes and build the database
 
+Choose either Slurm or sequential training. Preserve the current M2 outputs
+first and keep the code and YAML unchanged until the database job finishes.
+
+**Slurm submission.** From the project `src` directory, submit the
+[VUMC batch script](../sbatch_vumc_m2.sh) once, without an array flag.
+
+```bash
+sbatch sbatch_vumc_m2.sh
+squeue -u "$USER"
+```
+
+The first job checks the archived PWAS inputs and runs the trainer in dry-run
+mode for all chromosomes. Its `vumc_m2-<jobid>.out` log records both child
+job IDs. Chromosomes 1–22 run as separate tasks using `3_xwas_models_covar.R`,
+including the pilot chromosome. Each requests one CPU, 16 GB and up to three
+days. Four tasks can run concurrently. To change the limit, use e.g.
+`VUMC_MAX_PARALLEL=2 sbatch sbatch_vumc_m2.sh` for the initial submission.
+
+The script saves a YAML copy, module list and child logs in
+`processed/M2_VUMC/run_records/slurm_<jobid>/`. A single database job
+runs after every task succeeds. PEER estimation, pQTL mapping and
+S-PrediXcan are separate from this submission.
+
+If a task fails, inspect its log and correct the cause. For example, retry
+only chromosomes 3 and 8 with `sbatch --array=3,8 sbatch_vumc_m2.sh train`.
+Once all chromosomes have succeeded and the original dependent job has
+been cancelled, submit `sbatch sbatch_vumc_m2.sh db` once.
+
+**Sequential alternative.** In an allocated compute shell, run the following
+commands instead of the Slurm submission.
+
 ```bash
 bash run_vumc_m2.sh pwas-prep 2>&1 | tee "$RUN/pwas-input-check-all.log"
 bash run_vumc_m2.sh pwas --to 3 2>&1 | tee "$RUN/pwas-models.log"
 ```
 
-The full run trains chromosomes 1–22 including the pilot again. Alternatively,
-run `bash run_vumc_m2.sh pwas --chrom "$SLURM_ARRAY_TASK_ID" --to 2` in a
-1–22 array. After every task succeeds, use `bash run_vumc_m2.sh pwas --from 3 --to 3`
-once. Keep all model files from the same run. The database builder checks for
+Keep all model files from the same run. The database builder checks for
 nonempty summary, weight and covariance files for each chromosome. It keeps
 models with finite correlation and **R2_global > 0.01**. Existing database and
 covariance files at the M2 destination are replaced.

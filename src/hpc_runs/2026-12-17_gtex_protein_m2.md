@@ -241,13 +241,44 @@ Check sample counts, alleles and prediction metrics against the previous run. Th
 
 ### Step B3. Train all chromosomes and build the database
 
+From the project `src` directory on ACCRE, choose **one** route. For Slurm,
+use the [GTEx M2 batch script](../sbatch_gtex_m2.sh) after preparing the
+observed matrix and PEER design. Archive any previous `pwas_models_covar`
+outputs before retraining and keep the checkout unchanged until all jobs finish.
+
+```bash
+sbatch sbatch_gtex_m2.sh
+squeue -u "$USER"
+```
+
+The first job checks PWAS preparation and dry-runs the trainer for all chromosomes.
+Its `gtex_m2-<jobid>.out` file records the child job IDs. The training array runs
+one chromosome per task using `3_xwas_models_covar.R`, including chromosome 22.
+Each task requests one CPU, 24 GB and up to three days under `l2_bioinfo1`.
+Four tasks may run at once. To choose another limit, prefix the submission command
+with e.g. `GTEX_MAX_PARALLEL=2`. A single database job depends on successful
+completion of the entire array. This does not rerun PEER, pQTLs or S-PrediXcan.
+
+Find the YAML snapshot, module list and task logs in
+`processed/M2_GTEx/run_records/slurm_<jobid>/`. If some tasks fail, inspect
+the logs and fix the cause. For example, to retry only chromosomes 3 and 8,
+then rebuild after all 22 tasks have succeeded, use the following two commands
+separately. Verify the original database job was cancelled before resubmitting it.
+
+```bash
+sbatch --array=3,8 sbatch_gtex_m2.sh train
+# Only after the retry and every other chromosome have completed successfully
+sbatch sbatch_gtex_m2.sh db
+```
+
+For a sequential run in an allocated compute shell instead, use the following command.
+
 ```bash
 bash run_gtex_m2.sh pwas --to 3 2>&1 | tee "$RUN/pwas-models.log"
 ```
 
 This reuses the existing ALT `.traw` files and trains chromosomes 1–22, including chromosome 22 again. Stage 3 checks for the summary, weight and covariance files from all configured chromosomes.
 New models and associations use `pwas_models_covar`. Earlier `pwas_models` and TF51 outputs remain separate.
-After successful array training, resume with `bash run_gtex_m2.sh pwas --from 3 --to 3`.
 The default `pwas` command stops after the database. Run stage 4 explicitly.
 
 ### Step B4. Run S-PrediXcan
@@ -279,6 +310,6 @@ Save [the GTEx cohort YAML](../config/config_crc_protein_gtex.yaml) with each ru
 The wrapper selects `PQTL` for mapping and `PWAS_PREP` for the observed matrix and PEER design.
 When invoking stages 1–3 directly, pass `--section PWAS_PREP` for PWAS. The default is `PQTL`.
 M2/03 reads `PWAS` for training, database construction and association.
-The historical top-level scripts use `LEGACY_PWAS_TF51`. Keep those results separate from `processed/M2_GTEx`.
+The archived scripts in `src/Archive/pre_M2/` use `LEGACY_PWAS_TF51`. Keep those results separate from `processed/M2_GTEx`.
 
 Stage 4 writes new associations in `pwas_models_covar`. As in VUMC, `PWAS.association.result_files` still selects the previous tables for cross-cohort meta-analysis. Review both cohorts before switching those paths.

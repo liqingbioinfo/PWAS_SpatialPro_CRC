@@ -32,6 +32,11 @@ GENOTYPE:
   plink_prefix: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/genotype/processed_merge_5vcfs_T339_E328/nodup/E323/dosage_pfile/CRC_Pro_v2_E323.chr{chrom}.GT.traw
   build: b38
 
+# VUMC protein preprocessing (src/1_preprocess_protein.R)
+# Compute each sample's median across observed protein abundances. Divide
+# each abundance by its sample median and multiply by the largest sample
+# median. Select the 323 donors and log2-transform the normalized values.
+# The MedianNorm_Log2_323 CSV already includes both steps. Preserve its gaps.
 PHENOTYPES:
   Pro:
     datatype: Protein
@@ -46,6 +51,17 @@ PHENOTYPES:
     feature_type: gene_tss
 
 
+# PWAS preparation (data/01_VUMC_colon_protein/src/GT_323_code/get_peerfactor.R)
+# The local observed matrix has 9,123 proteins and 158,288 missing values.
+# The GetPEERFactors branch selects proteins measured in all 323 donors
+# (5,335 locally), transposes to donors x proteins and requests 45 PEER factors.
+# The trainer reads the archived factors from peer_file. Check that file for
+# the actual term count. The complete-protein restriction applies only to PEER.
+#
+# For training, start from all 9,123 candidate proteins. For each mapped protein,
+# use donors with observed abundance and complete adjustment terms. Regress
+# log2 abundance on the covariates and PEER factors, then fit Elastic Net to
+# the residuals without imputation or inverse normal transformation.
 PWAS:
   trainer: 3_xwas_models_covar.R
   # Archived addCovPEER1_noinv inputs override the shared project paths for training only.
@@ -168,6 +184,10 @@ Expr_genes_cisQTLs:
 
 # M2/02. The pQTL BED and covariates use genotype IDs.
 
+# M2 pQTL preparation uses the separate, already imputed MedianNorm_Log2 BED
+# (8,766 complete autosomal features across 323 donors locally). No additional
+# median normalization or log2 transformation is needed. Estimate PEER anew
+# with seven known covariates and inverse-normalize the residuals for mapping.
 PQTL:
   COHORT: annot_file_imputation_result_MedianNorm_Log2_323
 

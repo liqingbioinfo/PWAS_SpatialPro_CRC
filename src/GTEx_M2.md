@@ -17,7 +17,7 @@ The new runs write under processed/M2_GTEx only. They reuse existing ALT .traw e
 Check the chromosome 22 model counts, alleles and prediction metrics against the
 previous pipeline before the last command. The active legacy SNP allowlist is
 EUR180K_CRC_Pro_v2_E323.chr1_22.annot.tsv. Its path is read-only input.
-Use the numbered M2 subfolders. The older top-level src README describes a different path.
+Use the numbered M2 subfolders. See [the workflow overview](README.md) for both cohorts.
 
 Both preparations retain proteins observed in at least half of 107 donors, with
 no further normalization. PEER fits 15 factors separately per branch alongside
