@@ -65,27 +65,27 @@ PHENOTYPES:
 PWAS:
   trainer: 3_xwas_models_covar.R
   # Archived addCovPEER1_noinv inputs override the shared project paths for training only.
-  phenotype_file: /data/l2_bioinfo1/liq17/CRC_proteins_2026/Archive_202609/01_VUMC_colon_protein/processed/protein/annot_file_MedianNorm_Log2_323.csv
-  covariates_file: /data/l2_bioinfo1/liq17/CRC_proteins_2026/Archive_202609/01_VUMC_colon_protein/raw_data_MetaInfo/covariates323.csv
+  phenotype_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/protein/annot_file_MedianNorm_Log2_323.csv
+  covariates_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/raw_data_MetaInfo/covariates323.csv
   model_prefix: VUMC_N323_EUR180K_addCovPEER1_noinv
   output_dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/M2_VUMC/pwas_models_covar
   # Samples in rows, IDs first. Null selects all remaining numeric columns.
   covariate_columns: null
-  peer_file: /data/l2_bioinfo1/liq17/CRC_proteins_2026/Archive_202609/01_VUMC_colon_protein/processed/protein/annot_file_MedianNorm_Log2_323.PEERFactors.csv
+  peer_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/protein/annot_file_MedianNorm_Log2_323.PEERFactors.csv
   peer_columns: null
   genotype:
-    traw_template: /data/l2_bioinfo1/liq17/CRC_proteins_2026/Archive_202609/01_VUMC_colon_protein/processed/genotype/processed_merge_5vcfs_T339_E328/nodup/E323/dosage_pfile/CRC_Pro_v2_E323.chr{chrom}.GT.traw
+    traw_template: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/genotype/processed_merge_5vcfs_T339_E328/nodup/E323/dosage_pfile/CRC_Pro_v2_E323.chr{chrom}.GT.traw
     sample_id_mode: auto
     require_rsid: true
     snp_id_separator: ";"
   sample_map:
-    file: /data/l2_bioinfo1/liq17/CRC_proteins_2026/Archive_202609/01_VUMC_colon_protein/raw_data_MetaInfo/ProIDs_MapTo_GenoIDs.csv
+    file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/raw_data_MetaInfo/ProIDs_MapTo_GenoIDs.csv
     protein_id_column: ProteinSampleIDs
     genotype_id_column: GenotypeIDInVCF
     drop_unmapped: true
   feature_mapping:
     mode: mapping_file
-    file: /data/l2_bioinfo1/liq17/CRC_proteins_2026/Archive_202609/01_VUMC_colon_protein/raw_data_MetaInfo/ProteinName_MapToEnsembl_20250122.tsv
+    file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/raw_data_MetaInfo/ProteinName_MapToEnsembl_20250122.tsv
     feature_column: From
     feature_suffix: _HUMAN
     gene_id_column: To
