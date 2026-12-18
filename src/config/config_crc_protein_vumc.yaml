@@ -73,7 +73,7 @@ PWAS:
     feature_column: From
     feature_suffix: _HUMAN
     gene_id_column: To
-  snp_filter_rsid_file: /data/l2_bioinfo1/liq17/CRC_proteins_2026/Archive_202609/01_VUMC_colon_protein/processed/genotype/processed_merge_5vcfs_T339_E328/nodup/E323/dosage_pfile/snps_in_gwas_ss/EUR180K_CRC_Pro_v2_E323.chr{chrom}.annot.tsv
+  snp_filter_rsid_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/genotype/processed_merge_5vcfs_T339_E328/nodup/E323/dosage_pfile/snps_in_gwas_ss/EUR180K_CRC_Pro_v2_E323.chr1_22.annot.tsv
   snp_filter_rsid_column: SNP
   model:
     maf: 0.05
@@ -81,7 +81,7 @@ PWAS:
     n_times: 3
     n_k_folds: 10
     alpha: 0.5
-    seed: 20250209
+    seed: 202612
     min_common_samples: 0
     min_cis_snps: 2
 

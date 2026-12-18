@@ -72,34 +72,7 @@ PREPROCESS:
   output_complete_log2_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/protein/02_GTEx_colon_protein_N107_complete.csv
 
 
-
-# Historical top-level scripts only. M2 uses the sections below QTL.
-PEER:
-  peer_input_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/protein/02_GTEx_colon_protein_N107_complete.csv
-  output_dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/protein/PEER_outputs
-  prefix: PEER_GTEx_N107
-  covariate_id_column: SUBJID
-  # Written by phase A; SUBJID is the index, so these are the 7 model terms.
-  covariate_columns: ["SEX", "AGE", "PC1", "PC2", "PC3", "PC4", "PC5"]
-  # Named after the matrix it is computed from (residualize_input_file).
-  # No INT is applied anywhere, so residuals_int_file is absent.
-  residualize_input_file: *gtex_matrix
-  residuals_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/protein/02_GTEx_colon_protein_N107.residual.csv
-
-# ---------------------------------------------------------------------------
-# Historical residual BED. For M2 mapping use PQTL below.
-QTL:
-    tensorqtl_covariates_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/protein/02_GTEx_colon_protein_N107_complete.PEER_covariates.txt
-    # complete-case original (kept for reference): /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/protein/02_GTEx_colon_protein_N107.residual.csv
-    tensorqtl_input_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/protein/02_GTEx_colon_protein_N107.residual.maxmiss10.median.csv
-    # complete-case original (kept for reference): /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/protein/02_GTEx_colon_protein_N107.residual.bed.gz
-    bed_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/protein/02_GTEx_colon_protein_N107.residual.maxmiss10.median.bed.gz
-    output_dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/protein/tensorqtls
-    genotype_perchr: *gtex_plink
-    genotype_22chrs: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/genotype/GTEx_v9_Colon_Protein_N107/chr1_22/geno_for_CRC_leadvar_flank500k/GTEx_v9_N107.chr1_22.leadvar_flank500k
-    # ID: rs61769351;chr1:758443:G:C
-
-# M2/02. The two preparations use separate output prefixes.
+# M2/02. The two preparations use separate output prefixes. M2 mapping use PQTL below
 
 PQTL:
   # Combined cis output under OUTPUT.dir is 6_qtl/GTEx_N107_knn10.cis_qtl.txt.gz.
@@ -223,7 +196,7 @@ PWAS:
     n_k_folds: 10
     cis_window: 1000000
     alpha: 0.5
-    seed: 20250209
+    seed: 202612
     min_common_samples: 0  # Disable the default 100-donor cutoff.
     min_cis_snps: 2
   model_filter:
@@ -253,6 +226,33 @@ PWAS:
     - name: Multi
       dir: /data/l2_bioinfo1/GWAS_SS/BIOVU/CRC/metal/GC_Final/processed/Multi/rsid_annotated_CHRPOS
       pattern: ^final_gc_maf0[.]01_CRC_Multi_META_1[.]chr([1-9]|1[0-9]|2[0-2])[.]chrpos[.]rsid[.]assoc[.]dosage[.]gz$
+
+
+# Historical top-level scripts only. M2 uses the sections below QTL.
+PEER:
+  peer_input_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/protein/02_GTEx_colon_protein_N107_complete.csv
+  output_dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/protein/PEER_outputs
+  prefix: PEER_GTEx_N107
+  covariate_id_column: SUBJID
+  # Written by phase A; SUBJID is the index, so these are the 7 model terms.
+  covariate_columns: ["SEX", "AGE", "PC1", "PC2", "PC3", "PC4", "PC5"]
+  # Named after the matrix it is computed from (residualize_input_file).
+  # No INT is applied anywhere, so residuals_int_file is absent.
+  residualize_input_file: *gtex_matrix
+  residuals_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/protein/02_GTEx_colon_protein_N107.residual.csv
+
+# ---------------------------------------------------------------------------
+# Historical residual BED. For M2 mapping use PQTL below.
+QTL:
+    tensorqtl_covariates_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/protein/02_GTEx_colon_protein_N107_complete.PEER_covariates.txt
+    # complete-case original (kept for reference): /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/protein/02_GTEx_colon_protein_N107.residual.csv
+    tensorqtl_input_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/protein/02_GTEx_colon_protein_N107.residual.maxmiss10.median.csv
+    # complete-case original (kept for reference): /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/protein/02_GTEx_colon_protein_N107.residual.bed.gz
+    bed_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/protein/02_GTEx_colon_protein_N107.residual.maxmiss10.median.bed.gz
+    output_dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/protein/tensorqtls
+    genotype_perchr: *gtex_plink
+    genotype_22chrs: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/genotype/GTEx_v9_Colon_Protein_N107/chr1_22/geno_for_CRC_leadvar_flank500k/GTEx_v9_N107.chr1_22.leadvar_flank500k
+    # ID: rs61769351;chr1:758443:G:C
 
 # Historical workflow used by the top-level src scripts only.
 LEGACY_PWAS_TF51:
