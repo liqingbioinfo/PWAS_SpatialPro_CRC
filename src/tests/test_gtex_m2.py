@@ -41,6 +41,8 @@ with tempfile.TemporaryDirectory() as tmp:
             buf=StringIO()
             with redirect_stdout(buf):
                 runpy.run_path(str(file), run_name='__main__')
+            if n == 6:
+                assert 'none (residual phenotype)' in buf.getvalue()
             print(label,n,buf.getvalue().splitlines()[-2][:100])
         run(1)
         a=pd.read_csv(P['full'],index_col=0)
@@ -66,7 +68,11 @@ with tempfile.TemporaryDirectory() as tmp:
             run(4)
             run(5)
             bed=pd.read_csv(P['bed'],sep='\t',index_col=3)
-            np.testing.assert_allclose(bed.iloc[:,3:],a.loc[bed.index],rtol=1e-6,atol=1e-10)
+            filtered = pd.read_csv(P['filtered'], index_col=0)
+            pd.testing.assert_frame_equal(filtered, r.dropna())
+            assert not np.allclose(filtered, a)
+            assert bed.columns[3:].equals(filtered.columns)
+            np.testing.assert_allclose(bed.iloc[:,3:], filtered.loc[bed.index], rtol=1e-6, atol=1e-10)
             print('BED rows',len(bed))
             print(pd.read_csv(P['bed_map'],sep='\t').groupby(['placed_by','chr']).size().head(5))
             assert len(bed)==6296
@@ -75,7 +81,7 @@ with tempfile.TemporaryDirectory() as tmp:
             assert cohort['PWAS']['phenotype_file'] == Path(paths(p)['full']).as_posix()
             assert cohort['PWAS']['design_file'] == Path(paths(p)['design']).as_posix()
             assert 'residuals_file' not in cohort['PWAS']
-            assert q['QTL']['joint_adjustment'] is True
+            assert q['QTL']['joint_adjustment'] is False
             assert p['PHENOTYPE']['pre_peer_imputation']=='none'
             # Only test argument and input-path handling. Do not load genotypes.
             for chrom in cfg['CHROMS']:

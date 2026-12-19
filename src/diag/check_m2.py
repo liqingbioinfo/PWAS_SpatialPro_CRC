@@ -60,8 +60,6 @@ def check_cis(cfg, files, bed, *, gtex):
     fdr = cfg["QTL"]["cis"]["fdr"]
     hits = int((cis[col] <= fdr).sum())
     print(f"{path}\n{hits}/{len(cis)} phenotypes with {col} <= {fdr}")
-    if gtex and (col, hits, fdr) != ("pval_beta_bh", 324, 0.05):
-        print("Note: differs from the recorded ACCRE run (324 with pval_beta_bh <= 0.05).")
 
 
 def check_branch(config, section, cohort, observed):
@@ -77,8 +75,9 @@ def check_branch(config, section, cohort, observed):
             print(f"PWAS.{field} = {f}")
         require(cfg["PHENOTYPE"]["pre_peer_imputation"] == "none", "PWAS must retain gaps")
     else:
-        require(cfg["QTL"]["joint_adjustment"] and cfg["PHENOTYPE"]["pre_peer_imputation"] == "knn",
-                "Expected KNN abundances with joint adjustment")
+        require(cfg["QTL"]["joint_adjustment"] is False and
+                cfg["PHENOTYPE"]["pre_peer_imputation"] == "knn",
+                "Expected KNN before PEER and residual mapping without further adjustment")
 
     full = matrix(files["full"], index_col=0)
     complete = matrix(files["complete"], index_col=0)
@@ -106,7 +105,15 @@ def check_branch(config, section, cohort, observed):
 
     bed = matrix(files["bed"], sep="\t", index_col=3).iloc[:, 3:]
     require(len(bed) == 6296 and bed.index.is_unique, "Expected 6,296 distinct BED phenotypes")
-    same(bed, full.loc[bed.index], "pQTL BED", tol=1e-6)
+    residuals = matrix(files["residuals"], index_col=0)
+    y = full.to_numpy(dtype=float).T
+    expected = full.copy()
+    expected.iloc[:, :] = (y - x @ np.linalg.lstsq(x, y, rcond=None)[0]).T
+    same(residuals, expected, "stage 3 OLS residuals", tol=1e-6)
+    filtered = matrix(files["filtered"], index_col=0)
+    same(filtered, residuals.dropna(), "stage 4 filtered residuals")
+    same(bed, filtered.loc[bed.index], "stage 5 residual BED", tol=1e-6)
+    print("Verified stage 3 residuals -> stage 4 filtered residuals -> stage 5 BED")
     check_cis(cfg, files, bed, gtex=True)
 
 

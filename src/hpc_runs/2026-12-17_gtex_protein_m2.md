@@ -6,7 +6,7 @@ Start with **7,774 proteins across 107 donors**. Both workflows remove proteins 
 | --- | --- | --- |
 | Missing values | Fill 44,707 gaps by donor KNN (k = 10) | Keep all 44,707 gaps |
 | Estimate PEER factors | All 6,505 proteins after imputation | Only the 4,129 proteins measured in every donor |
-| Adjust for PEER and covariates | TensorQTL adjusts protein abundance and genotype together | Fit covariates and PEER factors per protein inside `3_xwas_models_covar.R` |
+| Adjust for PEER and covariates | Stage 3 adjusts protein abundance. TensorQTL maps the residuals. | Fit covariates and PEER factors per protein inside `3_xwas_models_covar.R` |
 | Main output | cis-pQTLs and optional trans-pQTLs | Elastic Net models and S-PrediXcan associations |
 
 Each workflow estimates **15 PEER factors** separately using 1,000 iterations and seven known covariates (age, sex and genotype PC1–PC5). The input is already normalized. Neither workflow applies another log2 or inverse normal transformation.
@@ -87,7 +87,7 @@ Run from `src` after checking the configured output paths.
 "$PYTHON_BIN" prep/1b_prepare_gtex.py --config config/config_crc_protein_gtex.yaml
 ```
 
-Keep joint adjustment enabled for the KNN abundance BED. Rebuild from stage 1
+Use the stage-3 residuals for pQTL mapping. Rebuild from stage 1
 after changing preparation settings. Compare hits with observed-only analyses
 because imputed measurements contribute to sample size. Before association,
 check chromosome 22 alleles and prediction metrics against the previous run.
@@ -96,8 +96,8 @@ The SNP allowlist `EUR180K_CRC_Pro_v2_E323.chr1_22.annot.tsv` is read-only.
 ## Verify an existing run without overwriting it
 
 From `src`, use the [read-only checker](../diag/check_m2.py) before deciding to repeat either branch.
-The original logs name the former separate YAML files. The merged GTEx YAML
-resolves the same M2 preparation and cis output paths.
+The pQTL check requires completed residual-based cis results in `pqtl_knn10_residuals/`.
+The earlier `pqtl_knn10/` run is kept separately.
 
 ```bash
 bash run_gtex_m2.sh check pwas
@@ -106,7 +106,7 @@ bash run_gtex_m2.sh check pqtl
 
 The first command compares the filtered matrix and complete rows with the N107
 source and verifies the design and trainer paths. The second checks the imputed
-matrix, BED, design and combined cis table. It also recomputes BH values when
+matrix, design, OLS residuals, filtered residuals, BED and combined cis table. It also recomputes BH values when
 `pval_beta_bh` is present. Neither check runs PEER, TensorQTL or model training.
 Use the chromosome 22 dry run in B2 to check the genotype and annotation paths.
 
@@ -120,27 +120,47 @@ bash run_gtex_m2.sh pqtl-prep 2>&1 | tee "$RUN/pqtl-prep.log"
 
 1. Retain 6,505 proteins. For each missing value, use the mean from 10 similar donors with measurements for that protein.
 2. Estimate 15 PEER factors from the imputed matrix.
-3. Fit residuals to check which proteins are eligible. Write their **imputed abundance** to the TensorQTL BED. Expect 6,296 autosomal proteins after excluding 207 on X and 2 on Y.
+3. Regress each imputed protein on an intercept, age, sex, PC1–PC5 and 15 PEER factors. Use `3_residuals/GTEx_N107_knn10.residuals.csv`. The similarly named file in `2_hidden_factors/` is a PEER output.
+4. **Filter residuals.** Stage 4 retains complete residual rows and writes `residuals.filtered.csv` with the cohort prefix. No second imputation or inverse-normal transform is applied.
+5. **Build the BED.** Stage 5 adds genomic coordinates and sorts the filtered residuals. Expect 6,296 autosomal proteins after excluding 207 on X and 2 on Y.
 
-### Step A2. Map cis-pQTLs
+<details>
+<summary>Resume from the existing stage 3 instead of running pqtl-prep again</summary>
 
-**Reported ACCRE result.** The supplied all-chromosome log records 6,296
-phenotypes tested and **324 (5.15%)** with `pval_beta_bh <= 0.05`.
-The R q-value interface was unavailable. The script applied Benjamini–Hochberg
-to the beta-approximated permutation p-values across chromosomes. This count
-is per phenotype. Do not use the 324 hits as a filter for training.
+Use this alternative only if the N107 input, KNN, PEER and stage-3 settings are unchanged. Run from `src` after Step 1. The block creates a fresh output directory and copies stages 1–3 with timestamps preserved. It stops if the destination exists.
+
+```bash
+(
+    set -e
+    old="$OUT/pqtl_knn10"
+    new="$OUT/pqtl_knn10_residuals"
+    test -s "$old/3_residuals/GTEx_N107_knn10.residuals.csv"
+    mkdir "$new"
+    cp -a "$old"/{1_phenotype,2_hidden_factors,3_residuals} "$new/"
+    cfg="$PWD/config/config_crc_protein_gtex.yaml"
+    "$PYTHON_BIN" "$Q/4_filter_impute.py" --config "$cfg"
+    "$PYTHON_BIN" "$Q/5_phenotype_bed.py" --config "$cfg"
+)
+```
+
+</details>
+
+### Step A2. Map cis-pQTLs from the residual BED
+
+The earlier joint-adjustment run reported 324 of 6,296 phenotypes at BH FDR ≤ 0.05. That count is historical. Recalculate the hit count for residual mapping.
 Run the following only for a fresh mapping analysis.
 
 ```bash
 bash run_gtex_m2.sh pqtl cis 2>&1 | tee "$RUN/pqtl_cis.log"
 ```
 
-TensorQTL uses the 15 PEER factors and seven covariates to adjust both genotype and abundance during mapping. This is why the BED contains abundance values. Keep `joint_adjustment: true`.
+Stage 6 reads the stage-5 residual BED. Keep `joint_adjustment: false` and omit `--covariates`. Confirm the log shows `none (residual phenotype)`. Genotypes are not projected on the stage-3 design, so estimates and p-values can differ from joint adjustment.
 
 The command runs chromosomes 1–22 with a 1 Mb cis window, 10,000 permutations and FDR correction across chromosomes (seed `20250209`, MAF ≥ 0.01). Record the FDR method from the log. The `qval` route uses R `qvalue` via `rpy2`. If that fails the script applies Benjamini–Hochberg. Use the same method on reruns. Check the combined results for `qval` or the fallback `pval_beta_bh`.
 
 ```bash
-gzip -cd "$OUT/pqtl_knn10/6_qtl/GTEx_N107_knn10.cis_qtl.txt.gz" | sed -n '1,3p'
+bash run_gtex_m2.sh check pqtl
+gzip -cd "$OUT/pqtl_knn10_residuals/6_qtl/GTEx_N107_knn10.cis_qtl.txt.gz" | sed -n '1,3p'
 ```
 
 ### Step A3. Map trans-pQTLs (optional)

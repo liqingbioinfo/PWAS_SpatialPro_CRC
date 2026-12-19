@@ -83,8 +83,8 @@ PREPROCESS:
 
 PQTL:
   # Fill 44,707 gaps by donor KNN (k=10) before estimating PEER on all
-  # 6,505 retained proteins. TensorQTL jointly adjusts genotype and imputed
-  # abundance for the seven known covariates and 15 pQTL-specific factors.
+  # 6,505 retained proteins. Stage 3 removes seven covariates and 15 PEER
+  # factors. Stages 4-6 use these residuals without another adjustment.
   # Combined cis output under OUTPUT.dir is 6_qtl/GTEx_N107_knn10.cis_qtl.txt.gz.
   COHORT: GTEx_N107_knn10
 
@@ -130,13 +130,13 @@ PQTL:
     chrom_prefix: chr
 
   QTL:
-    joint_adjustment: true
+    joint_adjustment: false
     genotype_perchr: *gtex_plink
     cis: {window: 1000000, maf_threshold: 0.01, nperm: 10000, seed: 20250209, fdr: 0.05}
     trans: {pval_threshold: 1.0e-5, maf_threshold: 0.05, batch_size: 20000, cis_window: 5000000}
 
   OUTPUT:
-    dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/M2_GTEx/pqtl_knn10
+    dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/M2_GTEx/pqtl_knn10_residuals
 
 PWAS_PREP:
   # Keep all 44,707 gaps. Estimate 15 PEER factors separately using only
