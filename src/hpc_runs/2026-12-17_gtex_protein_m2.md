@@ -122,7 +122,7 @@ bash run_gtex_m2.sh pqtl-prep 2>&1 | tee "$RUN/pqtl-prep.log"
 2. Estimate 15 PEER factors from the imputed matrix.
 3. Regress each imputed protein on an intercept, age, sex, PC1–PC5 and 15 PEER factors. Use `3_residuals/GTEx_N107_knn10.residuals.csv`. The similarly named file in `2_hidden_factors/` is a PEER output.
 4. **Filter residuals.** Stage 4 retains complete residual rows and writes `residuals.filtered.csv` with the cohort prefix. No second imputation or inverse-normal transform is applied.
-5. **Build the BED.** Stage 5 adds genomic coordinates and sorts the filtered residuals. Expect 6,296 autosomal proteins after excluding 207 on X and 2 on Y.
+5. **Build the BED.** Stage 5 writes the filtered residuals with genomic coordinates to `5_bed/GTEx_N107_knn10.residuals.bed.gz`. Stage 6 and the checker read this same file. For an existing residual run with the old `.phenotype.bed.gz` name, sync the updated GTEx YAML and `qtl_common.py`, then rerun only stage 5 before mapping. Expect 6,296 autosomal proteins after excluding 207 on X and 2 on Y.
 
 <details>
 <summary>Resume from the existing stage 3 instead of running pqtl-prep again</summary>

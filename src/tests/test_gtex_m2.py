@@ -67,6 +67,7 @@ with tempfile.TemporaryDirectory() as tmp:
         if label=='pqtl':
             run(4)
             run(5)
+            assert Path(P['bed']).name == 'GTEx_N107_knn10.residuals.bed.gz'
             bed=pd.read_csv(P['bed'],sep='\t',index_col=3)
             filtered = pd.read_csv(P['filtered'], index_col=0)
             pd.testing.assert_frame_equal(filtered, r.dropna())

@@ -137,6 +137,7 @@ PQTL:
 
   OUTPUT:
     dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/M2_GTEx/pqtl_knn10_residuals
+    bed_label: residuals
 
 PWAS_PREP:
   # Keep all 44,707 gaps. Estimate 15 PEER factors separately using only

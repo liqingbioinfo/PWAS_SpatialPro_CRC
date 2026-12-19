@@ -85,7 +85,7 @@ def paths(cfg):
         "residuals_int":   j(root, "3_residuals", f"{c}.residuals.int.csv"),
         "filtered":        j(root, "4_filter_impute", f"{c}.residuals.filtered.csv"),
         "filter_report":   j(root, "4_filter_impute", f"{c}.missingness_report.tsv"),
-        "bed":             j(root, "5_bed", f"{c}.phenotype.bed.gz"),
+        "bed":             j(root, "5_bed", f"{c}.{get(cfg, 'OUTPUT.bed_label', 'phenotype')}.bed.gz"),
         "bed_map":         j(root, "5_bed", f"{c}.feature_positions.tsv"),
         "qtl_dir":         j(root, "6_qtl"),
     }
