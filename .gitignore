@@ -1,6 +1,34 @@
 # Research data
 /data/raw/
+/data/spatial_project_nCounter/
+/data/SpatialProteomics/
+/data/Archive_202609/
+/data/01_VUMC_colon_protein/processed/
+/data/01_VUMC_colon_protein/Archive/
+/data/01_VUMC_colon_protein/raw_data_MetaInfo/
+/data/02_GTEx_colon_protein/processed/
 !/data/README.md
+
+# VUMC and GTEx analysis outputs. Allow summaries and final associations only.
+/data/01_VUMC_colon_protein/PWAS_202611/**
+!/data/01_VUMC_colon_protein/PWAS_202611/**/
+!/data/01_VUMC_colon_protein/PWAS_202611/**/*_model_summaries.csv
+!/data/01_VUMC_colon_protein/PWAS_202611/**/*_model_summaries.txt
+!/data/01_VUMC_colon_protein/PWAS_202611/**/*.PWAS.csv
+!/data/01_VUMC_colon_protein/PWAS_202611/**/README.md
+
+/data/02_GTEx_colon_protein/M2_GTEx/**
+!/data/02_GTEx_colon_protein/M2_GTEx/**/
+!/data/02_GTEx_colon_protein/M2_GTEx/**/*_model_summaries.csv
+!/data/02_GTEx_colon_protein/M2_GTEx/**/*_model_summaries.txt
+!/data/02_GTEx_colon_protein/M2_GTEx/**/*.PWAS.csv
+!/data/02_GTEx_colon_protein/M2_GTEx/**/*.cis_qtl.txt.gz
+!/data/02_GTEx_colon_protein/M2_GTEx/**/README.md
+
+# M2 example outputs and duplicate legacy scripts
+/src/M2_BulkTranscriptomics/02_quantitative_trait_loci/results/
+/src/M2_BulkTranscriptomics/03_molecular_association_studies/results/
+/src/M2_BulkTranscriptomics/02_quantitative_trait_loci/_original_scripts/
 
 # Analysis outputs
 /data/TWAS_PWAS/**
@@ -54,6 +82,10 @@
 /logs/*
 !/logs/.gitkeep
 *.log
+*.out
+*.err
+*.error
+slurm-*
 
 # Sensitive information
 .env
