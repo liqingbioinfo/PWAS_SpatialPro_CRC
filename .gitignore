@@ -1,29 +1,59 @@
 # Research data
-/data/01_VUMC_colon_protein/*
-!/data/01_VUMC_colon_protein/src/
-/data/01_VUMC_colon_protein/src/*
-!/data/01_VUMC_colon_protein/src/GT_323_code/
-/data/SpatialProteomics/
-/data/spatial_project_nCounter/
-/data/02_GTEx_colon_protein/processed/genotype
-/data/02_GTEx_colon_protein/processed/pwas_TF51SNP
-/data/Archive_202609/*
+/data/raw/
 !/data/README.md
-!/data/02_GTEx_colon_protein/GTEx_download/*
-/data/02_GTEx_colon_protein/Colon.allpairs_nobsGE72.txt.gz
 
 # Analysis outputs
-/results/*
+/data/TWAS_PWAS/**
+/data/xQTLs_Genes/**
+
+# Allow Git to descend into nested directories
+!/data/TWAS_PWAS/**/
+!/data/xQTLs_Genes/**/
+
+# Final TWAS and PWAS associations
+!/data/TWAS_PWAS/**/*.TWAS.csv
+!/data/TWAS_PWAS/**/*.PWAS.csv
+
+# Bonferroni-significant lead-variant associations
+!/data/xQTLs_Genes/**/*_BFsig.csv
+!/data/xQTLs_Genes/**/*_BF_summary.csv
+
+# Colocalization and SMR/HEIDI
+!/data/xQTLs_Genes/**/*.coloc.csv
+!/data/xQTLs_Genes/**/*.SMR_HEIDI.results.tsv
+
+# Merged association tables
+!/data/xQTLs_Genes/**/*_BFsig.coloc_smrheidi.csv
+!/data/xQTLs_Genes/**/*_BFsig.coloc_smrheidi.summary.csv
+
+# Documentation
+!/data/TWAS_PWAS/**/README.md
+!/data/xQTLs_Genes/**/README.md
+
+# Execution logs under source directories
+/src/**/logs/
+
+# Allow Git to descend into cohort folders while ignoring other result files.
+/results/**
+!/results/**/
 !/results/README.md
+
+# Final TWAS associations and Bonferroni-significant lead-variant regressions
+!/results/**/TWAS.csv
+!/results/**/*.TWAS.csv
+!/results/**/*_BFsig.csv
+!/results/**/*_BF_summary.csv
+
+# Colocalization, SMR/HEIDI and merged association tables
+!/results/**/*.coloc.csv
+!/results/**/*.SMR_HEIDI.results.tsv
+!/results/**/*_BFsig.coloc_smrheidi.csv
+!/results/**/*_BFsig.coloc_smrheidi.summary.csv
 
 # Execution logs (preserve the empty folder)
 /logs/*
 !/logs/.gitkeep
 *.log
-
-# SLURM outputs
-*.error
-*.out
 
 # Sensitive information
 .env
@@ -46,7 +76,6 @@
 *.bed
 *.bim
 *.fam
-*.gtf
 
 # Python
 __pycache__/
