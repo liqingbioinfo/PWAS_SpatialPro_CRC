@@ -12,7 +12,7 @@ For PWAS with an existing PEER file, go from the environment checks directly to 
 | PEER | Estimate on complete features in M2/02 | Read existing factors from `PWAS.peer_file` |
 | Adjustment | Regress, inverse-normalize residuals, then map | Regress once in `3_xwas_models_covar.R`, with no INT |
 | Genotype | Per-chromosome PLINK 2 files | Existing per-chromosome `.GT.traw` exports |
-| Main output | `processed/protein/qtl_02` | `processed/M2_VUMC/pwas_models_covar` |
+| Main output | `processed/protein/qtl_02` | `M2_VUMC/pwas_models_covar` |
 
 **December 10 record.** The stage-2 dry run reported 8,766 complete features,
 323 samples and seven covariates. The earlier notes listed 60 PEER factors and
@@ -33,7 +33,7 @@ export PYTHONNOUSERSITE=1
 Q="$PWD/M2_BulkTranscriptomics/02_quantitative_trait_loci"
 P="$PWD/M2_BulkTranscriptomics/03_molecular_association_studies"
 export PYTHON_BIN="$Q/.venv/bin/python"
-OUT="$PWD/../data/01_VUMC_colon_protein/processed/M2_VUMC"
+OUT="$PWD/../data/01_VUMC_colon_protein/M2_VUMC"
 RUN="$OUT/run_records/$(date -u +%Y%m%dT%H%M%SZ)_${SLURM_JOB_ID:-shell}"
 ROOT="$PWD/../data/01_VUMC_colon_protein"
 CFG="$PWD/config/config_crc_protein_vumc.yaml"
@@ -321,7 +321,7 @@ days. Four tasks can run concurrently. To change the limit, use e.g.
 `VUMC_MAX_PARALLEL=2 sbatch sbatch_vumc_m2.sh` for the initial submission.
 
 The script saves a YAML copy, module list and child logs in
-`processed/M2_VUMC/run_records/slurm_<jobid>/`. A single database job
+`M2_VUMC/run_records/slurm_<jobid>/`. A single database job
 runs after every task succeeds. PEER estimation, pQTL mapping and
 S-PrediXcan are separate from this submission.
 
@@ -386,7 +386,7 @@ Expect EUR and Multi results. Existing association files are skipped by default.
 
 ## Output history
 
-The current models and association CSVs stay under `processed/M2_VUMC/pwas_models_covar`.
+The current models and association CSVs stay under `M2_VUMC/pwas_models_covar`.
 Check `SPrediXcan_PWAS_association/logs` and the matched model counts for both releases.
 The historical `PWAS.association.result_files` entries still select the prior
 `PWAS_202611` EUR and Multi outputs for cross-cohort meta-analysis.

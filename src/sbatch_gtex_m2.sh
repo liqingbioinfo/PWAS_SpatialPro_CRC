@@ -34,7 +34,7 @@ case "${1:-submit}" in
         bash run_gtex_m2.sh pwas --to 2 --dry-run
         limit="${GTEX_MAX_PARALLEL:-4}"
         [[ "$limit" =~ ^([1-9]|1[0-9]|2[0-2])$ ]] || { echo "Use a limit from 1 to 22" >&2; exit 2; }
-        logs="$PWD/../data/02_GTEx_colon_protein/processed/M2_GTEx/run_records/slurm_$SLURM_JOB_ID"
+        logs="$PWD/../data/02_GTEx_colon_protein/M2_GTEx/run_records/slurm_$SLURM_JOB_ID"
         mkdir -p "$logs"
         cp config/config_crc_protein_gtex.yaml "$logs/"
         module list > "$logs/modules.txt" 2>&1

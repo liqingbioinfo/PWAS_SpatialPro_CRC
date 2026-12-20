@@ -69,7 +69,7 @@ PWAS:
   phenotype_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/protein/annot_file_MedianNorm_Log2_323.csv
   covariates_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/raw_data_MetaInfo/covariates323.csv
   model_prefix: VUMC_N323_EUR180K_addCovPEER1_noinv
-  output_dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/M2_VUMC/pwas_models_covar
+  output_dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/M2_VUMC/pwas_models_covar
   # Samples in rows, IDs first. Null selects all remaining numeric columns.
   covariate_columns: null
   peer_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/protein/annot_file_MedianNorm_Log2_323.PEERFactors.csv
@@ -113,7 +113,7 @@ PWAS:
   m2_association:
     spredixcan: /data/l2_bioinfo1/liq17/biosoft/MetaXcan/software/SPrediXcan.py
     python_bin: python
-    output_dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/M2_VUMC/pwas_models_covar/SPrediXcan_PWAS_association
+    output_dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/M2_VUMC/pwas_models_covar/SPrediXcan_PWAS_association
     gwas: *vumc_gwas
     snp_column: RSID
     effect_allele_column: A1

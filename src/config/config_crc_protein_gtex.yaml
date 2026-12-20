@@ -136,7 +136,7 @@ PQTL:
     trans: {pval_threshold: 1.0e-5, maf_threshold: 0.05, batch_size: 20000, cis_window: 5000000}
 
   OUTPUT:
-    dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/M2_GTEx/pqtl_knn10_residuals
+    dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/M2_GTEx/pqtl_knn10_residuals
     bed_label: residuals
 
 PWAS_PREP:
@@ -177,7 +177,7 @@ PWAS_PREP:
     genotype_perchr: *gtex_plink
 
   OUTPUT:
-    dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/M2_GTEx/pwas_observed
+    dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/M2_GTEx/pwas_observed
 
 # M2/03. Trainer fits one regression per protein using PWAS_PREP stages 1 and 2.
 PWAS:
@@ -185,10 +185,10 @@ PWAS:
   # Use all 6,505 retained proteins as candidates. For each protein, fit an
   # intercept and the 22 terms on observed donors, then train Elastic Net on
   # those residuals. Do not pass the complete-only matrix or prior residuals.
-  phenotype_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/M2_GTEx/pwas_observed/1_phenotype/GTEx_N107_observed.phenotype.full.csv
-  design_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/M2_GTEx/pwas_observed/2_hidden_factors/GTEx_N107_observed.covariates_and_factors.txt
+  phenotype_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/M2_GTEx/pwas_observed/1_phenotype/GTEx_N107_observed.phenotype.full.csv
+  design_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/M2_GTEx/pwas_observed/2_hidden_factors/GTEx_N107_observed.covariates_and_factors.txt
   model_prefix: GTEx_N107_observed_CRC180K
-  output_dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/M2_GTEx/pwas_models_covar
+  output_dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/M2_GTEx/pwas_models_covar
   genotype:
     traw_template: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/genotype/GTEx_v9_Colon_Protein_N107/GTEx_N107_export/GTEx_v9_N107.chr{chrom}.ALT.traw
     sample_id_mode: auto
@@ -220,12 +220,12 @@ PWAS:
   association:
     spredixcan: /data/l2_bioinfo1/liq17/biosoft/MetaXcan/software/SPrediXcan.py
     python_bin: python
-    output_dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/M2_GTEx/pwas_models_covar/SPrediXcan_PWAS_association
+    output_dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/M2_GTEx/pwas_models_covar/SPrediXcan_PWAS_association
     meta_gene_column: gene_name
     # Keep previous meta-analysis inputs until both new cohorts are reviewed.
     result_files:
-      EUR: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/M2_GTEx/pwas_models/SPrediXcan_PWAS_association/GTEx_N107_observed_CRC180K.EUR.PWAS.csv
-      Multi: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/processed/M2_GTEx/pwas_models/SPrediXcan_PWAS_association/GTEx_N107_observed_CRC180K.Multi.PWAS.csv
+      EUR: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/M2_GTEx/pwas_models/SPrediXcan_PWAS_association/GTEx_N107_observed_CRC180K.EUR.PWAS.csv
+      Multi: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/M2_GTEx/pwas_models/SPrediXcan_PWAS_association/GTEx_N107_observed_CRC180K.Multi.PWAS.csv
     snp_column: RSID
     effect_allele_column: A1
     non_effect_allele_column: A2

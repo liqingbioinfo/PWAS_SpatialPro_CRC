@@ -24,7 +24,7 @@ export PYTHONNOUSERSITE=1
 Q="$PWD/M2_BulkTranscriptomics/02_quantitative_trait_loci"
 P="$PWD/M2_BulkTranscriptomics/03_molecular_association_studies"
 export PYTHON_BIN="$Q/.venv/bin/python"
-OUT="$PWD/../data/02_GTEx_colon_protein/processed/M2_GTEx"
+OUT="$PWD/../data/02_GTEx_colon_protein/M2_GTEx"
 RUN="$OUT/run_records/$(date -u +%Y%m%dT%H%M%SZ)_${SLURM_JOB_ID:-shell}"
 mkdir -p "$RUN"
 echo "$RUN"
@@ -293,7 +293,7 @@ with e.g. `GTEX_MAX_PARALLEL=2`. A single database job depends on successful
 completion of the entire array. This does not rerun PEER, pQTLs or S-PrediXcan.
 
 Find the YAML snapshot, module list and task logs in
-`processed/M2_GTEx/run_records/slurm_<jobid>/`. If some tasks fail, inspect
+`M2_GTEx/run_records/slurm_<jobid>/`. If some tasks fail, inspect
 the logs and fix the cause. For example, to retry only chromosomes 3 and 8,
 then rebuild after all 22 tasks have succeeded, use the following two commands
 separately. Verify the original database job was cancelled before resubmitting it.
@@ -343,6 +343,6 @@ Save [the GTEx cohort YAML](../config/config_crc_protein_gtex.yaml) with each ru
 The wrapper selects `PQTL` for mapping and `PWAS_PREP` for the observed matrix and PEER design.
 When invoking stages 1–3 directly, pass `--section PWAS_PREP` for PWAS. The default is `PQTL`.
 M2/03 reads `PWAS` for training, database construction and association.
-The commented `LEGACY_PWAS_TF51` block records the old model settings. Keep those results separate from `processed/M2_GTEx`.
+The commented `LEGACY_PWAS_TF51` block records the old model settings. Keep those results separate from `M2_GTEx`.
 
 Stage 4 writes new associations in `pwas_models_covar`. As in VUMC, `PWAS.association.result_files` still selects the previous tables for cross-cohort meta-analysis. Review both cohorts before switching those paths.

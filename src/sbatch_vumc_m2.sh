@@ -46,7 +46,7 @@ case "${1:-submit}" in
         bash run_vumc_m2.sh pwas-prep
         limit="${VUMC_MAX_PARALLEL:-4}"
         [[ "$limit" =~ ^([1-9]|1[0-9]|2[0-2])$ ]] || { echo "Use a limit from 1 to 22" >&2; exit 2; }
-        logs="$PWD/../data/01_VUMC_colon_protein/processed/M2_VUMC/run_records/slurm_$SLURM_JOB_ID"
+        logs="$PWD/../data/01_VUMC_colon_protein/M2_VUMC/run_records/slurm_$SLURM_JOB_ID"
         mkdir -p "$logs"
         cp config/config_crc_protein_vumc.yaml "$logs/"
         module list > "$logs/modules.txt" 2>&1
