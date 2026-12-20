@@ -76,6 +76,8 @@
 *.bed
 *.bim
 *.fam
+*.parquet
+*.gtf
 
 # Python
 __pycache__/
