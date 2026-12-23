@@ -45,7 +45,7 @@ case "${1:-submit}" in
         # Check archived protein, covariate and PEER files before training.
         bash hpc_runs/run_vumc_m2.sh check pwas
         bash hpc_runs/run_vumc_m2.sh pwas-prep
-        limit="${VUMC_MAX_PARALLEL:-4}"
+        limit="${VUMC_MAX_PARALLEL:-22}"
         [[ "$limit" =~ ^([1-9]|1[0-9]|2[0-2])$ ]] || { echo "Use a limit from 1 to 22" >&2; exit 2; }
         logs="$PWD/../data/01_VUMC_colon_protein/M2_VUMC/run_records/slurm_$SLURM_JOB_ID"
         mkdir -p "$logs"
@@ -68,7 +68,7 @@ case "${1:-submit}" in
         ;;
     train)
         if [[ -n "${2:-}" ]]; then export VUMC_PWAS_CONFIG="$2"; fi
-        chrom="${SLURM_ARRAY_TASK_ID:?Use sbatch --array=1-22%4 hpc_runs/sbatch_vumc_m2.sh train}"
+        chrom="${SLURM_ARRAY_TASK_ID:?Use sbatch --array=1-22 hpc_runs/sbatch_vumc_m2.sh train}"
         [[ "$chrom" =~ ^([1-9]|1[0-9]|2[0-2])$ ]] || exit 2
         exec bash hpc_runs/run_vumc_m2.sh pwas --chrom "$chrom" --to 2
         ;;
