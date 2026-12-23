@@ -176,16 +176,21 @@ bash hpc_runs/run_gtex_m2.sh pqtl trans 2>&1 | tee "$RUN/pqtl_trans.log"
 The reported ACCRE run retained **6,505 proteins × 107 donors** with 44,707 missing values.
 PEER used the 4,129 complete proteins, converged after 159 iterations, and produced
 15 factors alongside seven covariates. Reuse these two files if the inputs and settings
-are unchanged. The loader checks the modification times, so keep the original timestamps.
+are unchanged. With `PWAS.allow_older_design: true`, an older design timestamp
+produces a warning in the checker and trainer. The checks verify the observed
+matrix, donor order, known covariates, factor names and design rank. They cannot
+prove which run generated the PEER factors. Keep the original files and timestamps.
 
 ```bash
 D="$OUT/pwas_observed"
 F="$D/1_phenotype/GTEx_N107_observed.phenotype.full.csv"
 X="$D/2_hidden_factors/GTEx_N107_observed.covariates_and_factors.txt"
 ls -lh "$F" "$X"
+bash hpc_runs/run_gtex_m2.sh check pwas
 ```
 
-For a fresh preparation, run the following command once. Preserve any previous preparation first.
+**For a rebuild using the existing design, skip the next block.**
+Only use it for a fresh preparation after preserving any previous files.
 
 ```bash
 bash hpc_runs/run_gtex_m2.sh pwas-prep 2>&1 | tee "$RUN/pwas-prep.log"

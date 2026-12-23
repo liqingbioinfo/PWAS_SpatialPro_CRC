@@ -130,8 +130,11 @@ missing <- required[!file.exists(required)]
 if (length(missing)) die("required input file(s) do not exist:\n  ",
                          paste(missing, collapse = "\n  "))
 
-if (!is.null(design_file) && file.mtime(design_file) < file.mtime(phenotype_file))
-  die("Stale design. Run PWAS_PREP stage 2 again before training.")
+if (!is.null(design_file) && file.mtime(design_file) < file.mtime(phenotype_file)) {
+  if (!isTRUE(P$allow_older_design))
+    die("Stale design. Run PWAS_PREP stage 2 again before training.")
+  message("WARNING: design predates phenotype. Reusing existing PEER factors as configured.")
+}
 if (isTRUE(opt$dry_run)) {
   cat("\n--dry-run: all inputs resolved and present; nothing computed.\n")
   quit(save = "no", status = 0)

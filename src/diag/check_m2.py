@@ -97,8 +97,11 @@ def check_branch(config, section, cohort, observed):
     same(design.loc[known].T, cov, f"{section} covariates")
     x = np.column_stack([np.ones(full.shape[1]), design.T])
     require(np.isfinite(x).all() and np.linalg.matrix_rank(x) == 23, f"{section}: invalid design")
-    require(Path(files["design"]).stat().st_mtime >= Path(files["full"]).stat().st_mtime,
-            f"{section}: design predates phenotype. Check run provenance.")
+    if Path(files["design"]).stat().st_mtime < Path(files["full"]).stat().st_mtime:
+        require(pwas and model.get("allow_older_design") is True,
+                f"{section}: design predates phenotype. Check run provenance.")
+        print(f"WARNING: {section}: design predates phenotype. Reusing existing PEER factors "
+              "after input checks. Original PEER run provenance is unverified.", file=sys.stderr)
     print(f"{section}: 22 terms, rank 23 with intercept")
     if pwas:
         return
