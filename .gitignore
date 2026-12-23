@@ -10,6 +10,7 @@
 !/data/README.md
 
 # VUMC and GTEx analysis outputs. Allow summaries and final associations only.
+/data/Metal_202608/**
 /data/01_VUMC_colon_protein/PWAS_202611/**
 /data/01_VUMC_colon_protein/Archive/**
 !/data/01_VUMC_colon_protein/PWAS_202611/**/
