@@ -8,11 +8,11 @@
 #
 # From src/:
 # Rscript GWAS_leadvar_coloc_SMR/01d_LeadVariants_BF_significant_coloc_smrheidi.R \
-#     --config config/config_cra_vumc.yaml --analysis Expr
+#     --config config/config_crc_protein_vumc.yaml --analysis Expr
 # Rscript GWAS_leadvar_coloc_SMR/01d_LeadVariants_BF_significant_coloc_smrheidi.R \
-#     --config config/config_cra_vumc.yaml --analysis APA
-# --analysis Expr / APA / Splice reads lm_cis, lm_trans, coloc_res and SMR_res from
-# Expr_QTLs / APA_QTLs / Splice_QTLs. APA and Splice feature IDs are joined verbatim.
+#     --config config/config_crc_protein_vumc.yaml --analysis APA
+# --analysis Expr / APA / Splice / Protein reads lm_cis, lm_trans, coloc_res and SMR_res from
+# Expr_QTLs / APA_QTLs / Splice_QTLs / Protein_QTLs. APA and Splice feature IDs are joined verbatim.
 # --dry-run checks the selected input files and their headers, then exits.
 
 suppressPackageStartupMessages({
@@ -22,7 +22,7 @@ suppressPackageStartupMessages({
 `%||%` <- function(a, b) if (is.null(a)) b else a
 die <- function(...) stop(..., call. = FALSE)
 
-opt <- list(config = NULL, analysis = "Expr", out_dir = NULL, dry_run = FALSE)
+opt <- list(config = NULL, analysis = "Protein", out_dir = NULL, dry_run = FALSE)
 args <- if (exists("COLOC_SMR_ARGS")) COLOC_SMR_ARGS else commandArgs(trailingOnly = TRUE)
 i <- 1L
 while (i <= length(args)) {
@@ -37,10 +37,12 @@ while (i <= length(args)) {
     opt[[gsub("-", "_", sub("^--", "", flag))]] <- args[i + 1L]
     i <- i + 2L
 }
-if (is.null(opt$config)) die("Pass --config config/config_cra_vumc.yaml")
-ANALYSES <- c(expr = "Expr", apa = "APA", splice = "Splice")
+if (is.null(opt$config)) die("Pass --config config/config_crc_protein_vumc.yaml")
+script_file <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[1])
+source(file.path(dirname(normalizePath(script_file)), "qtl_config.R"))
+ANALYSES <- qtl_names
 akey <- tolower(opt$analysis)
-if (!akey %in% names(ANALYSES)) die("--analysis supports Expr, APA or Splice")
+if (!akey %in% names(ANALYSES)) die("--analysis supports Expr, APA, Splice or Protein")
 ANALYSIS <- unname(ANALYSES[akey])
 cfg <- read_yaml(opt$config)
 QNAME <- paste0(ANALYSIS, "_QTLs")
@@ -89,12 +91,16 @@ COLOC_TRANS <- resolve_path(Sys.getenv("CS_COLOC_TRANS", unset = pick_entry(Q$co
 SMR_RES <- resolve_path(Sys.getenv("CS_SMR_RES", unset = pick_entry(Q$SMR_res, "cis_trans", "SMR_res")))
 
 OUT_DIR <- opt$out_dir %||% Sys.getenv("CS_OUT_DIR", unset = "")
-if (!nzchar(OUT_DIR)) OUT_DIR <- dirname(LM_CIS)
+configured_output <- resolve_path(Q$lm_coloc_SMR_res)
+use_config_output <- !nzchar(OUT_DIR) && !is.null(configured_output) && nzchar(configured_output)
+if (!nzchar(OUT_DIR)) OUT_DIR <- if (use_config_output) dirname(configured_output) else dirname(LM_CIS)
 # Output stem follows the lm inputs: Expr_EUR_ALL_cis_BFsig.csv -> Expr_EUR_ALL
 STEM <- sub("_cis_BFsig[.]csv$", "", basename(LM_CIS))
 if (identical(STEM, basename(LM_CIS))) STEM <- paste(ANALYSIS, "leadvar", sep = "_")
-OUT_MAIN <- file.path(OUT_DIR, paste0(STEM, "_cis_trans_BFsig.coloc_smrheidi.csv"))
-OUT_SUMMARY <- file.path(OUT_DIR, paste0(STEM, "_cis_trans_BFsig.coloc_smrheidi.summary.csv"))
+OUT_MAIN <- if (use_config_output) configured_output else
+    file.path(OUT_DIR, paste0(STEM, "_cis_trans_BFsig.coloc_smrheidi.csv"))
+if (!endsWith(OUT_MAIN, ".csv")) die("Expected a .csv output: ", OUT_MAIN)
+OUT_SUMMARY <- sub("[.]csv$", ".summary.csv", OUT_MAIN)
 
 # One association = one phenotype x GWAS cohort x lead variant x gene x cis/trans class.
 KEY <- c("CellType", "GWAS_cohort", "GWAS_rsID", "gene_id", "Cis_Trans")

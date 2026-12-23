@@ -57,7 +57,7 @@ def check_cis(cfg, files, bed, *, gtex):
         bh = np.minimum(1, np.minimum.accumulate(scaled[::-1])[::-1])
         require(np.allclose(cis[col].to_numpy()[order], bh, rtol=1e-7, atol=1e-12),
                 "BH values do not match pval_beta")
-    fdr = cfg["QTL"]["cis"]["fdr"]
+    fdr = cfg["MAPPING"]["cis"]["fdr"]
     hits = int((cis[col] <= fdr).sum())
     print(f"{path}\n{hits}/{len(cis)} phenotypes with {col} <= {fdr}")
 
@@ -75,7 +75,7 @@ def check_branch(config, section, cohort, observed):
             print(f"PWAS.{field} = {f}")
         require(cfg["PHENOTYPE"]["pre_peer_imputation"] == "none", "PWAS must retain gaps")
     else:
-        require(cfg["QTL"]["joint_adjustment"] is False and
+        require(cfg["MAPPING"]["joint_adjustment"] is False and
                 cfg["PHENOTYPE"]["pre_peer_imputation"] == "knn",
                 "Expected KNN before PEER and residual mapping without further adjustment")
 

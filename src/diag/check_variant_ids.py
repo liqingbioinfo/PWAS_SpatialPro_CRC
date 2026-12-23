@@ -79,7 +79,8 @@ def main(argv=None):
         cfg = yaml.safe_load(fh)
     fallback = cfg.get("GENOTYPE", {}).get("plink_prefix")
     if args.source == "pqtl":
-        template = cfg.get("PQTL", {}).get("QTL", {}).get("genotype_perchr")
+        pqtl = cfg.get("PQTL", {})
+        template = pqtl.get("MAPPING", pqtl.get("QTL", {})).get("genotype_perchr")
     else:
         template = cfg.get("PWAS", {}).get("genotype", {}).get("traw_template")
     prefix_tpl = resolve_path(template or fallback, cfg.get("PATH_REMAP") or {})

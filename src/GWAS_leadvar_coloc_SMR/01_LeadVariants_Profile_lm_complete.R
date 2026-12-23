@@ -2,8 +2,17 @@
 # Complete-case molecular phenotype ~ lead-variant dosage, cis and trans features.
 # From src/:
 # Rscript GWAS_leadvar_coloc_SMR/01_LeadVariants_Profile_lm_complete.R --config config/config_crc_protein_vumc.yaml --analysis Protein --cohort EUR --chrom 22
-# Rscript GWAS_leadvar_coloc_SMR/01_LeadVariants_Profile_lm_complete.R --config config/config_crc_protein_vumc.yaml --analysis Protein --cohort ALL
-
+# Omit --chrom for all configured chromosomes; --dry-run checks input paths.
+# --cohort defaults to ALL, with separate EUR and ALL output files.
+# Expr uses TWAS residuals/genotype, Expr_QTLs.lm_outdir, and association lead lists.
+# APA uses APA_QTLs.tensorqtl_bed_file (tensorQTL BED of APA residuals, with feature
+# coordinates read from the BED itself), APA_QTLs.lm_outdir, the APAWAS/TWAS genotype
+# block and the same association lead lists. Output layout mirrors Expr: one row per
+# feature x lead variant, labelled leadvar_cisAPA / leadvar_transAPA.
+# Splice works like APA: Splice_QTLs.tensorqtl_bed_file (LeafCutter intron BED, IDs
+# chr:start:end:clu_N_strand:ENSG...), Splice_QTLs.lm_outdir, the ASWAS/TWAS GWAS
+# settings, labelled leadvar_cisSplice / leadvar_transSplice. Gene symbols for the
+# ENSG part of each intron ID come from gene_annot_file.
 
 suppressPackageStartupMessages({
     library(data.table)
@@ -13,7 +22,7 @@ suppressPackageStartupMessages({
 
 `%||%` <- function(a, b) if (is.null(a)) b else a
 die <- function(...) stop(..., call. = FALSE)
-opt <- list(config = NULL, analysis = "Expr", cohort = "ALL", chrom = NULL, dry_run = FALSE)
+opt <- list(config = NULL, analysis = "Protein", cohort = "ALL", chrom = NULL, dry_run = FALSE)
 args <- commandArgs(trailingOnly = TRUE)
 i <- 1L
 while (i <= length(args)) {
@@ -31,32 +40,24 @@ while (i <= length(args)) {
     opt[[key]] <- args[i + 1L]
     i <- i + 2L
 }
-if (is.null(opt$config)) die("Pass --config config/config_cra_vumc.yaml")
-ANALYSES <- c(expr = "Expr", apa = "APA", splice = "Splice")
+if (is.null(opt$config)) die("Pass --config config/config_crc_protein_vumc.yaml")
+script_file <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[1])
+source(file.path(dirname(normalizePath(script_file)), "qtl_config.R"))
+ANALYSES <- qtl_names
 akey <- tolower(opt$analysis)
-if (!akey %in% names(ANALYSES)) die("--analysis supports Expr, APA or Splice")
+if (!akey %in% names(ANALYSES)) die("--analysis supports Expr, APA, Splice or Protein")
 analysis <- unname(ANALYSES[akey])
 config <- read_yaml(opt$config)
-if (analysis == "Expr") {
-    QNAME <- "Expr_QTLs"
-    Q <- config$Expr_QTLs %||% config$Expr_QTL %||% die("Config has no Expr_QTLs block")
-    P <- config$TWAS %||% die("Config has no TWAS block")
-} else if (analysis == "APA") {
-    QNAME <- "APA_QTLs"
-    Q <- config$APA_QTLs %||% config$APA_QTL %||% die("Config has no APA_QTLs block")
-    # Genotype and GWAS settings are shared with the RNA models: APAWAS first, TWAS as fallback.
-    P <- config$APAWAS %||% config$TWAS %||% die("Config has no APAWAS or TWAS block")
-} else {
-    QNAME <- "Splice_QTLs"
-    Q <- config$Splice_QTLs %||% config$Splice_QTL %||% die("Config has no Splice_QTLs block")
-    # ASWAS first, TWAS as fallback, as for APA.
-    P <- config$ASWAS %||% config$TWAS %||% die("Config has no ASWAS or TWAS block")
-}
+QNAME <- paste0(analysis, "_QTLs")
+Q <- config[[QNAME]] %||% config[[paste0(analysis, "_QTL")]] %||% die("Missing ", QNAME)
+model <- switch(analysis, Expr = "TWAS", APA = "APAWAS", Splice = "ASWAS", Protein = "PWAS")
+P <- config[[model]]
+if (is.null(P) && analysis != "Protein") P <- config$TWAS
 # A <QTL block>$genotype overrides the model block; per cohort the .traw files are the same.
 # Exact lookup: R's $ would otherwise partially match genotype_22chrs (a path string).
 geno_block <- function(x) { g <- x[["genotype", exact = TRUE]]; if (is.list(g)) g else NULL }
 GENO <- geno_block(Q) %||% geno_block(P) %||% die("Config has no genotype block for ", analysis)
-gwas <- P$association$gwas %||% config$ASSOCIATION_DEFAULTS$gwas
+gwas <- config$GWAS_SS %||% P$association$gwas %||% config$ASSOCIATION_DEFAULTS$gwas
 if (!length(gwas)) die("Config has no association GWAS cohorts")
 cohort_names <- vapply(gwas, function(x) x$name %||% die("GWAS cohort needs a name"), character(1))
 if (anyDuplicated(toupper(cohort_names))) die("Duplicate GWAS cohort names")
@@ -76,7 +77,7 @@ FLANK <- Q$lm_flank_bp %||% 500000
 if (length(FLANK) != 1L || !is.numeric(FLANK) || !is.finite(FLANK) || FLANK < 0)
     die(QNAME, "$lm_flank_bp must be a nonnegative number")
 
-# Expr phenotypes: residual CSV plus GTF coordinates. APA/Splice phenotypes: tensorQTL BED,
+# Expr phenotypes: residual CSV plus GTF coordinates. APA/Splice/Protein phenotypes: tensorQTL BED,
 # whose first three columns already carry the feature coordinates. Splice reads the GTF
 # only to turn the ENSG part of each intron ID into a gene symbol.
 if (analysis == "Expr") {
@@ -84,7 +85,7 @@ if (analysis == "Expr") {
     GENE_GTF <- P$gene_annot_file %||% config$gene_annot_file %||%
         die("gene_annot_file is required for the expression CSV")
 } else {
-    PHENO_FILE <- Q$tensorqtl_bed_file %||% Q$pheno_bed_file %||%
+    PHENO_FILE <- Q$tensorqtl_bed_file %||% Q$pheno_bed_file %||% Q$bed_file %||%
         die(QNAME, "$tensorqtl_bed_file is required (tensorQTL BED of ", analysis, " residuals)")
     GENE_GTF <- if (analysis == "Splice")
         Q$gene_annot_file %||% P$gene_annot_file %||% config$gene_annot_file else NULL
@@ -99,7 +100,7 @@ TRANS_LAB <- paste0("leadvar_trans", analysis)
 # APA also reports the transcript and gene symbol parsed out of the feature ID;
 # Splice reports the gene symbol, LeafCutter cluster and Ensembl gene ID.
 FEATURE_EXTRA <- switch(analysis,
-    Expr   = character(0),
+    Expr   = character(0), Protein = character(0),
     APA    = c("gene_name", "transcript_id"),
     Splice = c("gene_name", "cluster_id", "ensembl_gene_id"))
 
@@ -108,7 +109,7 @@ message("Phenotypes  : ", PHENO_FILE)
 message("Genotype template: ", TRAW_TEMPLATE)
 message("Lead variants: ", paste(lead_files, collapse = ", "))
 message("Output dir  : ", OUT_DIR)
-required <- c(PHENO_FILE, GENE_GTF, lead_files)
+required <- c(PHENO_FILE, GENE_GTF, lead_files, if (analysis == "Protein") Q$sample_map$file)
 missing <- required[!file.exists(required)]
 if (length(missing)) die("Missing input files:\n", paste(missing, collapse = "\n"))
 
@@ -205,7 +206,13 @@ gene_info <- data.table(
     gene_end   = suppressWarnings(as.numeric(bed$.bed_end)))
 if (anyNA(gene_info$gene_start) || anyNA(gene_info$gene_end))
     die("Non-numeric start/end coordinates in ", PHENO_FILE)
-if (analysis == "APA") {
+if (analysis == "Protein") {
+    # Preserve the BED feature ID and interval; no RNA-specific ID parsing.
+    expr <- bed[, ..expr_samples]
+    expr_samples <- qtl_sample_ids(expr_samples, Q$sample_map)
+    setnames(expr, expr_samples)
+    rm(bed)
+} else if (analysis == "APA") {
 # Feature IDs carry transcript and gene symbol in one of two forms, e.g.
 #   ENST00000449005.5:LINC01128_chr1:853391-853626
 #   ENST00000440038.6|RP4-669L17.10|chr1|-_chr1:494464-494898
@@ -345,7 +352,7 @@ run_cohort <- function(cohort, lead, lead_file) {
         geno_cols <- setdiff(traw_hdr, fixed_cols)
         traw_samples <- match_samples(geno_cols, expr_samples)
         if (anyDuplicated(traw_samples[!is.na(traw_samples)]))
-            die("ALLple genotype columns match the same expression sample in ", TRAW)
+            die("Multiple genotype columns match the same expression sample in ", TRAW)
 
         # Samples shared by expression and genotype, in expression order
         use_samples <- intersect(expr_samples, traw_samples)

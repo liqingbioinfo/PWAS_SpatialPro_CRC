@@ -1,4 +1,4 @@
-# Shared Expr/APA/Splice readers and allele harmonization; sourcing coloc.R does not run it.
+# Shared Expr/APA/Splice/Protein readers and allele harmonization; sourcing coloc.R does not run it.
 # --analysis picks <analysis>_QTLs; outputs are SMR_HEIDI.<analysis>.{cis,trans,cis_and_trans}.*
 smr_source_file <- sys.frame(1)$ofile
 source(file.path(dirname(normalizePath(smr_source_file)), "coloc.R"), local = TRUE)
@@ -13,7 +13,7 @@ smr_defaults <- function() list(
 smr_abs <- function(path) normalizePath(path, winslash = "/", mustWork = FALSE)
 
 smr_ld_prefix <- function(cfg, cohort, chrom) {
-    key <- switch(as.character(cohort), EUR = "smr_ld_eur", ALL = "smr_ld_all",
+    key <- switch(as.character(cohort), EUR = "smr_ld_eur", ALL = "smr_ld_all", Multi = "smr_ld_all",
                   stop("No SMR LD reference configured for cohort: ", cohort))
     template <- cfg[[key]]
     if (!is.character(template) || length(template) != 1L || is.na(template) || !nzchar(template))
@@ -156,7 +156,7 @@ smr_prepare_one <- function(row, g, q, ld, settings, prefix, outdir, cohort_name
 
 smr_expr_main <- function(args = commandArgs(trailingOnly = TRUE)) {
     if (any(args %in% c("--help", "-h"))) {
-        message("Usage: Rscript GWAS_leadvar_SMR_HEIDI_inputs.R --config config/config_cra_vumc.yaml --analysis Expr|APA|Splice")
+        message("Usage: Rscript GWAS_leadvar_SMR_HEIDI_inputs.R --config config/config_crc_protein_vumc.yaml --analysis Expr|APA|Splice|Protein")
         return(invisible(NULL))
     }
     opt <- parse_args(args)
@@ -180,7 +180,7 @@ smr_expr_main <- function(args = commandArgs(trailingOnly = TRUE)) {
         read_tasks(section[[paste0("lm_", mode)]], mode, settings$flank)), fill = TRUE)
     if (!nrow(tasks)) stop("No rows in lm_cis/lm_trans")
     tasks[, task_id := seq_len(.N)]
-    specs <- cfg$ASSOCIATION_DEFAULTS$gwas
+    specs <- cfg$GWAS_SS %||% cfg$ASSOCIATION_DEFAULTS$gwas
     names(specs) <- vapply(specs, function(x) x$name, character(1))
     if (anyDuplicated(names(specs))) stop("Duplicate GWAS names")
     if (any(!tasks$GWAS_cohort %in% names(specs))) stop("Unconfigured GWAS cohort in task tables")

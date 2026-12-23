@@ -4,14 +4,14 @@ Run cohort commands from `src` on ACCRE. The run guides cover environment setup,
 
 | Cohort | Run guide | Configuration | PWAS submission |
 | --- | --- | --- | --- |
-| GTEx N107 | [GTEx](hpc_runs/2026-12-17_gtex_protein_m2.md) | [GTEx YAML](config/config_crc_protein_gtex.yaml) | `sbatch sbatch_gtex_m2.sh` |
-| VUMC N323 | [VUMC](hpc_runs/2026-12-10_vumc_protein.md) | [VUMC YAML](config/config_crc_protein_vumc.yaml) | `sbatch sbatch_vumc_m2.sh` |
+| GTEx N107 | [GTEx](hpc_runs/2026-12-17_gtex_protein_m2.md) | [GTEx YAML](config/config_crc_protein_gtex.yaml) | `sbatch hpc_runs/sbatch_gtex_m2.sh` |
+| VUMC N323 | [VUMC](hpc_runs/2026-12-10_vumc_protein.md) | [VUMC YAML](config/config_crc_protein_vumc.yaml) | `sbatch hpc_runs/sbatch_vumc_m2.sh` |
 
 ## Check existing inputs
 
 ```bash
-bash run_gtex_m2.sh check pwas
-bash run_vumc_m2.sh check pwas
+bash hpc_runs/run_gtex_m2.sh check pwas
+bash hpc_runs/run_vumc_m2.sh check pwas
 ```
 
 Use `check pqtl` after mapping to verify the prepared matrices and cis results.

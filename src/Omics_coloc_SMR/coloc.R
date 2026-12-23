@@ -66,7 +66,7 @@ parse_variant <- function(x) {
 }
 
 resolve_qtl_files <- function(path) {
-    # Per-chromosome QTL files (Expr_genes_cisQTLs): {chrom} is expanded to chr1..chr22,
+    # Per-chromosome QTL files (PWAS nominal cis pairs): {chrom} is expanded to chr1..chr22,
     # and only the files that exist are used. Missing chromosomes are reported, not fatal.
     if (grepl("{chrom}", path, fixed = TRUE)) {
         chroms <- as.character(1:22)
@@ -349,7 +349,7 @@ read_gtf_genes <- function(path, wanted) {
 # annotations such as pseudoautosomal copies); flag symbols that stay ambiguous.
 resolve_genes <- function(sig, gtf, qtl_ids) {
     cand <- gtf[gene_name %in% sig$gene_name]
-    hits <- cand[gene_id %in% qtl_ids]
+    hits <- cand[gene_id %in% qtl_ids | gene_name %in% qtl_ids]
     per_symbol <- hits[, .(n_qtl_ids = data.table::uniqueN(gene_id)), by = gene_name]
     first <- hits[!duplicated(gene_name), .(gene_name, gene_id, chrom, tss, strand)]
     map <- merge(data.table::data.table(gene_name = unique(sig$gene_name)), first,
@@ -396,7 +396,7 @@ omics_inputs <- function(opt) {
         stop("No TWAS file: pass --sig_genes or set PWAS$association$result_files$", cohort)
     gtf_path <- opt[["gtf"]] %||% cfg$gene_annot_file
     if (is.null(gtf_path)) stop("No GTF: pass --gtf or set gene_annot_file in the config")
-    flank <- positive_number(opt[["flank_bp"]] %||% "500000", "flank_bp")
+    flank <- positive_number(opt[["flank_bp"]] %||% cfg$PWAS$mol_coloc_smr$flank_bp %||% "500000", "flank_bp")
 
     progress("Reading TWAS table: ", sig_path)
     twas <- data.table::fread(sig_path)
@@ -418,15 +418,15 @@ omics_inputs <- function(opt) {
     # Override with --qtl_sdY or the config key only if the QTL phenotype changes.
     settings <- utils::modifyList(list(qtl_sdY = 1, min_overlap_snps = 50L,
         batch_size = 250000L, p1 = 1e-4, p2 = 1e-4, p12 = 1e-5),
-        cfg$Expr_QTLs$coloc %||% list())
+        cfg$PWAS$mol_coloc_smr$coloc %||% list())
     for (key in c("qtl_sdY", "min_overlap_snps", "batch_size", "p1", "p2", "p12"))
         if (!is.null(opt[[key]])) settings[[key]] <- positive_number(opt[[key]], key)
     settings$min_overlap_snps <- as.integer(settings$min_overlap_snps)
     settings$batch_size <- as.integer(settings$batch_size)
 
     # --qtl overrides the config; by default use the per-chromosome cis-QTL files in the config.
-    qtl_path <- opt[["qtl"]] %||% cfg$Expr_genes_cisQTLs$tensorqtl_genes_cis_parquet
-    if (is.null(qtl_path)) stop("No cis-QTL source: pass --qtl or set Expr_genes_cisQTLs$tensorqtl_genes_cis_parquet")
+    qtl_path <- opt[["qtl"]] %||% cfg$PWAS$mol_coloc_smr$mol_cis_qtls
+    if (is.null(qtl_path)) stop("No cis-QTL source: pass --qtl or set PWAS$mol_coloc_smr$mol_cis_qtls")
     qtl_files <- resolve_qtl_files(qtl_path)
     progress("QTL source: ", paste(qtl_files, collapse = "; "))
     qtl_ids <- unique(gene_key(unlist(lapply(qtl_files, read_phenotype_ids))))
@@ -439,7 +439,10 @@ omics_inputs <- function(opt) {
     tasks <- build_tasks(sig, map, flank, cohort)
     ok <- which(tasks$map_status == "ok")
     progress("Genes ready to test: ", length(ok), "/", nrow(tasks))
-    qtls <- if (length(ok)) read_qtls(qtl_files, tasks[ok], mapping = NULL,
+    # GTEx BEDs use gene symbols. Preserve GTF IDs for the tasks and SMR.
+    aliases <- map[map_status == "ok" & gene_name %in% qtl_ids,
+                   .(symbol = gene_id, id = gene_name)]
+    qtls <- if (length(ok)) read_qtls(qtl_files, tasks[ok], mapping = aliases,
                                       batch_size = settings$batch_size) else data.table::data.table()
     list(opt = opt, cfg = cfg, cohort = cohort, spec = spec, counts = counts,
          settings = settings, tasks = tasks, qtls = qtls, flank = flank, sig_path = sig_path)

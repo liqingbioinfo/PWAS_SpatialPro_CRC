@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run on an allocated ACCRE node. See hpc_runs/2026-12-10_vumc_protein.md.
 set -euo pipefail
-src="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+src="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 q="$src/M2_BulkTranscriptomics/02_quantitative_trait_loci"
 p="$src/M2_BulkTranscriptomics/03_molecular_association_studies"
 cfg="$src/config/config_crc_protein_vumc.yaml"
@@ -11,11 +11,11 @@ export PYTHON_BIN="$py"
 
 usage() {
     cat <<'EOF'
-bash run_vumc_m2.sh check [pwas|pqtl|all]             # read-only cohort checks
-bash run_vumc_m2.sh pqtl-prep [--dry-run]             # stages 1-5, dry run checks stage 1
-bash run_vumc_m2.sh pqtl [cis|cis_nominal|cis_permutation|cis_fdr|trans|all] [--chrom N] [--dry-run]
-bash run_vumc_m2.sh pwas-prep [--chrom N]             # check trainer inputs only
-bash run_vumc_m2.sh pwas [--chrom N] [--from 2|3|4] [--to 2|3|4] [--dry-run]
+bash hpc_runs/run_vumc_m2.sh check [pwas|pqtl|all]             # read-only cohort checks
+bash hpc_runs/run_vumc_m2.sh pqtl-prep [--dry-run]             # stages 1-5, dry run checks stage 1
+bash hpc_runs/run_vumc_m2.sh pqtl [cis|cis_nominal|cis_permutation|cis_fdr|trans|all] [--chrom N] [--dry-run]
+bash hpc_runs/run_vumc_m2.sh pwas-prep [--chrom N]             # check trainer inputs only
+bash hpc_runs/run_vumc_m2.sh pwas [--chrom N] [--from 2|3|4] [--to 2|3|4] [--dry-run]
 PWAS defaults to models and database (2-3). --chrom limits training to stage 2.
 Activate MetaXcan before stage 4. Run cis_fdr once after chromosome-wise cis jobs.
 EOF

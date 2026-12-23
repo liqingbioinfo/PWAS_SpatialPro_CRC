@@ -33,7 +33,7 @@ if [[ "$1" == --* || "$1" == -h ]]; then
     SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
     RSCRIPT_BIN=${RSCRIPT_BIN:-Rscript}
     if [[ "$1" == --help || "$1" == -h ]]; then
-        echo "Usage: bash $0 --config config/config_cra_vumc.yaml --analysis Expr|APA|Splice"
+        echo "Usage: bash $0 --config config/config_crc_protein_vumc.yaml --analysis Expr|APA|Splice|Protein"
         echo "   or: bash $0 <SMR_HEIDI.manifest.tsv>"
         exit 0
     fi

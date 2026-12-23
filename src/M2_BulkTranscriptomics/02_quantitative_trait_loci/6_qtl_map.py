@@ -17,13 +17,13 @@
                           done, run --mode cis_fdr to combine them and calibrate the FDR once.
   --mode cis_fdr          combine the per-chromosome permutation files -> <COHORT>.cis_qtl.txt.gz
 
-QTL.joint_adjustment enables the stage-2 design automatically with stage-5 abundance BEDs.
+MAPPING.joint_adjustment enables the stage-2 design automatically with stage-5 abundance BEDs.
 Covariates: none by default, because the phenotype is the stage-3 residual (covariates and hidden
 factors already removed); giving them again would adjust twice. --covariates passes the stage-2 design
 (OUTPUT.dir/2_hidden_factors/<COHORT>.covariates_and_factors.txt) -- use it only if stage 5 was fed a
 non-residualized matrix.
 
-Genotypes: PLINK 2 pgen/pvar/psam per chromosome (QTL.genotype_perchr with a {chrom} placeholder).
+Genotypes: PLINK 2 pgen/pvar/psam per chromosome (MAPPING.genotype_perchr with a {chrom} placeholder).
 Sample IDs in the .psam must equal the BED sample columns (stage 1 maps them).
 Outputs: OUTPUT.dir/6_qtl/.  Usage:
   python 6_qtl_map.py --config config/my_qtl.yaml --mode cis [--chrom 22] [--dry-run]
@@ -97,14 +97,14 @@ def main():
         if str(a.chrom) not in chroms:
             die(f"--chrom {a.chrom} is not in CHROMS")
         chroms = [str(a.chrom)]
-    tmpl = resolve_path(get(cfg, "QTL.genotype_perchr", required=True), cfg)
+    tmpl = resolve_path(get(cfg, "MAPPING.genotype_perchr", required=True), cfg)
     if "{chrom}" not in tmpl:
-        die("QTL.genotype_perchr needs a {chrom} placeholder")
+        die("MAPPING.genotype_perchr needs a {chrom} placeholder")
     missing = [pgen_prefix(tmpl, c) + ext for c in chroms for ext in (".pgen", ".pvar", ".psam")
                if not os.path.exists(pgen_prefix(tmpl, c) + ext)]
     if missing:
         die(f"{len(missing)} genotype file(s) missing, e.g. {missing[:3]}")
-    cis_cfg, trans_cfg = get(cfg, "QTL.cis", {}), get(cfg, "QTL.trans", {})
+    cis_cfg, trans_cfg = get(cfg, "MAPPING.cis", {}), get(cfg, "MAPPING.trans", {})
     out_dir, prefix = P["qtl_dir"], str(cfg["COHORT"])
     fdr = float(cis_cfg.get("fdr", 0.05))
     if a.mode == "cis_fdr":                            # combine per-chromosome permutation results
@@ -118,7 +118,7 @@ def main():
         res = res.drop(columns=[c for c in ("qval", "pval_nominal_threshold", "pval_beta_bh") if c in res.columns])
         write_cis(res, os.path.join(out_dir, f"{prefix}.cis_qtl.txt.gz"), fdr)
         return
-    if get(cfg, "QTL.joint_adjustment", False):
+    if get(cfg, "MAPPING.joint_adjustment", False):
         require_fresh(P["design"], [P["complete"], P["covariates"]], "2_hidden_factors.py")
         require_fresh(P["bed"], [P["full"], P["design"]], "5_phenotype_bed.py")
         a.covariates = True
@@ -171,7 +171,7 @@ def main():
         print(f"\n== chromosome {c} ==")
         g, v, common = load_chr(c)
         cv = None if cov is None else cov.loc[common]
-        if get(cfg, "QTL.joint_adjustment", False):
+        if get(cfg, "MAPPING.joint_adjustment", False):
             if len(common) != pheno.shape[1]:
                 die(f"chromosome {c} is missing phenotype donors")
             design = np.column_stack([np.ones(len(common)), cv.to_numpy(dtype=float)])

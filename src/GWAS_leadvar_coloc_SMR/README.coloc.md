@@ -1,7 +1,29 @@
+# CRC protein follow-up from GWAS lead variants
+
+Run from src after M2 stage 5. Substitute vumc for gtex to switch cohorts.
+Both CRC GWAS releases use the shared lead list. The screen tests each lead against
+residual protein abundance. Step 01b applies Bonferroni correction separately by
+GWAS cohort and cis/trans class. The wrapper selects significant proteins and
+tests all variants passing MAF 0.01 in the union of their lead windows.
+Coloc uses each lead's own 500 kb flanks. Verify residual SD before using qtl_sdY = 1.
+
+```bash
+set -euo pipefail
+D=GWAS_leadvar_coloc_SMR
+args=(--config config/config_crc_protein_gtex.yaml --analysis Protein)
+Rscript "$D/01_LeadVariants_Profile_lm_complete.R" "${args[@]}"
+Rscript "$D/01b_LeadVariants_BF_significant.R" "${args[@]}"
+bash "$D/run_bf_qtls.sh" "${args[@]}"
+Rscript "$D/coloc.R" "${args[@]}"
+```
+
+For PWAS-selected genes, use [gene-centered coloc and SMR](../Omics_coloc_SMR/README.coloc.md)
+with M2 stage 6 nominal cis pairs. That workflow does not require this screen.
+
 Run from the CRC_proein directory on the machine containing the configured inputs:
 
 ```sh
-Rscript GWAS_leadvar_coloc_SMR/coloc.R --config config/config_cra_vumc.yaml --analysis Expr
+Rscript GWAS_leadvar_coloc_SMR/coloc.R --config config/config_crc_protein_vumc.yaml --analysis Protein
 ```
 
 Required R packages: data.table, yaml, arrow, coloc, and R.utils for gzipped text.
@@ -18,12 +40,12 @@ Capture both stdout and stderr on the data host:
 
 ```sh
 set -o pipefail
-Rscript GWAS_leadvar_coloc_SMR/coloc.R --config config/config_cra_vumc.yaml --analysis Expr 2>&1 | tee coloc.Expr.log
+Rscript GWAS_leadvar_coloc_SMR/coloc.R --config config/config_crc_protein_vumc.yaml --analysis Protein 2>&1 | tee coloc.Protein.log
 ```
 
-`--analysis Expr` selects `Expr_QTLs`. Every row of `lm_cis` and `lm_trans`
-is tested against the GWAS dataset whose `ASSOCIATION_DEFAULTS.gwas` name
-matches that row's `GWAS_cohort` (EUR or ALL). Coordinates come from
+`--analysis Protein` selects `Protein_QTLs`. Every row of `lm_cis` and `lm_trans`
+is tested against the GWAS dataset whose `GWAS_SS` name
+matches that row's `GWAS_cohort` (EUR or Multi). Coordinates come from
 `GWAS_CHR`/`GWAS_BP`, when present, otherwise `GWAS_ID`. Both GWAS and QTL
 variants are restricted to lead position +/- `lm_flank_bp`, with the lower
 bound clipped to 1. With a 500,000 bp flank, the span is 1,000,000 bp
@@ -35,8 +57,7 @@ file, directory of parquet files, or a tensorQTL prefix. Prefixes resolve to
 in batches, retaining only candidate genes and regions. Text is read in memory.
 Task `gene_id` is matched directly to QTL `phenotype_id`; Ensembl version
 suffixes are normalized, while gene symbols (including dots) are preserved.
-No GTF is required or read by coloc. The inspected task tables and matching
-QTL source share all 132 unique gene symbols. The log reports how many genes
+No GTF is required or read by coloc. The log reports how many genes
 have regional QTL data and lists those without a match in the requested regions.
 
 QTL beta/SE/P columns can be `b`/`b_se`/`pval` or
@@ -47,22 +68,22 @@ GWAS columns are `RSID`, `A1`, `A2`, `BETA`, `SE`, `P`, plus
 complements and beta sign flips are handled, and strand-ambiguous SNPs dropped.
 
 Coloc uses supplied beta and SE squared, case/control GWAS and quantitative
-expression, with default priors and at least 50 overlapping SNPs. CRA case
-counts are read from the matching `ASSOCIATION_DEFAULTS.gwas` entry selected
+protein abundance, with default priors and at least 50 overlapping SNPs. CRC case
+counts are read from the matching `GWAS_SS` entry selected
 by each task's `GWAS_cohort`. `N_case`, `N_control`, and `N_total` are required,
 must be positive, and must satisfy `N_total = N_case + N_control`. Coloc receives
 `N = N_total` and `s = N_case / N_total`. Outputs record these as
 `coloc_gwas_N_case`, `coloc_gwas_N_control`, `coloc_gwas_N_total`, and
 `coloc_gwas_s`, including skipped or failed rows. These are cohort-level counts,
 not the per-variant GWAS `N` values. `coloc.qtl_sdY: 1.0` is
-explicitly configured for the inverse-normalized expression phenotype;
+explicitly configured for the VUMC inverse-normalized protein phenotype;
 change this if the tensorQTL effect sizes refer to another phenotype scale.
 
 Outputs preserve input row order and columns, adding coordinates, SNP counts,
 PP.H0 through PP.H4, and `coloc_status`. They are written under
-`Expr_QTLs.lm_outdir/coloc` as `Expr_EUR_ALL_cis_BFsig.coloc.csv` and
-`Expr_EUR_ALL_trans_BFsig.coloc.csv`. Override the directory with
-`Expr_QTLs.coloc.output_dir`. Existing files at those paths are overwritten.
+`Protein_QTLs.lm_outdir/coloc` as `Protein_EUR_Multi_cis_BFsig.coloc.csv` and
+`Protein_EUR_Multi_trans_BFsig.coloc.csv`. Override the directory with
+`Protein_QTLs.coloc.output_dir`. Existing files at those paths are overwritten.
 
 The trans source must contain dense statistics for the requested genes and
 regions (use tensorQTL `--pval_threshold 1`). Standard tensorQTL trans output
@@ -73,38 +94,38 @@ includes the requested cis regions to obtain coloc estimates for those rows.
 Per-row computation errors are saved in `coloc_status` and cause a nonzero
 exit after outputs are written; input/read errors stop immediately.
 
-SMR/HEIDI uses the same Expr task tables, cohort-specific GWAS, QTL source,
+SMR/HEIDI uses the same Protein task tables, cohort-specific GWAS, QTL source,
 lead-centered windows and allele harmonization:
 
-Expr SMR/HEIDI matches task `gene_id` directly to QTL `phenotype_id`, with
+Protein SMR/HEIDI matches task `gene_id` directly to QTL `phenotype_id`, with
 Ensembl version suffixes normalized. Like coloc, it does not read a GTF;
 the configured parquet source is retained.
 
 ```sh
 # Prepare inputs only (requires data.table, yaml, arrow and plink2):
-Rscript GWAS_leadvar_coloc_SMR/GWAS_leadvar_SMR_HEIDI_inputs.R --config config/config_cra_vumc.yaml --analysis Expr
+Rscript GWAS_leadvar_coloc_SMR/GWAS_leadvar_SMR_HEIDI_inputs.R --config config/config_crc_protein_vumc.yaml --analysis Protein
 # Prepare inputs and execute SMR/HEIDI:
-bash GWAS_leadvar_coloc_SMR/GWAS_leadvar_run_SMR_HEIDI.sh --config config/config_cra_vumc.yaml --analysis Expr
+bash GWAS_leadvar_coloc_SMR/GWAS_leadvar_run_SMR_HEIDI.sh --config config/config_crc_protein_vumc.yaml --analysis Protein
 ```
 
 The legacy positional protein commands and manifest-only runner remain supported.
-Expr preparation writes one manifest per cis/trans list and a combined manifest
-under `Expr_QTLs.lm_outdir/SMR_HEIDI`. Override this with
-`Expr_QTLs.smr.output_dir`. A prepared task has a GWAS `.ma`, an eQTL `.esd`,
+Protein preparation writes one manifest per cis/trans list and a combined manifest
+under `Protein_QTLs.lm_outdir/SMR_HEIDI`. Override this with
+`Protein_QTLs.smr.output_dir`. A prepared task has a GWAS `.ma`, an pQTL `.esd`,
 a probe `.flist`, an rsID SNP list and a harmonization QC table. Original task
 columns, lead coordinates, region bounds and instrument are retained in manifests.
 Duplicate input rows receive separate task directories. Existing BESD/LD products
 require a fresh output directory when preparing again, to prevent stale reuse.
 
-The instrument is the harmonized regional SNP with the smallest eQTL P value.
+The instrument is the harmonized regional SNP with the smallest pQTL P value.
 Both cis and trans probes are placed at the GWAS lead position, so
 `--cis-wind = ceiling(lm_flank_bp / 1000)` covers the chosen region even when
 the gene is elsewhere. The actual gene ID and original annotations are retained.
 
-HEIDI LD for Expr comes from the top-level YAML settings `smr_ld_eur` and
+HEIDI LD for Protein comes from the top-level YAML settings `smr_ld_eur` and
 `smr_ld_all`, selected by each task's `GWAS_cohort`. These are chromosome-specific
 BED/BIM/FAM prefixes. The literal `${chrom}` (or `{chrom}`) is replaced in R.
-For the CRA/VUMC config the templates are:
+For the CRC/VUMC config the templates are:
 
 ```yaml
 smr_ld_eur: /data/l2_bioinfo1/liq17/LQ_references/1KG_hg38/EUR/processed/chr${chrom}.EUR.clean
@@ -124,7 +145,7 @@ GWAS frequency substitutions. Only SNPs present at compatible positions/alleles
 in the selected panel can be instruments or HEIDI candidates. Missing GWAS `N`
 is written as `NA`, without borrowing sample sizes from CRC analyses.
 
-Optional settings under `Expr_QTLs.smr` are `min_overlap_snps` (3), `batch_size`
+Optional settings under `Protein_QTLs.smr` are `min_overlap_snps` (3), `batch_size`
 (250000), `peqtl_smr` (5e-8), `peqtl_heidi` (1.57e-3), `heidi_mtd` (1),
 `heidi_min_m` (3), `heidi_max_m` (20), `ld_lower_limit` (0.05),
 `ld_upper_limit` (0.9), `maf` (0.01), `diff_freq` (0.20), `diff_freq_prop` (0.05),

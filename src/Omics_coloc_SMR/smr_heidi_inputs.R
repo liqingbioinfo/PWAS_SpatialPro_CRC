@@ -37,7 +37,7 @@ smr_settings <- function(opt) {
 
 # SMR LD prefix for the cohort and chromosome, from the config templates.
 smr_ld_prefix <- function(cfg, cohort, chrom) {
-    key <- switch(cohort, EUR = "smr_ld_eur", ALL = "smr_ld_all",
+    key <- switch(cohort, EUR = "smr_ld_eur", ALL = "smr_ld_all", Multi = "smr_ld_all",
                   stop("No SMR LD reference for cohort: ", cohort))
     template <- cfg[[key]]
     if (is.null(template)) stop("Missing config setting: ", key)

@@ -32,7 +32,7 @@ module list > "$RUN/modules-m2.txt" 2>&1
 cat "$RUN/modules-m2.txt"
 cp "$Q/requirements.cluster.lock" "$RUN/"
 cp config/config_crc_protein_gtex.yaml "$RUN/"
-tar -czf "$RUN/code.tar.gz" run_gtex_m2.sh sbatch_gtex_m2.sh diag/check_m2.py prep/1b_prepare_gtex.py config/config_crc_protein_gtex.yaml \
+tar -czf "$RUN/code.tar.gz" hpc_runs/run_gtex_m2.sh hpc_runs/sbatch_gtex_m2.sh diag/check_m2.py prep/1b_prepare_gtex.py config/config_crc_protein_gtex.yaml \
     M2_BulkTranscriptomics/02_*/*.py M2_BulkTranscriptomics/03_*/{*.R,*.sh}
 ```
 
@@ -100,8 +100,8 @@ The pQTL check requires completed residual-based cis results in `pqtl_knn10_resi
 The earlier `pqtl_knn10/` run is kept separately.
 
 ```bash
-bash run_gtex_m2.sh check pwas
-bash run_gtex_m2.sh check pqtl
+bash hpc_runs/run_gtex_m2.sh check pwas
+bash hpc_runs/run_gtex_m2.sh check pqtl
 ```
 
 The first command compares the filtered matrix and complete rows with the N107
@@ -115,7 +115,7 @@ Use the chromosome 22 dry run in B2 to check the genotype and annotation paths.
 ### Step A1. Filter proteins, impute gaps and estimate PEER factors
 
 ```bash
-bash run_gtex_m2.sh pqtl-prep 2>&1 | tee "$RUN/pqtl-prep.log"
+bash hpc_runs/run_gtex_m2.sh pqtl-prep 2>&1 | tee "$RUN/pqtl-prep.log"
 ```
 
 1. Retain 6,505 proteins. For each missing value, use the mean from 10 similar donors with measurements for that protein.
@@ -151,7 +151,7 @@ The earlier joint-adjustment run reported 324 of 6,296 phenotypes at BH FDR ≤ 
 Run the following only for a fresh mapping analysis.
 
 ```bash
-bash run_gtex_m2.sh pqtl cis 2>&1 | tee "$RUN/pqtl_cis.log"
+bash hpc_runs/run_gtex_m2.sh pqtl cis 2>&1 | tee "$RUN/pqtl_cis.log"
 ```
 
 Stage 6 reads the stage-5 residual BED. Keep `joint_adjustment: false` and omit `--covariates`. Confirm the log shows `none (residual phenotype)`. Genotypes are not projected on the stage-3 design, so estimates and p-values can differ from joint adjustment.
@@ -159,14 +159,14 @@ Stage 6 reads the stage-5 residual BED. Keep `joint_adjustment: false` and omit 
 The command runs chromosomes 1–22 with a 1 Mb cis window, 10,000 permutations and FDR correction across chromosomes (seed `20250209`, MAF ≥ 0.01). Record the FDR method from the log. The `qval` route uses R `qvalue` via `rpy2`. If that fails the script applies Benjamini–Hochberg. Use the same method on reruns. Check the combined results for `qval` or the fallback `pval_beta_bh`.
 
 ```bash
-bash run_gtex_m2.sh check pqtl
+bash hpc_runs/run_gtex_m2.sh check pqtl
 gzip -cd "$OUT/pqtl_knn10_residuals/6_qtl/GTEx_N107_knn10.cis_qtl.txt.gz" | sed -n '1,3p'
 ```
 
 ### Step A3. Map trans-pQTLs (optional)
 
 ```bash
-bash run_gtex_m2.sh pqtl trans 2>&1 | tee "$RUN/pqtl_trans.log"
+bash hpc_runs/run_gtex_m2.sh pqtl trans 2>&1 | tee "$RUN/pqtl_trans.log"
 ```
 
 ## B. PWAS model training and association
@@ -188,7 +188,7 @@ ls -lh "$F" "$X"
 For a fresh preparation, run the following command once. Preserve any previous preparation first.
 
 ```bash
-bash run_gtex_m2.sh pwas-prep 2>&1 | tee "$RUN/pwas-prep.log"
+bash hpc_runs/run_gtex_m2.sh pwas-prep 2>&1 | tee "$RUN/pwas-prep.log"
 ```
 
 The wrapper runs M2/02 stages 1 and 2 under `PWAS_PREP`. The earlier stage-3 log
@@ -265,8 +265,8 @@ cat "$RUN/r-session.txt"
 Check the R versions before training. Keep `r-installed.lock` for future restores.
 
 ```bash
-bash run_gtex_m2.sh pwas --chrom 22 --to 2 --dry-run || exit 1
-bash run_gtex_m2.sh pwas --chrom 22 --to 2 2>&1 | tee "$RUN/pwas-pilot.log"
+bash hpc_runs/run_gtex_m2.sh pwas --chrom 22 --to 2 --dry-run || exit 1
+bash hpc_runs/run_gtex_m2.sh pwas --chrom 22 --to 2 2>&1 | tee "$RUN/pwas-pilot.log"
 head -n 3 "$OUT/pwas_models_covar/GTEx_N107_observed_CRC180K_chr22_model_summaries.txt"
 ```
 
@@ -275,12 +275,12 @@ Check sample counts, alleles and prediction metrics against the previous run. Th
 ### Step B3. Train all chromosomes and build the database
 
 From the project `src` directory on ACCRE, choose **one** route. For Slurm,
-use the [GTEx M2 batch script](../sbatch_gtex_m2.sh) after preparing the
+use the [GTEx M2 batch script](./sbatch_gtex_m2.sh) after preparing the
 observed matrix and PEER design. Archive any previous `pwas_models_covar`
 outputs before retraining and keep the checkout unchanged until all jobs finish.
 
 ```bash
-sbatch sbatch_gtex_m2.sh
+sbatch hpc_runs/sbatch_gtex_m2.sh
 squeue -u "$USER"
 ```
 
@@ -299,15 +299,15 @@ then rebuild after all 22 tasks have succeeded, use the following two commands
 separately. Verify the original database job was cancelled before resubmitting it.
 
 ```bash
-sbatch --array=3,8 sbatch_gtex_m2.sh train
+sbatch --array=3,8 hpc_runs/sbatch_gtex_m2.sh train
 # Only after the retry and every other chromosome have completed successfully
-sbatch sbatch_gtex_m2.sh db
+sbatch hpc_runs/sbatch_gtex_m2.sh db
 ```
 
 For a sequential run in an allocated compute shell instead, use the following command.
 
 ```bash
-bash run_gtex_m2.sh pwas --to 3 2>&1 | tee "$RUN/pwas-models.log"
+bash hpc_runs/run_gtex_m2.sh pwas --to 3 2>&1 | tee "$RUN/pwas-models.log"
 ```
 
 This reuses the existing ALT `.traw` files and trains chromosomes 1–22, including chromosome 22 again. Stage 3 checks for the summary, weight and covariance files from all configured chromosomes.
@@ -331,7 +331,7 @@ if git -C "$(dirname "$SP")" rev-parse HEAD > "$RUN/metaxcan-commit.txt" 2>/dev/
     git -C "$(dirname "$SP")" status --short >> "$RUN/metaxcan-commit.txt"
 fi
 python "$SP" --help >/dev/null &&
-bash run_gtex_m2.sh pwas --from 4 --to 4 2>&1 | tee "$RUN/spredixcan.log"
+bash hpc_runs/run_gtex_m2.sh pwas --from 4 --to 4 2>&1 | tee "$RUN/spredixcan.log"
 ls -lh "$OUT/pwas_models_covar/SPrediXcan_PWAS_association/"*.PWAS.csv
 ```
 
@@ -343,6 +343,6 @@ Save [the GTEx cohort YAML](../config/config_crc_protein_gtex.yaml) with each ru
 The wrapper selects `PQTL` for mapping and `PWAS_PREP` for the observed matrix and PEER design.
 When invoking stages 1–3 directly, pass `--section PWAS_PREP` for PWAS. The default is `PQTL`.
 M2/03 reads `PWAS` for training, database construction and association.
-The commented `LEGACY_PWAS_TF51` block records the old model settings. Keep those results separate from `M2_GTEx`.
+The [archived GTEx settings](../Archive/pre_M2/GTEx_inactive_config.txt) record the old TF51 model settings. Keep those results separate from `M2_GTEx`.
 
 Stage 4 writes new associations in `pwas_models_covar`. As in VUMC, `PWAS.association.result_files` still selects the previous tables for cross-cohort meta-analysis. Review both cohorts before switching those paths.

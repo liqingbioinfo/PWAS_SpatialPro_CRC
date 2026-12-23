@@ -1,7 +1,7 @@
 #!/usr/bin/env Rscript
-# Rscript GWAS_leadvar_coloc_SMR/coloc.R --config config/config_cra_vumc.yaml --analysis Expr
-# Rscript GWAS_leadvar_coloc_SMR/coloc.R --config config/config_cra_vumc.yaml --analysis APA
-# --analysis Expr / APA / Splice reads <analysis>_QTLs. APA/Splice feature IDs are matched to
+# Rscript GWAS_leadvar_coloc_SMR/coloc.R --config config/config_crc_protein_vumc.yaml --analysis Expr
+# Rscript GWAS_leadvar_coloc_SMR/coloc.R --config config/config_crc_protein_vumc.yaml --analysis APA
+# --analysis Expr / APA / Splice / Protein reads <analysis>_QTLs. APA/Splice feature IDs are matched to
 # tensorQTL phenotype_id verbatim (gene_key only strips ENSG version suffixes).
 # Outputs: <lm_cis/lm_trans basename without .csv>.coloc.csv in <lm_outdir>/coloc.
 # Requires data.table, yaml, arrow, coloc (and R.utils for fread of gzip files).
@@ -19,21 +19,21 @@ progress <- function(...) {
 }
 
 parse_args <- function(args) {
-    out <- list(config = "config/config_cra_vumc.yaml", analysis = "Expr")
+    out <- list(config = "config/config_crc_protein_vumc.yaml", analysis = "Protein")
     if (any(args %in% c("-h", "--help"))) {
-        cat("Usage: Rscript coloc.R --config config/config_cra_vumc.yaml --analysis Expr|APA|Splice\n")
+        cat("Usage: Rscript coloc.R --config config/config_crc_protein_vumc.yaml --analysis Expr|APA|Splice|Protein\n")
         return(NULL)
     }
     while (length(args)) {
         key <- sub("^--", "", args[1])
         if (!args[1] %in% c("--config", "--analysis") || length(args) < 2L)
-            stop("Expected --config FILE or --analysis Expr|APA|Splice; got: ", args[1])
+            stop("Expected --config FILE or --analysis Expr|APA|Splice|Protein; got: ", args[1])
         out[[key]] <- args[2]
         args <- args[-c(1, 2)]
     }
-    analyses <- c(expr = "Expr", apa = "APA", splice = "Splice")
+    analyses <- c(expr = "Expr", apa = "APA", splice = "Splice", protein = "Protein")
     akey <- tolower(out$analysis)
-    if (!akey %in% names(analyses)) stop("Supported analysis: Expr, APA or Splice")
+    if (!akey %in% names(analyses)) stop("Supported analysis: Expr, APA, Splice or Protein")
     out$analysis <- unname(analyses[akey])
     out
 }
@@ -122,6 +122,12 @@ read_tasks <- function(path, mode, flank) {
     x <- data.table::fread(path)
     progress("Read ", nrow(x), " ", mode, " tasks")
     require_columns(x, c("GWAS_cohort", "gene_id"), path)
+    # A Bonferroni screen may yield hits in only one of the two classes.
+    if (!nrow(x)) {
+        x[, `:=`(coloc_mode = character(), coloc_chr = character(),
+                 coloc_lead_bp = numeric(), coloc_start = numeric(), coloc_end = numeric())]
+        return(x)
+    }
     if (all(c("GWAS_CHR", "GWAS_BP") %in% names(x))) {
         chrom <- chr(x$GWAS_CHR); bp <- num(x$GWAS_BP)
     } else {
@@ -348,7 +354,7 @@ main <- function(args = commandArgs(trailingOnly = TRUE)) {
         read_tasks(section[[paste0("lm_", mode)]], mode, flank)), fill = TRUE)
     if (!nrow(tasks)) stop("No rows in lm_cis/lm_trans")
     tasks[, task_id := seq_len(.N)]
-    specs <- cfg$ASSOCIATION_DEFAULTS$gwas
+    specs <- cfg$GWAS_SS %||% cfg$ASSOCIATION_DEFAULTS$gwas
     spec_names <- vapply(specs, function(x) x$name, character(1))
     if (anyDuplicated(spec_names)) stop("Duplicate ASSOCIATION_DEFAULTS GWAS names")
     names(specs) <- spec_names

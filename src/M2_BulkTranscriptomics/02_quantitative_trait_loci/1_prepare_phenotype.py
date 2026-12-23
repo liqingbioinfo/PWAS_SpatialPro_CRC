@@ -47,7 +47,7 @@ def trim_ids(labels, keep_fields, sep):
 
 def genotype_samples(cfg):
     """Sample IDs in the genotype .psam of the first chromosome, if the genotype is configured."""
-    tmpl = resolve_path(get(cfg, "QTL.genotype_perchr"), cfg)
+    tmpl = resolve_path(get(cfg, "MAPPING.genotype_perchr"), cfg)
     if not tmpl:
         return None
     chrom = (get(cfg, "CHROMS") or [1])[0]

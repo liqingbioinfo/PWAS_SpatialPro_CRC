@@ -1,3 +1,11 @@
+# CRC PWAS follow-up with gene-centered pQTLs
+
+Use config/config_crc_protein_gtex.yaml or config/config_crc_protein_vumc.yaml.
+PWAS.mol_coloc_smr selects nominal M2 cis pairs for each gene. Use --sig_genes
+to override historical PWAS result paths and --p_threshold to restrict the input.
+Without a threshold, every input row is tested. Check the GTEx residual SD
+before using qtl_sdY = 1. Multi uses the configured ALL LD reference.
+
 # Omics_coloc_SMR: colocalisation and SMR/HEIDI for TWAS genes
 
 Layout mirrors `GWAS_leadvar_coloc_SMR/`:
@@ -35,7 +43,7 @@ The existing `config/config_crc_protein_vumc.yaml` is used as-is. Its GWAS, TWAS
 | Input | Default source (config) | Option |
 |---|---|---|
 | TWAS genes (`gene`, `gene_name`, `pvalue`, `zscore`, `effect_size`) | `PWAS$association$result_files$EUR` | `--sig_genes` |
-| cis-QTL pairs, one file per chromosome (`phenotype_id` = Ensembl ID, `variant_id` = `rsID;chr_pos_REF_ALT`) | `Expr_genes_cisQTLs$tensorqtl_genes_cis_parquet`, with `{chrom}` expanded to chr1–chr22 | `--qtl` (optional override: a file, a directory or a tensorQTL prefix) |
+| cis-QTL pairs, one file per chromosome (`phenotype_id` = gene symbol or Ensembl ID, `variant_id` = `rsID;chr_pos_REF_ALT`) | `PWAS$mol_coloc_smr$mol_cis_qtls`, with `{chrom}` expanded to chr1–chr22 | `--qtl` (optional override: a file, a directory or a tensorQTL prefix) |
 | GWAS (one file per chromosome) | `GWAS_SS` entry `EUR`: `dir` + `pattern` | `--gwas_cohort`, `--gwas_dir` |
 | Gene annotation (symbol to Ensembl ID, TSS) | `gene_annot_file` | `--gtf` |
 
@@ -49,7 +57,7 @@ On ACCRE, no options are needed. The cis-QTL files, TWAS file, GWAS files and GT
 Rscript Omics_coloc_SMR/coloc.R --config config/config_crc_protein_vumc.yaml
 ```
 
-The cis-QTL files are read per chromosome from `Expr_genes_cisQTLs`. The log reports how many of chr1–chr22 have a file, and names any that are missing. Genes on a missing chromosome are recorded as `gene_not_in_qtl_source`.
+The cis-QTL files are read per chromosome from `PWAS.mol_coloc_smr`. The log reports how many of chr1–chr22 have a file, and names any that are missing. Genes on a missing chromosome are recorded as `gene_not_in_qtl_source`.
 
 Local test run (your computer, where the config paths do not exist), with the local copies:
 
@@ -62,7 +70,7 @@ Rscript Omics_coloc_SMR/coloc.R --config config/config_crc_protein_vumc.yaml \
 
 - Each gene is tested in TSS ± `--flank_bp` (default 500000).
 - GWAS sample sizes come from the config: N_case, N_control and N_total, with s = N_case / N_total. The GWAS is treated as case-control, and the QTL side as quantitative with `qtl_sdY` (1.0 from config). The QTL phenotype is the PEER-residual, inverse-normal (INT) protein file from `config/config_crc_protein_vumc.yaml` (`PQTL.RESIDUALS: inverse_normal: true`), so its SD is about 1 and sdY = 1 is justified. Check that the per-protein SD in that file is close to 1 before changing this value. The per-gene output records the cohort values in `coloc_gwas_N_case`, `coloc_gwas_N_control`, `coloc_gwas_N_total` and `coloc_gwas_s`.
-- Priors and `min_overlap_snps` come from `Expr_QTLs$coloc` in the config: p1 = 1e-4, p2 = 1e-4, p12 = 1e-5, min overlap 50.
+- Priors and `min_overlap_snps` come from `PWAS$mol_coloc_smr$coloc` in the config: p1 = 1e-4, p2 = 1e-4, p12 = 1e-5, min overlap 50.
 - Output: `Omics_coloc_SMR/results/omics_coloc_EUR_cis.coloc.csv` (or `--outdir`), one row per TWAS gene.
 
 ## SMR/HEIDI

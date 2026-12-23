@@ -1,4 +1,4 @@
-# Rscript GWAS_leadvar_coloc_SMR/test_coloc_sample_sizes.R config/config_cra_vumc.yaml
+# Rscript GWAS_leadvar_coloc_SMR/test_coloc_sample_sizes.R config/config_crc_protein_vumc.yaml
 script <- sub("^--file=", "", grep("^--file=", commandArgs(), value = TRUE)[1])
 source(file.path(dirname(normalizePath(script)), "coloc.R"))
 
@@ -23,9 +23,9 @@ for (bad in list(
 args <- commandArgs(trailingOnly = TRUE)
 if (length(args)) {
     stopifnot(requireNamespace("yaml", quietly = TRUE))
-    specs <- yaml::read_yaml(args[1])$ASSOCIATION_DEFAULTS$gwas
+    specs <- yaml::read_yaml(args[1])$GWAS_SS
     names(specs) <- vapply(specs, function(x) x$name, character(1))
-    for (cohort in c("EUR", "ALL")) {
+    for (cohort in c("EUR", "Multi")) {
         counts <- gwas_sample_sizes(specs[[cohort]])
         ds <- coloc_gwas_dataset(matched, counts)
         stopifnot(ds$N == specs[[cohort]]$N_total,

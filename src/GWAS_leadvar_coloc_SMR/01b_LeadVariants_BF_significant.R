@@ -2,9 +2,7 @@
 # Bonferroni filtering of lead-variant regressions, separately by GWAS cohort
 # and cis/trans class. Combined outputs retain these cohort-specific cutoffs.
 # From src/:
-# Rscript GWAS_leadvar_coloc_SMR/01b_LeadVariants_BF_significant.R --config config/config_cra_vumc.yaml --analysis Expr --cohort ALL
-# Rscript GWAS_leadvar_coloc_SMR/01b_LeadVariants_BF_significant.R --config config/config_cra_vumc.yaml --analysis APA --cohort ALL
-# Rscript GWAS_leadvar_coloc_SMR/01b_LeadVariants_BF_significant.R --config config/config_cra_vumc.yaml --analysis Splice --cohort ALL
+# Rscript GWAS_leadvar_coloc_SMR/01b_LeadVariants_BF_significant.R --config config/config_crc_protein_vumc.yaml --analysis Protein --cohort ALL
 # Expr reads Expr_QTLs.lm_outdir/Expr_<cohort>_leadvar_expr_lm.csv;
 # APA reads APA_QTLs.lm_outdir/APA_<cohort>_leadvar_apa_lm.csv;
 # Splice reads Splice_QTLs.lm_outdir/Splice_<cohort>_leadvar_splice_lm.csv.
@@ -17,7 +15,7 @@ suppressPackageStartupMessages({
 `%||%` <- function(a, b) if (is.null(a)) b else a
 die <- function(...) stop(..., call. = FALSE)
 
-opt <- list(config = NULL, analysis = "Expr", cohort = "ALL", dry_run = FALSE)
+opt <- list(config = NULL, analysis = "Protein", cohort = "ALL", dry_run = FALSE)
 args <- if (exists("BF_ARGS")) BF_ARGS else commandArgs(trailingOnly = TRUE)
 i <- 1L
 while (i <= length(args)) {
@@ -32,23 +30,18 @@ while (i <= length(args)) {
     opt[[sub("^--", "", flag)]] <- args[i + 1L]
     i <- i + 2L
 }
-if (is.null(opt$config)) die("Pass --config config/config_cra_vumc.yaml")
-ANALYSES <- c(expr = "Expr", apa = "APA", splice = "Splice")
+if (is.null(opt$config)) die("Pass --config config/config_crc_protein_vumc.yaml")
+script_file <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[1])
+source(file.path(dirname(normalizePath(script_file)), "qtl_config.R"))
+ANALYSES <- qtl_names
 akey <- tolower(opt$analysis)
-if (!akey %in% names(ANALYSES)) die("--analysis supports Expr, APA or Splice")
+if (!akey %in% names(ANALYSES)) die("--analysis supports Expr, APA, Splice or Protein")
 ANALYSIS <- unname(ANALYSES[akey])
 cfg <- read_yaml(opt$config)
-if (ANALYSIS == "Expr") {
-    QNAME <- "Expr_QTLs"
-    Q <- cfg$Expr_QTLs %||% cfg$Expr_QTL %||% die("Config has no Expr_QTLs block")
-} else if (ANALYSIS == "APA") {
-    QNAME <- "APA_QTLs"
-    Q <- cfg$APA_QTLs %||% cfg$APA_QTL %||% die("Config has no APA_QTLs block")
-} else {
-    QNAME <- "Splice_QTLs"
-    Q <- cfg$Splice_QTLs %||% cfg$Splice_QTL %||% die("Config has no Splice_QTLs block")
-}
-gwas <- cfg$TWAS$association$gwas %||% cfg$ASSOCIATION_DEFAULTS$gwas
+QNAME <- paste0(ANALYSIS, "_QTLs")
+Q <- cfg[[QNAME]] %||% cfg[[paste0(ANALYSIS, "_QTL")]] %||% die("Missing ", QNAME)
+model <- switch(ANALYSIS, Expr = "TWAS", APA = "APAWAS", Splice = "ASWAS", Protein = "PWAS")
+gwas <- cfg$GWAS_SS %||% cfg[[model]]$association$gwas %||% cfg$ASSOCIATION_DEFAULTS$gwas
 if (!length(gwas)) die("Config has no association GWAS cohorts")
 cohorts <- vapply(gwas, function(x) x$name %||% die("GWAS cohort needs a name"), character(1))
 if (anyDuplicated(toupper(cohorts))) die("Duplicate GWAS cohort names")
@@ -76,7 +69,6 @@ out_file <- function(cohort, suffix) file.path(OUT_DIR, paste0(prefix(cohort), "
 CIS_LAB <- paste0("leadvar_cis", ANALYSIS)
 TRANS_LAB <- paste0("leadvar_trans", ANALYSIS)
 
-# Do not use Expr_QTLs.bed_file: the current config points to protein data.
 # Optional BED export requires an explicitly configured RNA phenotype BED.
 BED_FILE <- Q$bf_bed_file
 BED_OUT_DIR <- Q$bf_bed_outdir %||% OUT_DIR

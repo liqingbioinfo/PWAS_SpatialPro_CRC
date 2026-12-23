@@ -1,6 +1,6 @@
 # VUMC colon proteins on ACCRE · M2
 
-Use the [VUMC wrapper](../run_vumc_m2.sh) from `src` with the
+Use the [VUMC wrapper](./run_vumc_m2.sh) from `src` with the
 [cohort YAML](../config/config_crc_protein_vumc.yaml). Choose either branch.
 For PWAS with an existing PEER file, go from the environment checks directly to B1.
 
@@ -47,7 +47,7 @@ module list > "$RUN/modules-m2.txt" 2>&1
 cat "$RUN/modules-m2.txt"
 cp "$Q/requirements.cluster.lock" "$RUN/"
 cp config/config_crc_protein_vumc.yaml "$RUN/"
-tar -czf "$RUN/code.tar.gz" run_vumc_m2.sh sbatch_vumc_m2.sh diag/check_m2.py config/config_crc_protein_vumc.yaml \
+tar -czf "$RUN/code.tar.gz" hpc_runs/run_vumc_m2.sh hpc_runs/sbatch_vumc_m2.sh diag/check_m2.py config/config_crc_protein_vumc.yaml \
     M2_BulkTranscriptomics/02_*/*.py M2_BulkTranscriptomics/03_*/{*.R,*.sh}
 ```
 
@@ -100,8 +100,8 @@ peertool checks. Set `PYTHON_BIN` to the absolute Python executable in either ca
 
 ## Verify prepared data without rerunning the analysis
 
-From `src` use `bash run_vumc_m2.sh check pwas` to inspect the archive inputs
-and `bash run_vumc_m2.sh check pqtl` after mapping to check the design, BED,
+From `src` use `bash hpc_runs/run_vumc_m2.sh check pwas` to inspect the archive inputs
+and `bash hpc_runs/run_vumc_m2.sh check pqtl` after mapping to check the design, BED,
 and combined cis results. Run either branch independently. The [checker](../diag/check_m2.py)
 only reads files. Use `pwas-prep` below for the chromosome-specific input checks.
 
@@ -117,8 +117,8 @@ The two BEDs have matching coordinates. For each donor, the imputed BED shifts t
 ### Step A1. Check samples, estimate factors and build the BED
 
 ```bash
-bash run_vumc_m2.sh pqtl-prep --dry-run
-bash run_vumc_m2.sh pqtl-prep 2>&1 | tee "$RUN/pqtl-prep.log"
+bash hpc_runs/run_vumc_m2.sh pqtl-prep --dry-run
+bash hpc_runs/run_vumc_m2.sh pqtl-prep 2>&1 | tee "$RUN/pqtl-prep.log"
 ```
 
 The dry run checks the stage-1 inputs only. The full command runs M2/02 stages 1–5.
@@ -149,20 +149,20 @@ The December record found these files already split. Keep the configured paths.
 For a complete analysis in one job, run the first two commands below.
 
 ```bash
-bash run_vumc_m2.sh pqtl cis --dry-run
-bash run_vumc_m2.sh pqtl cis 2>&1 | tee "$RUN/pqtl-cis.log"
+bash hpc_runs/run_vumc_m2.sh pqtl cis --dry-run
+bash hpc_runs/run_vumc_m2.sh pqtl cis 2>&1 | tee "$RUN/pqtl-cis.log"
 ```
 
 Alternatively, use the following chromosome-wise route to reproduce the original
-file layout. **Use this route for downstream analyses that read
-`Expr_genes_cisQTLs.tensorqtl_genes_cis_parquet`**. Despite the key name, it
-expects per-chromosome gzipped tables. Do not combine partial runs.
+file layout. PWAS coloc and SMR use the nominal cis pairs in per-chromosome
+Parquet files configured under PWAS.mol_coloc_smr.mol_cis_qtls. The gzipped
+permutation summaries are for FDR. Do not combine partial runs.
 
 ```bash
 for c in $(seq 1 22); do
-    bash run_vumc_m2.sh pqtl cis --chrom "$c" 2>&1 | tee "$RUN/cis-chr$c.log" || exit 1
+    bash hpc_runs/run_vumc_m2.sh pqtl cis --chrom "$c" 2>&1 | tee "$RUN/cis-chr$c.log" || exit 1
 done
-bash run_vumc_m2.sh pqtl cis_fdr 2>&1 | tee "$RUN/cis-fdr.log"
+bash hpc_runs/run_vumc_m2.sh pqtl cis_fdr 2>&1 | tee "$RUN/cis-fdr.log"
 ```
 
 Both routes use a 1 Mb window, MAF ≥ 0.01, 10,000 permutations and seed
@@ -181,7 +181,7 @@ PY
 ### Step A3. Optional trans mapping
 
 ```bash
-bash run_vumc_m2.sh pqtl trans 2>&1 | tee "$RUN/pqtl-trans.log"
+bash hpc_runs/run_vumc_m2.sh pqtl trans 2>&1 | tee "$RUN/pqtl-trans.log"
 ```
 
 Check `6_qtl/*.trans_qtl_pairs.*.parquet`. The configured nominal threshold is
@@ -272,8 +272,8 @@ cat "$RUN/r-session.txt"
 Check the R versions before training. Keep `r-installed.lock` for future restores.
 
 ```bash
-bash run_vumc_m2.sh pwas-prep --chrom 22 2>&1 | tee "$RUN/pwas-check.log"
-bash run_vumc_m2.sh pwas --chrom 22 --to 2 2>&1 | tee "$RUN/pwas-pilot.log"
+bash hpc_runs/run_vumc_m2.sh pwas-prep --chrom 22 2>&1 | tee "$RUN/pwas-check.log"
+bash hpc_runs/run_vumc_m2.sh pwas --chrom 22 --to 2 2>&1 | tee "$RUN/pwas-pilot.log"
 head -n 3 "$MODELS/${PREFIX}_chr22_model_summaries.txt"
 head -n 3 "$MODELS/${PREFIX}_chr22_weights.txt"
 ```
@@ -306,10 +306,10 @@ Choose either Slurm or sequential training. Preserve the current M2 outputs
 first and keep the code and YAML unchanged until the database job finishes.
 
 **Slurm submission.** From the project `src` directory, submit the
-[VUMC batch script](../sbatch_vumc_m2.sh) once, without an array flag.
+[VUMC batch script](./sbatch_vumc_m2.sh) once, without an array flag.
 
 ```bash
-sbatch sbatch_vumc_m2.sh
+sbatch hpc_runs/sbatch_vumc_m2.sh
 squeue -u "$USER"
 ```
 
@@ -318,7 +318,7 @@ mode for all chromosomes. Its `vumc_m2-<jobid>.out` log records both child
 job IDs. Chromosomes 1–22 run as separate tasks using `3_xwas_models_covar.R`,
 including the pilot chromosome. Each requests one CPU, 16 GB and up to three
 days. Four tasks can run concurrently. To change the limit, use e.g.
-`VUMC_MAX_PARALLEL=2 sbatch sbatch_vumc_m2.sh` for the initial submission.
+`VUMC_MAX_PARALLEL=2 sbatch hpc_runs/sbatch_vumc_m2.sh` for the initial submission.
 
 The script saves a YAML copy, module list and child logs in
 `M2_VUMC/run_records/slurm_<jobid>/`. A single database job
@@ -326,16 +326,16 @@ runs after every task succeeds. PEER estimation, pQTL mapping and
 S-PrediXcan are separate from this submission.
 
 If a task fails, inspect its log and correct the cause. For example, retry
-only chromosomes 3 and 8 with `sbatch --array=3,8 sbatch_vumc_m2.sh train`.
+only chromosomes 3 and 8 with `sbatch --array=3,8 hpc_runs/sbatch_vumc_m2.sh train`.
 Once all chromosomes have succeeded and the original dependent job has
-been cancelled, submit `sbatch sbatch_vumc_m2.sh db` once.
+been cancelled, submit `sbatch hpc_runs/sbatch_vumc_m2.sh db` once.
 
 **Sequential alternative.** In an allocated compute shell, run the following
 commands instead of the Slurm submission.
 
 ```bash
-bash run_vumc_m2.sh pwas-prep 2>&1 | tee "$RUN/pwas-input-check-all.log"
-bash run_vumc_m2.sh pwas --to 3 2>&1 | tee "$RUN/pwas-models.log"
+bash hpc_runs/run_vumc_m2.sh pwas-prep 2>&1 | tee "$RUN/pwas-input-check-all.log"
+bash hpc_runs/run_vumc_m2.sh pwas --to 3 2>&1 | tee "$RUN/pwas-models.log"
 ```
 
 Keep all model files from the same run. The database builder checks for
@@ -378,7 +378,7 @@ if git -C "$(dirname "$SP")" rev-parse HEAD > "$RUN/metaxcan-commit.txt" 2>/dev/
     git -C "$(dirname "$SP")" status --short >> "$RUN/metaxcan-commit.txt"
 fi
 python "$SP" --help >/dev/null &&
-bash run_vumc_m2.sh pwas --from 4 --to 4 2>&1 | tee "$RUN/spredixcan.log"
+bash hpc_runs/run_vumc_m2.sh pwas --from 4 --to 4 2>&1 | tee "$RUN/spredixcan.log"
 ls -lh "$OUT/pwas_models_covar/SPrediXcan_PWAS_association/"*.PWAS.csv
 ```
 

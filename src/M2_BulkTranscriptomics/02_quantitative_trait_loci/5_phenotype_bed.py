@@ -2,7 +2,7 @@
 """
 5_phenotype_bed.py -- stage 5: give every feature a genomic position and write the tensorQTL BED.
 
-With QTL.joint_adjustment, use stage-1 abundances for the stage-4 eligible rows.
+With MAPPING.joint_adjustment, use stage-1 abundances for the stage-4 eligible rows.
 Stage 6 supplies the design to TensorQTL. Otherwise write residuals as before.
 
 Two position sources (FEATURE_POSITIONS.source):
@@ -71,7 +71,7 @@ def read_gtf_genes(path):
 
 
 def pvar_chrom_style(cfg):
-    tmpl = resolve_path(get(cfg, "QTL.genotype_perchr"), cfg)
+    tmpl = resolve_path(get(cfg, "MAPPING.genotype_perchr"), cfg)
     if not tmpl:
         return None
     prefix = tmpl.replace("{chrom}", str((get(cfg, "CHROMS") or [1])[0]))
@@ -103,7 +103,7 @@ def main():
     banner("stage 5 · phenotype BED", a.config, cfg)
 
     # ---- phenotype matrix --------------------------------------------------
-    if get(cfg, "QTL.joint_adjustment", False):
+    if get(cfg, "MAPPING.joint_adjustment", False):
         # TensorQTL projects both genotype and abundance on the stage-2 design.
         require_fresh(P["design"], [P["complete"], P["covariates"]], "2_hidden_factors.py")
         require_fresh(P["filtered"], [P["design"], P["residuals"]], "4_filter_impute.py")

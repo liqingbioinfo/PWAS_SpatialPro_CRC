@@ -31,6 +31,11 @@ def load_config(path, section="PQTL"):
             die(f"config has no {section} section: {path}")
         shared = {k: cfg[k] for k in ("CHROMS", "PATH_REMAP") if k in cfg}
         cfg = {**shared, **selected}
+    # Accept older flat tutorials and pre-migration cohort files.
+    if "QTL" in cfg:
+        if "MAPPING" in cfg:
+            die("Specify only one of MAPPING and legacy QTL")
+        cfg["MAPPING"] = cfg.pop("QTL")
     for key in ("COHORT", "OUTPUT"):
         if key not in cfg:
             die(f"config has no {key}: {path}")

@@ -26,7 +26,7 @@ with tempfile.TemporaryDirectory() as tmp:
     orig=original.loc[original.count(axis=1)>=54]
     for label,section in [('pwas','PWAS_PREP'),('pqtl','PQTL')]:
         cfg=load_config(config,section)
-        cfg['QTL']['genotype_perchr']=str(t/'chr{chrom}')
+        cfg['MAPPING']['genotype_perchr']=str(t/'chr{chrom}')
         cfg['OUTPUT']['dir']=str(t/label)
         cfg['COVARIATES']['file']=str(t/'cov.csv')
         cfg['PHENOTYPE']['input_file']=str(data/'02_GTEx_colon_protein_N107.csv')
@@ -82,7 +82,7 @@ with tempfile.TemporaryDirectory() as tmp:
             assert cohort['PWAS']['phenotype_file'] == Path(paths(p)['full']).as_posix()
             assert cohort['PWAS']['design_file'] == Path(paths(p)['design']).as_posix()
             assert 'residuals_file' not in cohort['PWAS']
-            assert q['QTL']['joint_adjustment'] is False
+            assert q['MAPPING']['joint_adjustment'] is False
             assert p['PHENOTYPE']['pre_peer_imputation']=='none'
             # Only test argument and input-path handling. Do not load genotypes.
             for chrom in cfg['CHROMS']:

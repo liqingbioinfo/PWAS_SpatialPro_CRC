@@ -1,4 +1,4 @@
-# YAML Expr/APA/Splice entry point (smr_expr.R); retain the legacy positional protein interface below.
+# YAML Expr/APA/Splice/Protein entry point (smr_expr.R); retain the legacy positional protein interface below.
 cli_args <- if (exists("SMR_ARGS")) SMR_ARGS else commandArgs(trailingOnly = TRUE)
 if (any(cli_args %in% c("--config", "--analysis", "--help", "-h"))) {
     script_arg <- grep("^--file=", commandArgs(), value = TRUE)

@@ -10,7 +10,7 @@ Use these modules for new runs.
 ## Project runs
 
 For GTEx, follow the [GTEx instructions](../hpc_runs/2026-12-17_gtex_protein_m2.md) and use
-[run_gtex_m2.sh](../run_gtex_m2.sh) from src. Keep the imputed pQTL and
+[run_gtex_m2.sh](../hpc_runs/run_gtex_m2.sh) from src. Keep the imputed pQTL and
 observed PWAS branches separate. The project YAML files live in [src/config](../config/).
 
 For VUMC, see the [recorded pQTL commands](../hpc_runs/2026-12-10_vumc_protein.md).
