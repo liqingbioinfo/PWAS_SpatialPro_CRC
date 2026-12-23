@@ -1,7 +1,7 @@
 #!/usr/bin/env Rscript
 # M2/03 stage 2 for GTEx and VUMC. From this directory:
-# Rscript 3_xwas_models_covar.R --config ../../config/config_crc_protein_vumc.yaml --chrom 22 [--dry-run]
-# Rscript 3_xwas_models_covar.R --config ../../config/config_crc_protein_gtex.yaml --chrom 22 [--dry-run]
+# Rscript 2_xwas_models_covar.R --config ../../config/config_crc_protein_vumc.yaml --chrom 22 [--dry-run]
+# Rscript 2_xwas_models_covar.R --config ../../config/config_crc_protein_gtex.yaml --chrom 22 [--dry-run]
 # Legacy addCovPEER1_noinv: regress on covariates + supplied PEER factors
 # separately per observed phenotype before CV. No imputation or INT.
 # M2 conventions: strand-aware TSS, COUNTED dosage, Ensembl IDs, balanced folds.

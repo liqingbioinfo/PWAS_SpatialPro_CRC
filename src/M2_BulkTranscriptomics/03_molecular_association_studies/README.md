@@ -9,7 +9,7 @@ genes (protein, expression); for a protein cohort this is a PWAS, for expression
 
 Run from `src` with the [GTEx guide](../../hpc_runs/2026-12-17_gtex_protein_m2.md)
 or the [VUMC guide](../../hpc_runs/2026-12-10_vumc_protein.md). Both cohort files
-select [3_xwas_models_covar.R](3_xwas_models_covar.R) at stage 2. GTEx uses
+select [2_xwas_models_covar.R](2_xwas_models_covar.R) at stage 2. GTEx uses
 the observed matrix and the combined design from M2/02 stages 1–2. VUMC
 uses separate covariate and PEER CSVs. Each protein is adjusted once on observed
 donors. Both reuse existing dosages. The default `pwas` command trains and

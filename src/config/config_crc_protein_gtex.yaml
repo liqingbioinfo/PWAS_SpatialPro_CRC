@@ -109,7 +109,7 @@ PWAS_PREP:
 # Fit covariates and PEER factors on observed donors for each protein before Elastic Net.
 # Use all 6,505 candidate rows and the 22-term design from PWAS_PREP.
 PWAS:
-  trainer: '3_xwas_models_covar.R'
+  trainer: '2_xwas_models_covar.R'
   model_prefix: GTEx_N107_observed_CRC180K
   phenotype_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/M2_GTEx/pwas_observed/1_phenotype/GTEx_N107_observed.phenotype.full.csv
   design_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/M2_GTEx/pwas_observed/2_hidden_factors/GTEx_N107_observed.covariates_and_factors.txt

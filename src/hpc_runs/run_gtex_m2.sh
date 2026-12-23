@@ -23,6 +23,7 @@ case "${1:-}" in
         "$py" 6_qtl_map.py --config "$cfg" --mode "${2:-cis}" ;;
     pwas-prep) prepare PWAS_PREP ;;
     pwas)
+        cfg="${GTEX_PWAS_CONFIG:-$cfg}"
         shift
         bash "$src/M2_BulkTranscriptomics/03_molecular_association_studies/run_pwas.sh" "$cfg" --from 2 "$@" ;;
     *) echo "Usage: bash hpc_runs/run_gtex_m2.sh check [pwas|pqtl|all] | pqtl-prep | pqtl [cis|trans|all] | pwas-prep | pwas [--chrom 22 --to 2]" >&2; exit 2 ;;

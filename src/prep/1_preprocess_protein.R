@@ -83,7 +83,7 @@ int_vector <- function(x) {
 #' Only "complete_proteins" is supported -- keep proteins observed in every
 #' sample. Imputation is deliberately NOT offered: this project estimates PEER
 #' factors on the complete subset and then residualises all proteins by
-#' per-protein OLS on their observed samples (M2/03 3_xwas_models_covar.R), so
+#' per-protein OLS on their observed samples (M2/03 2_xwas_models_covar.R), so
 #' no value is ever fabricated.
 #'
 #' Returns list(mat, note); mat is proteins x samples with Protein in column 1.

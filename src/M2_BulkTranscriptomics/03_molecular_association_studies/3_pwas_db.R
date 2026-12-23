@@ -134,7 +134,7 @@ required_summary <- c("gene", "gene_name", "pred_perf_R2", "pred_perf_pval",
                       "n_snps_in_model", "R2_global", "r_squared_global")
 
 # A chromosome pilot must never replace a complete M2 database.
-if (identical(P$trainer, "3_xwas_models_covar.R")) {
+if (identical(P$trainer, "2_xwas_models_covar.R")) {
   for (ch in chroms) {
     files <- file.path(output_dir, paste0(prefix, "_chr", ch, "_",
                        c("model_summaries", "weights", "covariances"), ".txt"))

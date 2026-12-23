@@ -10,7 +10,7 @@ For PWAS with an existing PEER file, go from the environment checks directly to 
 | Missing proteins | Complete adjusted values required for the BED | Each protein uses its own observed donors |
 | Covariates | SexEncoded, AgeImputedMedian, PC1–PC5 | Numeric columns of the supplied covariate and PEER files |
 | PEER | Estimate on complete features in M2/02 | Read existing factors from `PWAS.peer_file` |
-| Adjustment | Regress, inverse-normalize residuals, then map | Regress once in `3_xwas_models_covar.R`, with no INT |
+| Adjustment | Regress, inverse-normalize residuals, then map | Regress once in `2_xwas_models_covar.R`, with no INT |
 | Genotype | Per-chromosome PLINK 2 files | Existing per-chromosome `.GT.traw` exports |
 | Main output | `processed/protein/qtl_02` | `M2_VUMC/pwas_models_covar` |
 
@@ -278,7 +278,7 @@ head -n 3 "$MODELS/${PREFIX}_chr22_model_summaries.txt"
 head -n 3 "$MODELS/${PREFIX}_chr22_weights.txt"
 ```
 
-The [shared trainer](../M2_BulkTranscriptomics/03_molecular_association_studies/3_xwas_models_covar.R)
+The [shared trainer](../M2_BulkTranscriptomics/03_molecular_association_studies/2_xwas_models_covar.R)
 runs as stage 2. The leading 3 in its filename is independent of the stage number.
 
 - Match protein IDs to genotype IDs using `ProIDs_MapTo_GenoIDs.csv`. Inspect
@@ -302,6 +302,44 @@ runs as stage 2. The leading 3 in its filename is independent of the stage numbe
 
 ### Step B3. Train all chromosomes and build the database
 
+#### B3a. Rebuild in a separate directory (recommended)
+
+Use the existing PWAS inputs from B1. The launcher checks all chromosomes,
+refits 1–22 with `2_xwas_models_covar.R` and schedules one database job after
+the array succeeds. It reuses the existing PEER factors. Keep the checkout
+unchanged until the jobs finish. Submit once from the project checkout on ACCRE.
+
+```bash
+cd /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/src || exit 1
+test -s hpc_runs/rebuild_config.py || exit 1
+JOB=$(sbatch --parsable hpc_runs/sbatch_vumc_m2.sh rebuild) || exit 1
+JOB=${JOB%%;*}
+echo "Save this vumc parent job ID for B4 and C1: $JOB"
+squeue -u "$USER"
+```
+
+Save the **parent job ID** printed above. It identifies the run directory.
+The array and database have different IDs. After the parent finishes, check
+both child jobs from the same shell.
+
+```bash
+cat "vumc_m2-$JOB.out"
+DB_JOB=$(awk '/^Database job:/ {print $3}' "vumc_m2-$JOB.out")
+if [[ $DB_JOB =~ ^[0-9]+$ ]]; then
+    sacct -j "$DB_JOB" --format=JobID,JobName,State,ExitCode
+else
+    cat "vumc_m2-$JOB.err"
+fi
+```
+
+Wait for the database job to show `COMPLETED` with exit code `0:0`.
+Then **skip B3b and go to B4**. If a rebuild task fails, inspect the logs
+under `run_records/slurm_<parent_id>/`. For targeted retries, pass the absolute
+run-specific YAML as the argument after `train` or `db`. Omitting it targets
+the original directory.
+
+#### B3b. Alternative standard submission to the original output directory
+
 Choose either Slurm or sequential training. Preserve the current M2 outputs
 first and keep the code and YAML unchanged until the database job finishes.
 
@@ -315,7 +353,7 @@ squeue -u "$USER"
 
 The first job checks the archived PWAS inputs and runs the trainer in dry-run
 mode for all chromosomes. Its `vumc_m2-<jobid>.out` log records both child
-job IDs. Chromosomes 1–22 run as separate tasks using `3_xwas_models_covar.R`,
+job IDs. Chromosomes 1–22 run as separate tasks using `2_xwas_models_covar.R`,
 including the pilot chromosome. Each requests one CPU, 16 GB and up to three
 days. Four tasks can run concurrently. To change the limit, use e.g.
 `VUMC_MAX_PARALLEL=2 sbatch hpc_runs/sbatch_vumc_m2.sh` for the initial submission.
@@ -354,14 +392,58 @@ with sqlite3.connect("file:" + sys.argv[1] + "?mode=ro", uri=True) as db:
 PY
 ```
 
-### Step B4. Run S-PrediXcan
+### Step B4. Run S-PrediXcan with the selected models
 
-The wrapper stops after database construction by default. For association,
-`PWAS.m2_association` uses the VUMC YAML's `GWAS_SS` EUR and Multi releases.
-Check 22 chromosome files per release and verify RSID, A1, A2, BETA and P in
-their headers. The runner warns on unexpected counts. Inspect any warning
-before interpreting the results. Use an empty association directory for a
-rebuilt database because existing CSVs are skipped by default.
+#### B4a. Select and verify the completed run
+
+Start a compute shell on ACCRE. Enter the **vumc parent ID from B3a**
+at the prompt. Only enter `standard` if you deliberately used B3b.
+This also works in a new session. Keep this shell open through B4b.
+
+```bash
+cd /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/src || exit 1
+set -eo pipefail
+module load python/3.12.4 arrow/25.0.0
+export PYTHONNOUSERSITE=1
+export PYTHON_BIN="$PWD/M2_BulkTranscriptomics/02_quantitative_trait_loci/.venv/bin/python"
+OUT="/data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/M2_VUMC"
+PREFIX="VUMC_N323_EUR180K_addCovPEER1_noinv"
+read -rp "vumc rebuild parent ID or standard: " JOB
+if [[ $JOB =~ ^[0-9]+$ ]]; then
+    RUN="$OUT/run_records/slurm_$JOB"
+    CFG="$RUN/config_crc_protein_vumc.yaml"
+    MODELS="$RUN/pwas_models_covar"
+elif [[ $JOB == standard ]]; then
+    RUN="$OUT/run_records/association_$(date -u +%Y%m%dT%H%M%SZ)"
+    mkdir -p "$RUN"
+    CFG="$PWD/config/config_crc_protein_vumc.yaml"
+    MODELS="$OUT/pwas_models_covar"
+else
+    echo "Expected a numeric job ID or standard" >&2
+    exit 1
+fi
+ASSOC="$MODELS/SPrediXcan_PWAS_association"
+"$PYTHON_BIN" - "$CFG" "$MODELS" "$ASSOC" "$PREFIX" <<'PY'
+from pathlib import Path
+import sys, yaml
+cfg, models, assoc, prefix = sys.argv[1:]
+p = yaml.safe_load(Path(cfg).read_text())["PWAS"]
+a = p.get("m2_association") or p["association"]
+if (p["output_dir"], a["output_dir"], p["model_prefix"]) != (models, assoc, prefix):
+    raise SystemExit("Run YAML and expected model paths disagree. Check the parent ID.")
+print("Model directory:", models)
+print("Association directory:", assoc)
+PY
+test -s "$MODELS/$PREFIX.db"
+gzip -t "$MODELS/${PREFIX}_cov.txt.gz"
+ls -lh "$MODELS/$PREFIX.db" "$MODELS/${PREFIX}_cov.txt.gz" "$MODELS/${PREFIX}_model_summaries.csv"
+```
+
+#### B4b. Run stage 4 for EUR and Multi
+
+The command passes the selected YAML to the wrapper for this invocation only.
+Check the logs for the expected 22 GWAS chromosomes per release and the matched
+model counts. Existing nonempty CSVs in this run are skipped by default.
 
 Use the project's default Conda environment name `spredixcan` or set `PWAS_ASSO_ENV` to the installed equivalent. The YAML calls `python` for MetaXcan. Keep `PYTHON_BIN` pointing to M2 for reading YAML.
 
@@ -377,9 +459,16 @@ sha256sum "$SP" > "$RUN/spredixcan.sha256"
 if git -C "$(dirname "$SP")" rev-parse HEAD > "$RUN/metaxcan-commit.txt" 2>/dev/null; then
     git -C "$(dirname "$SP")" status --short >> "$RUN/metaxcan-commit.txt"
 fi
-python "$SP" --help >/dev/null &&
-bash hpc_runs/run_vumc_m2.sh pwas --from 4 --to 4 2>&1 | tee "$RUN/spredixcan.log"
-ls -lh "$OUT/pwas_models_covar/SPrediXcan_PWAS_association/"*.PWAS.csv
+python "$SP" --help >/dev/null
+VUMC_PWAS_CONFIG="$CFG" bash hpc_runs/run_vumc_m2.sh pwas --from 4 --to 4 \
+    2>&1 | tee "$RUN/spredixcan.log"
+for GW in EUR Multi; do
+    csv="$ASSOC/$PREFIX.$GW.PWAS.csv"
+    test -s "$csv"
+    echo "$csv"
+    wc -l "$csv"
+    head -n 2 "$csv"
+done
 ```
 
 Expect EUR and Multi results. Existing association files are skipped by default. Keep the recorded versions, code, cohort YAML and logs in `$RUN` with the results. For an exact repeat, check the same input revisions, executable checksums, resolved modules and full package lists. The PEER command specifies no random seed, so identical numeric output is not guaranteed.
@@ -428,7 +517,18 @@ tests to hits, set `PWAS_P_THRESHOLD` to your study's prespecified cutoff before
 or supply a selected CSV with the same columns. No significance cutoff is assumed.
 
 ```bash
-ASSOC="$OUT/pwas_models_covar/SPrediXcan_PWAS_association"
+read -rp "Same vumc parent ID as B4 or standard: " JOB
+if [[ $JOB =~ ^[0-9]+$ ]]; then
+    CFG="$OUT/run_records/slurm_$JOB/config_crc_protein_vumc.yaml"
+    ASSOC="$OUT/run_records/slurm_$JOB/pwas_models_covar/SPrediXcan_PWAS_association"
+elif [[ $JOB == standard ]]; then
+    ASSOC="$OUT/pwas_models_covar/SPrediXcan_PWAS_association"
+else
+    echo "Expected a numeric job ID or standard" >&2
+    exit 1
+fi
+cp "$CFG" "$FOLLOW/pwas-input.yaml"
+echo "$ASSOC" | tee "$FOLLOW/pwas-input-directory.txt"
 PREFIX="VUMC_N323_EUR180K_addCovPEER1_noinv"
 FILTER=()
 if [[ -n "${PWAS_P_THRESHOLD:-}" ]]; then FILTER=(--p_threshold "$PWAS_P_THRESHOLD"); fi
@@ -567,7 +667,7 @@ ls -lh "$L/Protein_EUR_Multi_cis_trans_BFsig.coloc_smrheidi.csv"
 
 ## Output history
 
-The current models and association CSVs stay under `M2_VUMC/pwas_models_covar`.
+Standard models and association CSVs stay under `M2_VUMC/pwas_models_covar`.
 Check `SPrediXcan_PWAS_association/logs` and the matched model counts for both releases.
 The historical `PWAS.association.result_files` entries still select the prior
 `PWAS_202611` EUR and Multi outputs for cross-cohort meta-analysis.

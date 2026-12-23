@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# GTEx and VUMC use PWAS.trainer = 3_xwas_models_covar.R (default stages 2-3).
+# GTEx and VUMC use PWAS.trainer = 2_xwas_models_covar.R (default stages 2-3).
 # Stage 4 requires explicit --from 4 or --to 4. Other configs retain the residual trainer.
 # Run the PWAS workflow in order on the outputs of 02_quantitative_trait_loci:
 #   1 genotype -> .traw   2 per-chromosome models   3 model DB   4 S-PrediXcan   [5 cross-cohort meta, separate]
@@ -56,7 +56,7 @@ eval "$CFG_SH"
 # GTEx and VUMC reuse .traw files. A pilot cannot build a pooled database.
 case "$TRAINER" in
   2_pwas_models.R) ;;
-  3_xwas_models_covar.R)
+  2_xwas_models_covar.R)
     [[ $FROM != 1 ]] || FROM=2
     if [[ -z $TO_SET ]]; then
       if [[ -n $ONE ]]; then TO=2

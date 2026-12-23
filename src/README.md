@@ -22,7 +22,7 @@ These checks leave analytical outputs unchanged.
 - [VUMC preprocessing](prep/1_preprocess_protein.R) handles sample median normalization and log2 transformation. The current YAML uses processed inputs. Rebuilding from raw data requires a separate PREPROCESS block with raw input and output paths. VUMC `pwas-prep` checks the supplied covariates and PEER files.
 - [GTEx preparation](prep/1b_prepare_gtex.py) creates the donor subset from normalized eGTEx data. GTEx `pwas-prep` produces the observed matrix and estimates PEER factors from complete proteins.
 - [M2/02](M2_BulkTranscriptomics/02_quantitative_trait_loci/) handles pQTL preparation and mapping. Use the cohort wrapper with `pqtl-prep` and `pqtl cis` for new runs.
-- [M2/03](M2_BulkTranscriptomics/03_molecular_association_studies/) uses [3_xwas_models_covar.R](M2_BulkTranscriptomics/03_molecular_association_studies/3_xwas_models_covar.R) for both cohorts. Each array trains chromosomes 1–22 and schedules one database job after successful training. Run S-PrediXcan separately. Check the explicit association result paths before cross-cohort meta-analysis.
+- [M2/03](M2_BulkTranscriptomics/03_molecular_association_studies/) uses [2_xwas_models_covar.R](M2_BulkTranscriptomics/03_molecular_association_studies/2_xwas_models_covar.R) for both cohorts. Each array trains chromosomes 1–22 and schedules one database job after successful training. Run S-PrediXcan separately. Check the explicit association result paths before cross-cohort meta-analysis.
 
 ## Diagnostics and history
 

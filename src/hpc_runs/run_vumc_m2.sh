@@ -56,6 +56,7 @@ case "$cmd" in
         if (($#)) && [[ ! ($# == 2 && $1 == --chrom) ]]; then fail "Use pwas-prep [--chrom N]"; fi
         exec bash "$p/run_pwas.sh" "$cfg" --from 2 --to 2 --dry-run "$@" ;;
     pwas)
+        cfg="${VUMC_PWAS_CONFIG:-$cfg}"
         exec bash "$p/run_pwas.sh" "$cfg" --from 2 "$@" ;;
     *) usage >&2; exit 2 ;;
 esac

@@ -68,7 +68,7 @@ def check_branch(config, section, cohort, observed):
     pwas = section == "PWAS_PREP"
     if pwas:
         model = cohort["PWAS"]
-        require(model["trainer"] == "3_xwas_models_covar.R", "Unexpected trainer")
+        require(model["trainer"] == "2_xwas_models_covar.R", "Unexpected trainer")
         for field, key in (("phenotype_file", "full"), ("design_file", "design")):
             f = Path(resolve_path(model[field], cohort))
             require(f == Path(files[key]), f"PWAS.{field} does not match PWAS_PREP")
@@ -138,7 +138,7 @@ def vumc_pwas(cfg):
     def path(key):
         return resolve_path(key, cfg)
 
-    require(p["trainer"] == "3_xwas_models_covar.R", "Unexpected trainer")
+    require(p["trainer"] == "2_xwas_models_covar.R", "Unexpected trainer")
     expr = matrix(path(p["phenotype_file"]), index_col=0)
     stats = (len(expr), expr.shape[1], len(expr.dropna()), int(expr.isna().sum().sum()))
     print("PWAS proteins, donors, complete, missing:", stats)

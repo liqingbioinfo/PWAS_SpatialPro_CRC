@@ -78,7 +78,7 @@ with tempfile.TemporaryDirectory() as tmp:
             print(pd.read_csv(P['bed_map'],sep='\t').groupby(['placed_by','chr']).size().head(5))
             assert len(bed)==6296
             assert cohort['PWAS']['model']['min_common_samples'] == 0
-            assert cohort['PWAS']['trainer'] == '3_xwas_models_covar.R'
+            assert cohort['PWAS']['trainer'] == '2_xwas_models_covar.R'
             assert cohort['PWAS']['phenotype_file'] == Path(paths(p)['full']).as_posix()
             assert cohort['PWAS']['design_file'] == Path(paths(p)['design']).as_posix()
             assert 'residuals_file' not in cohort['PWAS']

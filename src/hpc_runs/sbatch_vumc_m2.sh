@@ -31,14 +31,14 @@ import yaml
 with open("config/config_crc_protein_vumc.yaml", encoding="utf-8") as f:
     cfg = yaml.safe_load(f)
 p = cfg["PWAS"]
-if p.get("trainer") != "3_xwas_models_covar.R":
-    raise SystemExit("Expected PWAS.trainer = 3_xwas_models_covar.R")
+if p.get("trainer") != "2_xwas_models_covar.R":
+    raise SystemExit("Expected PWAS.trainer = 2_xwas_models_covar.R")
 if list(map(int, p.get("chromosomes") or cfg["CHROMS"])) != list(range(1, 23)):
     raise SystemExit("The VUMC array requires chromosomes 1-22")
 PY
 
 case "${1:-submit}" in
-    submit)
+    submit|rebuild)
         [[ -z "${SLURM_ARRAY_TASK_ID:-}" ]] || {
             echo "Do not use --array with submit. For a manual array use train." >&2; exit 2
         }
@@ -49,26 +49,33 @@ case "${1:-submit}" in
         [[ "$limit" =~ ^([1-9]|1[0-9]|2[0-2])$ ]] || { echo "Use a limit from 1 to 22" >&2; exit 2; }
         logs="$PWD/../data/01_VUMC_colon_protein/M2_VUMC/run_records/slurm_$SLURM_JOB_ID"
         mkdir -p "$logs"
-        cp config/config_crc_protein_vumc.yaml "$logs/"
+        cfg="$logs/config_crc_protein_vumc.yaml"
+        if [[ ${1:-submit} == rebuild ]]; then
+            "$PYTHON_BIN" hpc_runs/rebuild_config.py "config/config_crc_protein_vumc.yaml" "$cfg"
+        else
+            cp "config/config_crc_protein_vumc.yaml" "$cfg"
+        fi
         module list > "$logs/modules.txt" 2>&1
         echo "Logs: $logs"
         array=$(sbatch --parsable --job-name=vumc_train --array="1-22%$limit" \
-            --output="$logs/train-%A_%a.out" --error="$logs/train-%A_%a.err" "$script" train)
+            --output="$logs/train-%A_%a.out" --error="$logs/train-%A_%a.err" "$script" train "$cfg")
         array=${array%%;*}
         [[ "$array" =~ ^[0-9]+$ ]] || { echo "Unexpected array ID: $array" >&2; exit 1; }
         echo "Training array: $array"
         db=$(sbatch --parsable --job-name=vumc_db --dependency="afterok:$array" \
-            --kill-on-invalid-dep=yes --output="$logs/db-%j.out" --error="$logs/db-%j.err" "$script" db)
+            --kill-on-invalid-dep=yes --output="$logs/db-%j.out" --error="$logs/db-%j.err" "$script" db "$cfg")
         echo "Database job: ${db%%;*}"
         ;;
     train)
+        if [[ -n "${2:-}" ]]; then export VUMC_PWAS_CONFIG="$2"; fi
         chrom="${SLURM_ARRAY_TASK_ID:?Use sbatch --array=1-22%4 hpc_runs/sbatch_vumc_m2.sh train}"
         [[ "$chrom" =~ ^([1-9]|1[0-9]|2[0-2])$ ]] || exit 2
         exec bash hpc_runs/run_vumc_m2.sh pwas --chrom "$chrom" --to 2
         ;;
     db)
+        if [[ -n "${2:-}" ]]; then export VUMC_PWAS_CONFIG="$2"; fi
         [[ -z "${SLURM_ARRAY_TASK_ID:-}" ]] || { echo "Submit db once without --array" >&2; exit 2; }
         exec bash hpc_runs/run_vumc_m2.sh pwas --from 3 --to 3
         ;;
-    *) echo "Expected submit, train or db" >&2; exit 2 ;;
+    *) echo "Expected submit, rebuild, train or db" >&2; exit 2 ;;
 esac

@@ -53,7 +53,7 @@ PHENOTYPES:
 # Fit covariates and PEER factors on observed donors for each protein before Elastic Net.
 # Use the archived factors and all 9,123 candidate proteins. Only PEER used 5,335 complete rows.
 PWAS:
-  trainer: '3_xwas_models_covar.R'
+  trainer: '2_xwas_models_covar.R'
   model_prefix: VUMC_N323_EUR180K_addCovPEER1_noinv
   phenotype_file: *vumc_observed
   covariates_file: *vumc_covariates
