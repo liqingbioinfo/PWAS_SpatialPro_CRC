@@ -11,6 +11,7 @@
 
 # VUMC and GTEx analysis outputs. Allow summaries and final associations only.
 /data/01_VUMC_colon_protein/PWAS_202611/**
+/data/01_VUMC_colon_protein/Archive/**
 !/data/01_VUMC_colon_protein/PWAS_202611/**/
 !/data/01_VUMC_colon_protein/PWAS_202611/**/*_model_summaries.csv
 !/data/01_VUMC_colon_protein/PWAS_202611/**/*_model_summaries.txt
