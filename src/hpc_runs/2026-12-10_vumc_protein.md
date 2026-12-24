@@ -355,8 +355,21 @@ The first job checks the archived PWAS inputs and runs the trainer in dry-run
 mode for all chromosomes. Its `vumc_m2-<jobid>.out` log records both child
 job IDs. Chromosomes 1–22 run as separate tasks using `2_xwas_models_covar.R`,
 including the pilot chromosome. Each requests one CPU, 16 GB and up to three
-days. Four tasks can run concurrently. To change the limit, use e.g.
-`VUMC_MAX_PARALLEL=2 sbatch hpc_runs/sbatch_vumc_m2.sh` for the initial submission.
+days. By default all 22 chromosomes can run concurrently, subject to Slurm
+resources and account limits. For a lower limit on a new rebuild, use
+`VUMC_MAX_PARALLEL=4 sbatch hpc_runs/sbatch_vumc_m2.sh rebuild`.
+
+For an existing array, use the numeric **training array ID** from the
+`Training array:` line in the parent log. Do not submit a duplicate rebuild.
+
+```bash
+squeue -r -u "$USER" -n vumc_train -o "%.18F %.8K %.12T %R"
+read -rp "VUMC training array ID: " ARRAY_ID
+if [[ $ARRAY_ID =~ ^[0-9]+$ ]]; then
+    scontrol update JobId="$ARRAY_ID" ArrayTaskThrottle=22
+    squeue -r -j "$ARRAY_ID"
+fi
+```
 
 The script saves a YAML copy, module list and child logs in
 `M2_VUMC/run_records/slurm_<jobid>/`. A single database job
