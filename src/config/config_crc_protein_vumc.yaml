@@ -1,4 +1,5 @@
 # CRC colon protein analysis | VUMC, 323 donors
+# Final PWAS inputs: PWAS.association.result_files (Slurm 15496202).
 # ACCRE paths. PWAS uses observed protein values. pQTL mapping uses imputed values.
 COHORT: VUMC_N323
 BUILD: hg38
@@ -83,6 +84,8 @@ PWAS:
 
   snp_filter_rsid_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/genotype/processed_merge_5vcfs_T339_E328/nodup/E323/dosage_pfile/snps_in_gwas_ss/EUR180K_CRC_Pro_v2_E323.chr1_22.annot.tsv
   snp_filter_rsid_column: SNP
+  # Elastic Net on observed donors, with supplied adjustment terms fitted per protein.
+  # Three repetitions of 10-fold CV. Residual df must exceed 0.
   model:
     maf: 0.05
     cis_window: 1000000
@@ -93,14 +96,16 @@ PWAS:
     min_common_samples: 0  # No additional donor cutoff.
     min_cis_snps: 2
 
+  # Standard training destination. Keep future writes separate from the final run below.
   output_dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/M2_VUMC/pwas_models_covar
   model_filter:
     min_R2_global: 0.01
 
   # Current S-PrediXcan run uses the CRC GWAS releases above.
-  m2_association:
+  association:
     spredixcan: /data/l2_bioinfo1/liq17/biosoft/MetaXcan/software/SPrediXcan.py
     python_bin: python
+    # Stage 4 write destination. Downstream readers use result_files.
     output_dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/M2_VUMC/pwas_models_covar/SPrediXcan_PWAS_association
     gwas: *vumc_gwas
     snp_column: RSID
@@ -112,18 +117,11 @@ PWAS:
     skip_existing: true
     throw: true
 
-  # Historical cross-cohort inputs only. Match by gene_name.
-  # association:
-    # output_dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/PWAS_202611/TFTWAS_EUR180K/addCovPEER1_noinv
-    # meta_gene_column: gene_name
-    # # Historical meta-analysis inputs remain separate from new model outputs.
-    # result_files:
-      # EUR: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/PWAS_202611/TFTWAS_EUR180K/addCovPEER1_noinv/CRC_MedianNorm_323_EUR_CRC.TWAS.csv
-      # Multi: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/PWAS_202611/TFTWAS_EUR180K/addCovPEER1_noinv/CRC_MedianNorm_323_Multi_CRC.TWAS.csv
-    # gwas:
-      # - name: EUR
-      # - name: Multi
-
+    meta_gene_column: gene_name
+    # Final inputs for meta-analysis, coloc and SMR. Selected rebuild 15496202, 2,021 proteins per release.
+    result_files:
+      EUR: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/M2_VUMC/run_records/slurm_15496202/pwas_models_covar/SPrediXcan_PWAS_association/VUMC_N323_EUR180K_addCovPEER1_noinv.EUR.PWAS.csv
+      Multi: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/M2_VUMC/run_records/slurm_15496202/pwas_models_covar/SPrediXcan_PWAS_association/VUMC_N323_EUR180K_addCovPEER1_noinv.Multi.PWAS.csv
 
   # Follow up PWAS hits with all nominal cis pairs around the gene TSS.
   mol_coloc_smr:

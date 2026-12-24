@@ -4,8 +4,12 @@ Run cohort commands from `src` on ACCRE. The run guides cover environment setup,
 
 | Cohort | Run guide | Configuration | PWAS submission |
 | --- | --- | --- | --- |
-| GTEx N107 | [GTEx](hpc_runs/2026-12-17_gtex_protein_m2.md) | [GTEx YAML](config/config_crc_protein_gtex.yaml) | `sbatch hpc_runs/sbatch_gtex_m2.sh` |
-| VUMC N323 | [VUMC](hpc_runs/2026-12-10_vumc_protein.md) | [VUMC YAML](config/config_crc_protein_vumc.yaml) | `sbatch hpc_runs/sbatch_vumc_m2.sh` |
+| GTEx N107 | [GTEx](hpc_runs/2026-12-17_gtex_protein_m2.md) | [GTEx YAML](config/config_crc_protein_gtex.yaml) | `sbatch hpc_runs/sbatch_gtex_m2.sh rebuild` |
+| VUMC N323 | [VUMC](hpc_runs/2026-12-10_vumc_protein.md) | [VUMC YAML](config/config_crc_protein_vumc.yaml) | `sbatch hpc_runs/sbatch_vumc_m2.sh rebuild` |
+
+**Final PWAS inputs** are VUMC 15496202 and GTEx 15496189. See the
+[release checks, meta-analysis and file retention plan](hpc_runs/PWAS_final.md).
+Submission commands above are optional reruns.
 
 ## Check existing inputs
 

@@ -2,7 +2,7 @@
 
 Use config/config_crc_protein_gtex.yaml or config/config_crc_protein_vumc.yaml.
 PWAS.mol_coloc_smr selects nominal M2 cis pairs for each gene. Use --sig_genes
-to override historical PWAS result paths and --p_threshold to restrict the input.
+to override the selected final PWAS paths and --p_threshold to restrict the input.
 Without a threshold, every input row is tested. Check the GTEx residual SD
 before using qtl_sdY = 1. Multi uses the configured ALL LD reference.
 

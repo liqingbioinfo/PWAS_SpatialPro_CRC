@@ -1,4 +1,5 @@
 # CRC colon protein analysis | GTEx, 107 donors
+# Final PWAS inputs: PWAS.association.result_files (Slurm 15496189).
 # ACCRE paths. PWAS uses observed protein values. pQTL mapping uses imputed values.
 COHORT: &observed GTEx_N107_observed
 BUILD: hg38
@@ -134,6 +135,8 @@ PWAS:
 
   snp_filter_rsid_file: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/processed/genotype/processed_merge_5vcfs_T339_E328/nodup/E323/dosage_pfile/snps_in_gwas_ss/EUR180K_CRC_Pro_v2_E323.chr1_22.annot.tsv
   snp_filter_rsid_column: SNP
+  # Elastic Net on observed donors, with supplied adjustment terms fitted per protein.
+  # Three repetitions of 10-fold CV. Residual df must exceed 30.
   model:
     maf: 0.05
     cis_window: 1000000
@@ -144,6 +147,7 @@ PWAS:
     min_common_samples: 0  # No additional donor cutoff.
     min_cis_snps: 2
 
+  # Standard training destination. Keep future writes separate from the final run below.
   output_dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/M2_GTEx/pwas_models_covar
   model_filter:
     min_R2_global: 0.01
@@ -151,12 +155,13 @@ PWAS:
   association:
     spredixcan: /data/l2_bioinfo1/liq17/biosoft/MetaXcan/software/SPrediXcan.py
     python_bin: python
+    # Stage 4 write destination. Downstream readers use result_files.
     output_dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/M2_GTEx/pwas_models_covar/SPrediXcan_PWAS_association
     meta_gene_column: gene_name
-    # Historical meta-analysis inputs remain separate from new model outputs.
+    # Final inputs for meta-analysis, coloc and SMR. Selected rebuild 15496189, 1,313 proteins per release.
     result_files:
-      EUR: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/M2_GTEx/pwas_models/SPrediXcan_PWAS_association/GTEx_N107_observed_CRC180K.EUR.PWAS.csv
-      Multi: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/M2_GTEx/pwas_models/SPrediXcan_PWAS_association/GTEx_N107_observed_CRC180K.Multi.PWAS.csv
+      EUR: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/M2_GTEx/run_records/slurm_15496189/pwas_models_covar/SPrediXcan_PWAS_association/GTEx_N107_observed_CRC180K.EUR.PWAS.csv
+      Multi: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/M2_GTEx/run_records/slurm_15496189/pwas_models_covar/SPrediXcan_PWAS_association/GTEx_N107_observed_CRC180K.Multi.PWAS.csv
     snp_column: RSID
     effect_allele_column: A1
     non_effect_allele_column: A2

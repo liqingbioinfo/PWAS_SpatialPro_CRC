@@ -1,8 +1,39 @@
 # VUMC colon proteins on ACCRE · M2
 
+## Final PWAS results · Slurm 15496202
+
+**Use these two files for downstream work.** The association step is complete.
+For coloc and SMR, start with **Shared setup for C and D**, then C1. For the
+cross-cohort analysis, see [final inputs and file retention](PWAS_final.md).
+Sections B1–B4 document how to reproduce the models. Skip them for routine follow-up.
+
+| Release | Final S-PrediXcan CSV | Proteins |
+| --- | --- | ---: |
+| EUR | [VUMC_N323_EUR180K_addCovPEER1_noinv.EUR.PWAS.csv](../../data/01_VUMC_colon_protein/M2_VUMC/run_records/slurm_15496202/pwas_models_covar/SPrediXcan_PWAS_association/VUMC_N323_EUR180K_addCovPEER1_noinv.EUR.PWAS.csv) | 2,021 |
+| Multi | [VUMC_N323_EUR180K_addCovPEER1_noinv.Multi.PWAS.csv](../../data/01_VUMC_colon_protein/M2_VUMC/run_records/slurm_15496202/pwas_models_covar/SPrediXcan_PWAS_association/VUMC_N323_EUR180K_addCovPEER1_noinv.Multi.PWAS.csv) | 2,021 |
+
+The [cohort YAML](../config/config_crc_protein_vumc.yaml) selects these files through
+`PWAS.association.result_files`. The model directory on ACCRE is
+
+```text
+/data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/M2_VUMC/run_records/slurm_15496202/pwas_models_covar
+```
+
+| Training setting | VUMC |
+| --- | --- |
+| Input | Observed protein values, 323 donors. Retained models used 163–323 donors per protein |
+| Adjustment | All numeric columns from the supplied covariate and PEER files, matched by donor ID. Fit OLS on observed donors without inverse normalization |
+| Trainer | `2_xwas_models_covar.R`, autosomes 1–22, hg38 |
+| SNPs | EUR180K rsID filter, ±1 Mb around TSS, MAF ≥0.05, at least 2 usable cis SNPs |
+| Elastic Net | α = 0.5, 10-fold cross-validation repeated 3 times, seed 202612 |
+| Eligibility | No extra donor cutoff. Residual degrees of freedom > 0 |
+| Retention | Finite correlation and `R2_global > 0.01` |
+| Association | CRC EUR and Multi separately. Match RSID, effect A1, other A2, BETA and P |
+| Verification | 35 EUR and 38 Multi hits at P < 0.05 / 2021 per release. This is a check, not a filter on the CSV |
+
 Use the [VUMC wrapper](./run_vumc_m2.sh) from `src` with the
 [cohort YAML](../config/config_crc_protein_vumc.yaml). Choose either branch.
-For PWAS with an existing PEER file, go from the environment checks directly to B1.
+For a new model fit with the supplied PEER file, go from the environment checks to B1.
 
 | Decision | pQTL mapping | PWAS model building |
 | --- | --- | --- |
@@ -12,7 +43,7 @@ For PWAS with an existing PEER file, go from the environment checks directly to 
 | PEER | Estimate on complete features in M2/02 | Read existing factors from `PWAS.peer_file` |
 | Adjustment | Regress, inverse-normalize residuals, then map | Regress once in `2_xwas_models_covar.R`, with no INT |
 | Genotype | Per-chromosome PLINK 2 files | Existing per-chromosome `.GT.traw` exports |
-| Main output | `processed/protein/qtl_02` | `M2_VUMC/pwas_models_covar` |
+| Main output | `processed/protein/qtl_02` | Final run `M2_VUMC/run_records/slurm_15496202/pwas_models_covar` |
 
 **December 10 record.** The stage-2 dry run reported 8,766 complete features,
 323 samples and seven covariates. The earlier notes listed 60 PEER factors and
@@ -314,7 +345,7 @@ cd /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/src || exit 1
 test -s hpc_runs/rebuild_config.py || exit 1
 JOB=$(sbatch --parsable hpc_runs/sbatch_vumc_m2.sh rebuild) || exit 1
 JOB=${JOB%%;*}
-echo "Save this vumc parent job ID for B4 and C1: $JOB"
+echo "Save this vumc parent job ID for B4: $JOB"
 squeue -u "$USER"
 ```
 
@@ -442,7 +473,7 @@ import sys, yaml
 cfg, models, assoc, prefix = sys.argv[1:]
 p = yaml.safe_load(Path(cfg).read_text())["PWAS"]
 a = p.get("m2_association") or p["association"]
-if (p["output_dir"], a["output_dir"], p["model_prefix"]) != (models, assoc, prefix):
+if (Path(p["output_dir"]).resolve(), Path(a["output_dir"]).resolve(), p["model_prefix"]) != (Path(models).resolve(), Path(assoc).resolve(), prefix):
     raise SystemExit("Run YAML and expected model paths disagree. Check the parent ID.")
 print("Model directory:", models)
 print("Association directory:", assoc)
@@ -521,36 +552,27 @@ GWAS files and allele coding before interpreting either analysis.
 
 ## C. PWAS proteins to cis-pQTL coloc and SMR/HEIDI
 
-### Step C1. Select the PWAS results and check the nominal cis pairs
+### Step C1. Verify the final PWAS files and nominal cis pairs
 
-Complete A2 and B4 first. Use the current M2 CSV explicitly because
-`PWAS.association.result_files` selects older results. Each input needs
-`gene_name` and `pvalue`. The default below processes every row. To restrict both
-tests to hits, set `PWAS_P_THRESHOLD` to your study's prespecified cutoff before C1,
-or supply a selected CSV with the same columns. No significance cutoff is assumed.
+Use the shared setup above with the current cohort YAML. The run snapshot documents
+training and may contain historical paths. C2 and C3 read the final CSVs from the
+current YAML automatically. Stage A2 nominal cis pairs are also required.
+All rows are processed unless you set `PWAS_P_THRESHOLD` before this step.
 
 ```bash
-read -rp "Same vumc parent ID as B4 or standard: " JOB
-if [[ $JOB =~ ^[0-9]+$ ]]; then
-    CFG="$OUT/run_records/slurm_$JOB/config_crc_protein_vumc.yaml"
-    ASSOC="$OUT/run_records/slurm_$JOB/pwas_models_covar/SPrediXcan_PWAS_association"
-elif [[ $JOB == standard ]]; then
-    ASSOC="$OUT/pwas_models_covar/SPrediXcan_PWAS_association"
-else
-    echo "Expected a numeric job ID or standard" >&2
-    exit 1
-fi
-cp "$CFG" "$FOLLOW/pwas-input.yaml"
-echo "$ASSOC" | tee "$FOLLOW/pwas-input-directory.txt"
-PREFIX="VUMC_N323_EUR180K_addCovPEER1_noinv"
 FILTER=()
 if [[ -n "${PWAS_P_THRESHOLD:-}" ]]; then FILTER=(--p_threshold "$PWAS_P_THRESHOLD"); fi
-for GW in EUR Multi; do
-    csv="$ASSOC/$PREFIX.$GW.PWAS.csv"
-    head -n 1 "$csv"
-done
-Rscript - "$CFG" <<'RS'
+Rscript - "$CFG" <<'RS' | tee "$FOLLOW/pwas-inputs.txt"
 cfg <- yaml::read_yaml(commandArgs(TRUE)[1])
+for (gw in c("EUR", "Multi")) {
+    path <- cfg$PWAS$association$result_files[[gw]]
+    stopifnot(endsWith(path, paste0("/slurm_15496202/pwas_models_covar/SPrediXcan_PWAS_association/VUMC_N323_EUR180K_addCovPEER1_noinv.", gw, ".PWAS.csv")))
+    x <- data.table::fread(path)
+    stopifnot(nrow(x) == 2021, all(c("gene_name", "pvalue") %in% names(x)),
+              !anyNA(x$gene_name), !anyDuplicated(x$gene_name), all(is.finite(x$pvalue)),
+              all(x$pvalue >= 0 & x$pvalue <= 1))
+    cat(gw, nrow(x), path, "\n")
+}
 template <- cfg$PWAS$mol_coloc_smr$mol_cis_qtls
 files <- vapply(1:22, function(i) sub("{chrom}", as.character(i), template, fixed=TRUE), "")
 missing <- files[!file.exists(files) | file.size(files) == 0]
@@ -566,7 +588,7 @@ top hits. Coloc and SMR share the gene TSS ±500 kb window inside the ±1 Mb cis
 ```bash
 for GW in EUR Multi; do
     Rscript "$O/coloc.R" --config "$CFG" --gwas_cohort "$GW" \
-        --sig_genes "$ASSOC/$PREFIX.$GW.PWAS.csv" "${FILTER[@]}" \
+        "${FILTER[@]}" \
         --outdir "$FOLLOW/$GW/coloc" 2>&1 | tee "$FOLLOW/coloc-$GW.log"
     head -n 2 "$FOLLOW/$GW/coloc/omics_coloc_${GW}_cis.coloc.csv"
 done
@@ -585,7 +607,7 @@ and ALL for Multi. Review the suitability of the ALL panel for the study.
 for GW in EUR Multi; do
     S="$FOLLOW/$GW/smr"
     Rscript "$O/smr_heidi_inputs.R" --config "$CFG" --gwas_cohort "$GW" \
-        --sig_genes "$ASSOC/$PREFIX.$GW.PWAS.csv" "${FILTER[@]}" \
+        "${FILTER[@]}" \
         --plink2_bin "$PLINK2_BIN" --outdir "$S" 2>&1 | tee "$FOLLOW/smr-prep-$GW.log"
     head -n 3 "$S/smr_heidi_manifest_$GW.tsv"
 done
@@ -682,7 +704,6 @@ ls -lh "$L/Protein_EUR_Multi_cis_trans_BFsig.coloc_smrheidi.csv"
 
 Standard models and association CSVs stay under `M2_VUMC/pwas_models_covar`.
 Check `SPrediXcan_PWAS_association/logs` and the matched model counts for both releases.
-The historical `PWAS.association.result_files` entries still select the prior
-`PWAS_202611` EUR and Multi outputs for cross-cohort meta-analysis.
-Running stage 4 does not switch those inputs. Verify the selected release and
-model set in both cohorts before running a new meta-analysis.
+The selected VUMC inputs remain pinned to Slurm 15496202. New training and
+S-PrediXcan runs do not change that selection. Keep the final run and its
+database, covariance, model summaries and run records together.

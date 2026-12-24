@@ -68,7 +68,7 @@ import yaml
 
 cfg = yaml.safe_load(open(sys.argv[1]))
 P = cfg.get("PWAS") or sys.exit("ERROR: the cohort config has no PWAS block")
-# VUMC keeps historical meta-analysis inputs in association.result_files.
+# Older VUMC snapshots use m2_association. Stage 4 only writes to output_dir.
 A = P.get("m2_association") or P.get("association") or sys.exit("ERROR: the config has no PWAS.association block")
 remap = cfg.get("PATH_REMAP") or {}
 
