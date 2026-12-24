@@ -13,10 +13,15 @@ def create(source, target):
     new = target.resolve().parent / "pwas_models_covar"
     if association["output_dir"] != previous + "/SPrediXcan_PWAS_association":
         raise ValueError("Unexpected association directory. Check the cohort YAML.")
-    model["output_dir"] = str(new)
-    association["output_dir"] = str(new / "SPrediXcan_PWAS_association")
+    model["output_dir"] = new.as_posix()
+    association["output_dir"] = (new / "SPrediXcan_PWAS_association").as_posix()
     # Preserve R YAML types, comments and anchors. Only the two output paths may change.
-    updated = text.replace(previous, str(new))
+    # Final CSV references may share the same prefix. Leave them pinned.
+    updated = "".join(
+        line.replace(previous, new.as_posix(), 1)
+        if line.lstrip().startswith("output_dir:") else line
+        for line in text.splitlines(keepends=True)
+    )
     if yaml.safe_load(updated) != expected:
         raise ValueError("Rebuild would change other settings")
     new.mkdir(exist_ok=False)

@@ -1,0 +1,3 @@
+GWAS_cohort,Cohorts,R2_global_filter,ACAT_source,Genes_in_meta,Genes_in_all_cohorts,Genes_with_all_zscores,Genes_same_zscore_direction,Genes_different_zscore_direction,Significant_bonferroni_0.05,Significant_BH_0.05,Genes_kept_VUMC_N323,Genes_kept_GTEx_N107_observed
+EUR,VUMC_N323+GTEx_N107_observed,> 0.01,internal,2863,471,471,295,176,39,95,2021,1313
+Multi,VUMC_N323+GTEx_N107_observed,> 0.01,internal,2863,471,471,315,156,40,121,2021,1313

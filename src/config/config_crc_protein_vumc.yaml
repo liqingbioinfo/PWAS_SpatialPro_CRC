@@ -96,8 +96,8 @@ PWAS:
     min_common_samples: 0  # No additional donor cutoff.
     min_cis_snps: 2
 
-  # Standard training destination. Keep future writes separate from the final run below.
-  output_dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/M2_VUMC/pwas_models_covar
+  # Final VUMC model directory. Use the rebuild launcher for new training.
+  output_dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/M2_VUMC/run_records/slurm_15496202/pwas_models_covar
   model_filter:
     min_R2_global: 0.01
 
@@ -105,8 +105,8 @@ PWAS:
   association:
     spredixcan: /data/l2_bioinfo1/liq17/biosoft/MetaXcan/software/SPrediXcan.py
     python_bin: python
-    # Stage 4 write destination. Downstream readers use result_files.
-    output_dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/M2_VUMC/pwas_models_covar/SPrediXcan_PWAS_association
+    # Final S-PrediXcan output for the same model set.
+    output_dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/M2_VUMC/run_records/slurm_15496202/pwas_models_covar/SPrediXcan_PWAS_association
     gwas: *vumc_gwas
     snp_column: RSID
     effect_allele_column: A1

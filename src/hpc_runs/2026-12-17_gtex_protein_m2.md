@@ -302,11 +302,13 @@ Check the R versions before training. Keep `r-installed.lock` for future restore
 
 ```bash
 bash hpc_runs/run_gtex_m2.sh pwas --chrom 22 --to 2 --dry-run || exit 1
-bash hpc_runs/run_gtex_m2.sh pwas --chrom 22 --to 2 2>&1 | tee "$RUN/pwas-pilot.log"
-head -n 3 "$OUT/pwas_models_covar/GTEx_N107_observed_CRC180K_chr22_model_summaries.txt"
+PILOT="$RUN/pilot.yaml"
+"$PYTHON_BIN" hpc_runs/rebuild_config.py config/config_crc_protein_gtex.yaml "$PILOT"
+GTEX_PWAS_CONFIG="$PILOT" bash hpc_runs/run_gtex_m2.sh pwas --chrom 22 --to 2 2>&1 | tee "$RUN/pwas-pilot.log"
+head -n 3 "$RUN/pwas_models_covar/GTEx_N107_observed_CRC180K_chr22_model_summaries.txt"
 ```
 
-Check sample counts, alleles and prediction metrics against the previous run. There is **no 100-donor cutoff**. The Elastic Net uses alpha 0.5, three repeats of 10-fold cross-validation and seed `20250209`. Models still require usable cis variants and valid cross-validation folds.
+Check sample counts, alleles and prediction metrics against the previous run. There is **no 100-donor cutoff**. The Elastic Net uses alpha 0.5, three repeats of 10-fold cross-validation and seed `202612`. Models still require usable cis variants and valid cross-validation folds.
 
 ### Step B3. Train all chromosomes and build the database
 
@@ -341,22 +343,10 @@ fi
 ```
 
 Wait for the database job to show `COMPLETED` with exit code `0:0`.
-Then **skip B3b and go to B4**. If a rebuild task fails, inspect the logs
-under `run_records/slurm_<parent_id>/`. For targeted retries, pass the absolute
-run-specific YAML as the argument after `train` or `db`. Omitting it targets
-the original directory.
+Then go to B4. Both default and explicit rebuild submissions create a separate
+run. Never train directly into the final GTEx directory.
 
-#### B3b. Alternative standard submission to the original output directory
-
-From the project `src` directory on ACCRE, choose **one** route. For Slurm,
-use the [GTEx M2 batch script](./sbatch_gtex_m2.sh) after preparing the
-observed matrix and PEER design. Archive any previous `pwas_models_covar`
-outputs before retraining and keep the checkout unchanged until all jobs finish.
-
-```bash
-sbatch hpc_runs/sbatch_gtex_m2.sh
-squeue -u "$USER"
-```
+#### B3b. Monitor and retry an isolated run
 
 The first job checks PWAS preparation and dry-runs the trainer for all chromosomes.
 Its `gtex_m2-<jobid>.out` file records the child job IDs. The training array runs
@@ -373,15 +363,18 @@ then rebuild after all 22 tasks have succeeded, use the following two commands
 separately. Verify the original database job was cancelled before resubmitting it.
 
 ```bash
-sbatch --array=3,8 hpc_runs/sbatch_gtex_m2.sh train
+RETRY_CFG="$PWD/../data/02_GTEx_colon_protein/M2_GTEx/run_records/slurm_${JOB:?Set the B3a parent ID}/config_crc_protein_gtex.yaml"
+sbatch --array=3,8 hpc_runs/sbatch_gtex_m2.sh train "$RETRY_CFG"
 # Only after the retry and every other chromosome have completed successfully
-sbatch hpc_runs/sbatch_gtex_m2.sh db
+sbatch hpc_runs/sbatch_gtex_m2.sh db "$RETRY_CFG"
 ```
 
 For a sequential run in an allocated compute shell instead, use the following command.
 
 ```bash
-bash hpc_runs/run_gtex_m2.sh pwas --to 3 2>&1 | tee "$RUN/pwas-models.log"
+SEQ=$(mktemp -d "$OUT/run_records/sequential_XXXXXXXX")
+"$PYTHON_BIN" hpc_runs/rebuild_config.py config/config_crc_protein_gtex.yaml "$SEQ/config_crc_protein_gtex.yaml"
+GTEX_PWAS_CONFIG="$SEQ/config_crc_protein_gtex.yaml" bash hpc_runs/run_gtex_m2.sh pwas --to 3 2>&1 | tee "$SEQ/pwas-models.log"
 ```
 
 This reuses the existing ALT `.traw` files and trains chromosomes 1–22, including chromosome 22 again. Stage 3 checks for the summary, weight and covariance files from all configured chromosomes.
@@ -393,7 +386,7 @@ The default `pwas` command stops after the database. Run stage 4 explicitly.
 #### B4a. Select and verify the completed run
 
 Start a compute shell on ACCRE. Enter the **gtex parent ID from B3a**
-at the prompt. Only enter `standard` if you deliberately used B3b.
+at the prompt. Enter `final` to verify the selected GTEx run (15496189).
 This also works in a new session. Keep this shell open through B4b.
 
 ```bash
@@ -404,18 +397,17 @@ export PYTHONNOUSERSITE=1
 export PYTHON_BIN="$PWD/M2_BulkTranscriptomics/02_quantitative_trait_loci/.venv/bin/python"
 OUT="/data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/M2_GTEx"
 PREFIX="GTEx_N107_observed_CRC180K"
-read -rp "gtex rebuild parent ID or standard: " JOB
+read -rp "GTEx rebuild parent ID or final: " JOB
 if [[ $JOB =~ ^[0-9]+$ ]]; then
     RUN="$OUT/run_records/slurm_$JOB"
     CFG="$RUN/config_crc_protein_gtex.yaml"
     MODELS="$RUN/pwas_models_covar"
-elif [[ $JOB == standard ]]; then
-    RUN="$OUT/run_records/association_$(date -u +%Y%m%dT%H%M%SZ)"
-    mkdir -p "$RUN"
+elif [[ $JOB == final ]]; then
+    RUN="$OUT/run_records/slurm_15496189"
     CFG="$PWD/config/config_crc_protein_gtex.yaml"
-    MODELS="$OUT/pwas_models_covar"
+    MODELS="$RUN/pwas_models_covar"
 else
-    echo "Expected a numeric job ID or standard" >&2
+    echo "Expected a numeric job ID or final" >&2
     exit 1
 fi
 ASSOC="$MODELS/SPrediXcan_PWAS_association"
@@ -436,6 +428,9 @@ ls -lh "$MODELS/$PREFIX.db" "$MODELS/${PREFIX}_cov.txt.gz" "$MODELS/${PREFIX}_mo
 ```
 
 #### B4b. Run stage 4 for EUR and Multi
+
+For the final run, skip this block. Both CSVs are already available. Use this
+block only to generate associations for a new model set.
 
 The command passes the selected YAML to the wrapper for this invocation only.
 Check the logs for the expected 22 GWAS chromosomes per release and the matched

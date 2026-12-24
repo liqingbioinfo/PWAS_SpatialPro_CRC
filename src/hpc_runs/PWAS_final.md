@@ -6,8 +6,8 @@
 | GTEx | 15496189 | 1,313 | [Parameters and CSVs](2026-12-17_gtex_protein_m2.md) |
 
 The two current cohort YAMLs in `src/config` select EUR and Multi explicitly through
-`PWAS.association.result_files`. The model and association `output_dir` fields remain
-write destinations for new work. Leave the original Slurm YAML snapshots unchanged.
+`PWAS.association.result_files`. Model and association directories point to VUMC 15496202 and GTEx 15496189.
+Both Slurm launchers isolate new training in separate job directories. Leave the original Slurm YAML snapshots unchanged.
 They record training inputs and may still refer to previous association releases.
 
 ## Verify the four inputs

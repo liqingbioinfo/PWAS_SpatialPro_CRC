@@ -147,16 +147,16 @@ PWAS:
     min_common_samples: 0  # No additional donor cutoff.
     min_cis_snps: 2
 
-  # Standard training destination. Keep future writes separate from the final run below.
-  output_dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/M2_GTEx/pwas_models_covar
+  # Final GTEx model directory. Use the rebuild launcher for new training.
+  output_dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/M2_GTEx/run_records/slurm_15496189/pwas_models_covar
   model_filter:
     min_R2_global: 0.01
 
   association:
     spredixcan: /data/l2_bioinfo1/liq17/biosoft/MetaXcan/software/SPrediXcan.py
     python_bin: python
-    # Stage 4 write destination. Downstream readers use result_files.
-    output_dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/M2_GTEx/pwas_models_covar/SPrediXcan_PWAS_association
+    # Final S-PrediXcan output for the same model set.
+    output_dir: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protein/M2_GTEx/run_records/slurm_15496189/pwas_models_covar/SPrediXcan_PWAS_association
     meta_gene_column: gene_name
     # Final inputs for meta-analysis, coloc and SMR. Selected rebuild 15496189, 1,313 proteins per release.
     result_files:

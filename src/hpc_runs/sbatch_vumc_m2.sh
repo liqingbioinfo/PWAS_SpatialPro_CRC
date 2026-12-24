@@ -50,11 +50,8 @@ case "${1:-submit}" in
         logs="$PWD/../data/01_VUMC_colon_protein/M2_VUMC/run_records/slurm_$SLURM_JOB_ID"
         mkdir -p "$logs"
         cfg="$logs/config_crc_protein_vumc.yaml"
-        if [[ ${1:-submit} == rebuild ]]; then
-            "$PYTHON_BIN" hpc_runs/rebuild_config.py "config/config_crc_protein_vumc.yaml" "$cfg"
-        else
-            cp "config/config_crc_protein_vumc.yaml" "$cfg"
-        fi
+        # Always isolate new training from the selected final VUMC model set.
+        "$PYTHON_BIN" hpc_runs/rebuild_config.py "config/config_crc_protein_vumc.yaml" "$cfg"
         module list > "$logs/modules.txt" 2>&1
         echo "Logs: $logs"
         array=$(sbatch --parsable --job-name=vumc_train --array="1-22%$limit" \
@@ -67,13 +64,13 @@ case "${1:-submit}" in
         echo "Database job: ${db%%;*}"
         ;;
     train)
-        if [[ -n "${2:-}" ]]; then export VUMC_PWAS_CONFIG="$2"; fi
+        export VUMC_PWAS_CONFIG="${2:?Pass the run-specific YAML for this job}"
         chrom="${SLURM_ARRAY_TASK_ID:?Use sbatch --array=1-22 hpc_runs/sbatch_vumc_m2.sh train}"
         [[ "$chrom" =~ ^([1-9]|1[0-9]|2[0-2])$ ]] || exit 2
         exec bash hpc_runs/run_vumc_m2.sh pwas --chrom "$chrom" --to 2
         ;;
     db)
-        if [[ -n "${2:-}" ]]; then export VUMC_PWAS_CONFIG="$2"; fi
+        export VUMC_PWAS_CONFIG="${2:?Pass the run-specific YAML for this job}"
         [[ -z "${SLURM_ARRAY_TASK_ID:-}" ]] || { echo "Submit db once without --array" >&2; exit 2; }
         exec bash hpc_runs/run_vumc_m2.sh pwas --from 3 --to 3
         ;;

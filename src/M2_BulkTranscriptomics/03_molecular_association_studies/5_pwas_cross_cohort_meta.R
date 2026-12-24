@@ -83,9 +83,9 @@ acat_internal <- function(p) {
   is_small <- p < 1e-16
   stat <- 0
   if (any(is_small))  stat <- stat + sum((w[is_small] / p[is_small]) / pi)
-  if (any(!is_small)) stat <- stat + sum(w[!is_small] * tan((0.5 - p[!is_small]) * pi))
+  if (any(!is_small)) stat <- stat + sum(w[!is_small] * (1 / tanpi(p[!is_small])))
 
-  if (stat > 1e15) (1 / stat) / pi else 1 - pcauchy(stat)
+  if (stat > 1e15) (1 / stat) / pi else pcauchy(stat, lower.tail = FALSE)
 }
 
 #' Combine the p-values a gene actually has. NAs are dropped BEFORE the call --

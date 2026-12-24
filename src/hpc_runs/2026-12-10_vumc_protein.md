@@ -70,7 +70,7 @@ ROOT="$PWD/../data/01_VUMC_colon_protein"
 CFG="$PWD/config/config_crc_protein_vumc.yaml"
 QT="$ROOT/processed/protein/qtl_02"
 ID=annot_file_imputation_result_MedianNorm_Log2_323
-MODELS="$OUT/pwas_models_covar"
+MODELS="$RUN/pwas_models_covar"
 PREFIX=VUMC_N323_EUR180K_addCovPEER1_noinv
 mkdir -p "$RUN"
 echo "$RUN"
@@ -304,13 +304,15 @@ Check the R versions before training. Keep `r-installed.lock` for future restore
 
 ```bash
 bash hpc_runs/run_vumc_m2.sh pwas-prep --chrom 22 2>&1 | tee "$RUN/pwas-check.log"
-bash hpc_runs/run_vumc_m2.sh pwas --chrom 22 --to 2 2>&1 | tee "$RUN/pwas-pilot.log"
+PILOT="$RUN/pilot.yaml"
+"$PYTHON_BIN" hpc_runs/rebuild_config.py "$CFG" "$PILOT"
+VUMC_PWAS_CONFIG="$PILOT" bash hpc_runs/run_vumc_m2.sh pwas --chrom 22 --to 2 2>&1 | tee "$RUN/pwas-pilot.log"
 head -n 3 "$MODELS/${PREFIX}_chr22_model_summaries.txt"
 head -n 3 "$MODELS/${PREFIX}_chr22_weights.txt"
 ```
 
 The [shared trainer](../M2_BulkTranscriptomics/03_molecular_association_studies/2_xwas_models_covar.R)
-runs as stage 2. The leading 3 in its filename is independent of the stage number.
+runs as stage 2.
 
 - Match protein IDs to genotype IDs using `ProIDs_MapTo_GenoIDs.csv`. Inspect
   `_protein_genotype_mapping.txt` and `_matched_samples.txt` for dropped donors
@@ -327,7 +329,7 @@ runs as stage 2. The leading 3 in its filename is independent of the stage numbe
   100-donor cutoff and no additional inverse-normal transformation.
 - Drop missing or monomorphic variants within the retained donors. Require at
   least two usable cis SNPs. Fit Elastic Net with alpha 0.5, three repeats of
-  balanced 10-fold CV and seed 20250209. Inspect per-protein `n_samples`, fitted
+  balanced 10-fold CV and seed 202612. Inspect per-protein `n_samples`, fitted
   and skipped counts, nonzero weights and `R2_global`. Resolve any failures
   before combining chromosomes.
 
@@ -364,23 +366,10 @@ fi
 ```
 
 Wait for the database job to show `COMPLETED` with exit code `0:0`.
-Then **skip B3b and go to B4**. If a rebuild task fails, inspect the logs
-under `run_records/slurm_<parent_id>/`. For targeted retries, pass the absolute
-run-specific YAML as the argument after `train` or `db`. Omitting it targets
-the original directory.
+Then go to B4. Both default and explicit rebuild submissions create an isolated
+run. Never train directly into the final VUMC directory.
 
-#### B3b. Alternative standard submission to the original output directory
-
-Choose either Slurm or sequential training. Preserve the current M2 outputs
-first and keep the code and YAML unchanged until the database job finishes.
-
-**Slurm submission.** From the project `src` directory, submit the
-[VUMC batch script](./sbatch_vumc_m2.sh) once, without an array flag.
-
-```bash
-sbatch hpc_runs/sbatch_vumc_m2.sh
-squeue -u "$USER"
-```
+#### B3b. Monitor and retry an isolated run
 
 The first job checks the archived PWAS inputs and runs the trainer in dry-run
 mode for all chromosomes. Its `vumc_m2-<jobid>.out` log records both child
@@ -407,18 +396,18 @@ The script saves a YAML copy, module list and child logs in
 runs after every task succeeds. PEER estimation, pQTL mapping and
 S-PrediXcan are separate from this submission.
 
-If a task fails, inspect its log and correct the cause. For example, retry
-only chromosomes 3 and 8 with `sbatch --array=3,8 hpc_runs/sbatch_vumc_m2.sh train`.
-Once all chromosomes have succeeded and the original dependent job has
-been cancelled, submit `sbatch hpc_runs/sbatch_vumc_m2.sh db` once.
-
-**Sequential alternative.** In an allocated compute shell, run the following
-commands instead of the Slurm submission.
+For retries, use the B3a parent ID and pass its absolute YAML path. For example,
+after correcting failures on chromosomes 3 and 8, retry those tasks only.
 
 ```bash
-bash hpc_runs/run_vumc_m2.sh pwas-prep 2>&1 | tee "$RUN/pwas-input-check-all.log"
-bash hpc_runs/run_vumc_m2.sh pwas --to 3 2>&1 | tee "$RUN/pwas-models.log"
+RUN="$OUT/run_records/slurm_${JOB:?Set the B3a parent ID}"
+RETRY_CFG="$RUN/config_crc_protein_vumc.yaml"
+sbatch --array=3,8 hpc_runs/sbatch_vumc_m2.sh train "$RETRY_CFG"
 ```
+
+After all tasks succeed and the original dependent job is cancelled, run
+`sbatch hpc_runs/sbatch_vumc_m2.sh db "$RETRY_CFG"` once. Use B4a to select
+the completed run before checking the models below.
 
 Keep all model files from the same run. The database builder checks for
 nonempty summary, weight and covariance files for each chromosome. It keeps
@@ -441,7 +430,7 @@ PY
 #### B4a. Select and verify the completed run
 
 Start a compute shell on ACCRE. Enter the **vumc parent ID from B3a**
-at the prompt. Only enter `standard` if you deliberately used B3b.
+at the prompt. Enter `final` to inspect the selected VUMC run (15496202).
 This also works in a new session. Keep this shell open through B4b.
 
 ```bash
@@ -452,18 +441,17 @@ export PYTHONNOUSERSITE=1
 export PYTHON_BIN="$PWD/M2_BulkTranscriptomics/02_quantitative_trait_loci/.venv/bin/python"
 OUT="/data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/01_VUMC_colon_protein/M2_VUMC"
 PREFIX="VUMC_N323_EUR180K_addCovPEER1_noinv"
-read -rp "vumc rebuild parent ID or standard: " JOB
+read -rp "VUMC rebuild parent ID or final: " JOB
 if [[ $JOB =~ ^[0-9]+$ ]]; then
     RUN="$OUT/run_records/slurm_$JOB"
     CFG="$RUN/config_crc_protein_vumc.yaml"
     MODELS="$RUN/pwas_models_covar"
-elif [[ $JOB == standard ]]; then
-    RUN="$OUT/run_records/association_$(date -u +%Y%m%dT%H%M%SZ)"
-    mkdir -p "$RUN"
+elif [[ $JOB == final ]]; then
+    RUN="$OUT/run_records/slurm_15496202"
     CFG="$PWD/config/config_crc_protein_vumc.yaml"
-    MODELS="$OUT/pwas_models_covar"
+    MODELS="$RUN/pwas_models_covar"
 else
-    echo "Expected a numeric job ID or standard" >&2
+    echo "Expected a numeric job ID or final" >&2
     exit 1
 fi
 ASSOC="$MODELS/SPrediXcan_PWAS_association"
@@ -702,7 +690,7 @@ ls -lh "$L/Protein_EUR_Multi_cis_trans_BFsig.coloc_smrheidi.csv"
 
 ## Output history
 
-Standard models and association CSVs stay under `M2_VUMC/pwas_models_covar`.
+The model and association directories both use `M2_VUMC/run_records/slurm_15496202/pwas_models_covar`.
 Check `SPrediXcan_PWAS_association/logs` and the matched model counts for both releases.
 The selected VUMC inputs remain pinned to Slurm 15496202. New training and
 S-PrediXcan runs do not change that selection. Keep the final run and its
