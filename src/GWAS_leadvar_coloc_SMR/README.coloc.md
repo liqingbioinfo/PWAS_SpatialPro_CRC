@@ -170,7 +170,7 @@ is written as `NA`, without borrowing sample sizes from CRC analyses.
 Optional settings under `Protein_QTLs.smr` are `min_overlap_snps` (3), `batch_size`
 (250000), `peqtl_smr` (5e-8), `peqtl_heidi` (1.57e-3), `heidi_mtd` (1),
 `heidi_min_m` (3), `heidi_max_m` (20), `ld_lower_limit` (0.05),
-`ld_upper_limit` (0.9), `maf` (0.01), `diff_freq` (0.20), `diff_freq_prop` (0.05),
+`ld_upper_limit` (0.9), `maf` (0.01), `diff_freq` (0.20), `diff_freq_prop` (0.10),
 `thread_num` (8), and `plink2_bin` (`plink2`). Runner executable overrides are
 `RSCRIPT_BIN`, `PLINK2_BIN`, and `SMR_BIN`. `PLINK2_BIN` also overrides
 `smr.plink2_bin` during frequency preparation. Dense QTL statistics are required

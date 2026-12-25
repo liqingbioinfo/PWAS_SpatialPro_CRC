@@ -138,7 +138,7 @@ CFG <- list(
         ld_upper_limit = 0.9,
         maf            = 0.01,
         diff_freq      = 0.20,
-        diff_freq_prop = 0.05,
+        diff_freq_prop = 0.10,
         thread_num     = 8L,
         ## Kb, and must cover the whole region: the probe is annotated at the
         ## lead variant, so flank_length/1000 is exactly right.

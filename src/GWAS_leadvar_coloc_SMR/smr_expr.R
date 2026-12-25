@@ -8,7 +8,7 @@ smr_defaults <- function() list(
     peqtl_smr = 5e-8, peqtl_heidi = 1.57e-3, heidi_mtd = 1L,
     heidi_min_m = 3L, heidi_max_m = 20L, ld_lower_limit = 0.05,
     ld_upper_limit = 0.9, maf = 0.01, diff_freq = 0.20,
-    diff_freq_prop = 0.05, thread_num = 8L, plink2_bin = "plink2")
+    diff_freq_prop = 0.10, thread_num = 8L, plink2_bin = "plink2")
 
 smr_abs <- function(path) normalizePath(path, winslash = "/", mustWork = FALSE)
 
