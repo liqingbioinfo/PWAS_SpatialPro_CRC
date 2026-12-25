@@ -117,6 +117,28 @@ columns, lead coordinates, region bounds and instrument are retained in manifest
 Duplicate input rows receive separate task directories. Existing BESD/LD products
 require a fresh output directory when preparing again, to prevent stale reuse.
 
+The combined SMR TSV keeps one row per manifest task. Check `run_status`,
+`message`, `log_file` and `smr_file` for skipped tasks and failures. The
+01d merge carries these fields into the association CSV. Only completed tests
+with finite SMR P values count toward Bonferroni correction. When none are
+available, `n_tests` is zero and `BF_cutoff` is NA.
+
+To rebuild from saved outputs on ACCRE, run the following from `src/`.
+This replaces the combined TSV and merged CSVs without running SMR or PLINK.
+The original manifest, run-status TSV and referenced raw results must still
+be accessible. Use the actual manifest path if the output directory changed.
+
+```bash
+D=GWAS_leadvar_coloc_SMR
+for cohort in GTEx VUMC; do
+    dir="../data/xQTLs_Genes/Protein_QTLs/$cohort/SMR_HEIDI"
+    bash "$D/GWAS_leadvar_run_SMR_HEIDI.sh" --collect-only \
+        "$dir/SMR_HEIDI.Protein.cis_and_trans.manifest.tsv" &&
+    Rscript "$D/01d_LeadVariants_BF_significant_coloc_smrheidi.R" \
+        --config "config/config_crc_protein_${cohort,,}.yaml" --analysis Protein
+done
+```
+
 The instrument is the harmonized regional SNP with the smallest pQTL P value.
 Both cis and trans probes are placed at the GWAS lead position, so
 `--cis-wind = ceiling(lm_flank_bp / 1000)` covers the chosen region even when

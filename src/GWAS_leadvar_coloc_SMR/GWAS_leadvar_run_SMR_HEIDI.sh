@@ -29,12 +29,17 @@ if [[ $# -lt 1 ]]; then
     exit 1
 fi
 
+SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+if [[ "$1" == --collect-only ]]; then
+    [[ $# -eq 2 ]] || { echo "Expected --collect-only <manifest.tsv>" >&2; exit 1; }
+    exec "${RSCRIPT_BIN:-Rscript}" --vanilla "$SCRIPT_DIR/collect_smr.R" "$2"
+fi
+
 if [[ "$1" == --* || "$1" == -h ]]; then
-    SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
     RSCRIPT_BIN=${RSCRIPT_BIN:-Rscript}
     if [[ "$1" == --help || "$1" == -h ]]; then
         echo "Usage: bash $0 --config config/config_crc_protein_vumc.yaml --analysis Expr|APA|Splice|Protein"
-        echo "   or: bash $0 <SMR_HEIDI.manifest.tsv>"
+        echo "   or: bash $0 [--collect-only] <SMR_HEIDI.manifest.tsv>"
         exit 0
     fi
     # Use a sidecar: renv startup notices must not contaminate the filename.
@@ -136,7 +141,6 @@ do
     log_file="${task_out_prefix}.run.log"
     smr_file="${task_out_prefix}.smr"
     task_dir=$(dirname "$task_out_prefix")
-    mkdir -p "$task_dir"
 
     # Skip tasks that were not fully prepared.
     if [[ "$prep_status" != "prepared" ]]; then
@@ -148,6 +152,7 @@ do
         continue
     fi
 
+    mkdir -p "$task_dir"
     # Basic input checks.
     missing=0
     for f in "$gwas_ma" "$eqtl_flist" "$snplist"; do
@@ -370,12 +375,12 @@ do
         --out "$task_out_prefix" \
         >> "$log_file" 2>&1; then
 
-        if [[ -s "$smr_file" ]]; then
+        if [[ -s "$smr_file" ]] && awk 'NR>1 && NF {found=1; exit} END{exit !found}' "$smr_file"; then
             run_status="COMPLETED"
             msg="OK"
         else
             run_status="NO_SMR_OUTPUT"
-            msg="SMR command exited 0 but .smr output is absent/empty"
+            msg="SMR command exited 0 but .smr output is absent, empty or header-only"
         fi
     else
         run_status="SMR_FAILED"
@@ -389,111 +394,8 @@ do
 done < "$TASK_STREAM"
 
 # ==============================================================================
-# Collect all successful .smr files and add task metadata.
-# ==============================================================================
-"${RSCRIPT_BIN:-Rscript}" --vanilla - "$MANIFEST" "$RUN_STATUS" "$COMBINED" <<'RSCRIPT'
-args <- commandArgs(trailingOnly = TRUE)
-manifest_file <- args[1]
-status_file <- args[2]
-out_file <- args[3]
-
-read_tsv <- function(path) {
-  read.delim(
-    path,
-    header = TRUE,
-    sep = "\t",
-    quote = "",
-    comment.char = "",
-    check.names = FALSE,
-    stringsAsFactors = FALSE
-  )
-}
-
-write_tsv <- function(x, path) {
-  write.table(
-    x,
-    file = path,
-    sep = "\t",
-    quote = FALSE,
-    row.names = FALSE,
-    col.names = TRUE,
-    na = "NA"
-  )
-}
-
-m <- read_tsv(manifest_file)
-s <- read_tsv(status_file)
-
-# One task = one .smr path. Keying on it keeps gene x lead-variant pairs
-# distinct, which a gene-level key would collapse.
-m$smr_file <- paste0(m$task_out_prefix, ".smr")
-key <- "smr_file"
-meta_cols <- c(key, setdiff(names(m), names(s)))
-
-meta <- m[, meta_cols, drop = FALSE]
-meta <- meta[!duplicated(meta[[key]]), , drop = FALSE]
-
-# Preserve runner order while adding manifest metadata.
-s$.runner_order <- seq_len(nrow(s))
-s2 <- merge(s, meta, by = key, all.x = TRUE, sort = FALSE)
-s2 <- s2[order(s2$.runner_order), , drop = FALSE]
-s2$.runner_order <- NULL
-
-rows <- list()
-k <- 0L
-
-for (i in seq_len(nrow(s2))) {
-  if (!identical(as.character(s2$run_status[i]), "COMPLETED")) next
-
-  f <- as.character(s2$smr_file[i])
-  if (is.na(f) || !file.exists(f) || file.info(f)$size <= 0) next
-
-  z <- tryCatch(
-    read_tsv(f),
-    error = function(e) {
-      warning("Could not read SMR result: ", f, " :: ", conditionMessage(e))
-      NULL
-    }
-  )
-  if (is.null(z) || !nrow(z)) next
-
-  add_cols <- setdiff(names(s2), c("smr_file", "log_file", "message"))
-  add <- s2[rep(i, nrow(z)), add_cols, drop = FALSE]
-
-  k <- k + 1L
-  rows[[k]] <- cbind(add, z)
-}
-
-if (length(rows)) {
-  all_cols <- unique(unlist(lapply(rows, names), use.names = FALSE))
-
-  rows <- lapply(rows, function(x) {
-    miss <- setdiff(all_cols, names(x))
-    if (length(miss)) {
-      for (nm in miss) x[[nm]] <- NA
-    }
-    x[, all_cols, drop = FALSE]
-  })
-
-  out <- do.call(rbind, rows)
-  write_tsv(out, out_file)
-  message("Combined SMR+HEIDI results: ", out_file)
-  message("Rows: ", nrow(out))
-} else {
-  out <- data.frame(
-    analysis_group = character(),
-    cell_type = character(),
-    gene = character(),
-    cohort = character(),
-    eqtl_source = character(),
-    target_SNP = character(),
-    run_status = character(),
-    stringsAsFactors = FALSE
-  )
-  write_tsv(out, out_file)
-  message("No successful SMR result rows to combine. Empty result file: ", out_file)
-}
-RSCRIPT
+# Keep one row per manifest entry, including skipped tasks.
+"${RSCRIPT_BIN:-Rscript}" --vanilla "$SCRIPT_DIR/collect_smr.R" "$MANIFEST"
 
 echo
 echo "======================================================================"

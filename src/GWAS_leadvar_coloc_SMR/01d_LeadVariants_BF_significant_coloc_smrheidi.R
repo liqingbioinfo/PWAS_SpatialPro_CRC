@@ -195,20 +195,19 @@ dup_coloc <- coloc[, .N, by = KEY][N > 1L]
 if (nrow(dup_coloc)) die("coloc tables have conflicting duplicate keys; refusing to inflate lm rows")
 
 # ------------------------------------------------- SMR/HEIDI evidence (left) --
-smr <- fread(SMR_RES, select = unique(c(KEY, SMR_FILE_COLS,
-                                        intersect("run_status", smr_hdr))), check.names = FALSE)
-if ("run_status" %in% names(smr)) {
-    n_not_completed <- sum(smr$run_status != "COMPLETED", na.rm = TRUE)
-    if (n_not_completed) message("  note: dropping ", n_not_completed, " SMR rows with run_status != COMPLETED")
-    smr <- smr[run_status == "COMPLETED"]
-    smr[, run_status := NULL]
-}
+diagnostics <- intersect(c("run_status", "message", "log_file", "smr_file"), smr_hdr)
+smr <- fread(SMR_RES, select = c(KEY, SMR_FILE_COLS, diagnostics), check.names = FALSE)
+if (!"run_status" %in% names(smr)) smr[, run_status := "COMPLETED"]
+if (!"message" %in% names(smr)) smr[, message := NA_character_]
+smr[, message := as.character(message)]
+# Preserve the selected instrument for failed attempts, never count stale estimates.
+estimates <- setdiff(SMR_FILE_COLS, "target_SNP")
+smr[is.na(run_status) | run_status != "COMPLETED", (estimates) := NA]
 smr[, p_SMR := suppressWarnings(as.numeric(p_SMR))]
 smr[, p_HEIDI := suppressWarnings(as.numeric(p_HEIDI))]
 # Multiple-testing burden = SMR tests actually performed (finite p_SMR).
 SMR_N_TESTS <- sum(is.finite(smr$p_SMR))
-if (SMR_N_TESTS < 1L) die("SMR table contains no finite p_SMR values; cannot define BF_cutoff")
-SMR_BF_CUTOFF <- SMR_ALPHA / SMR_N_TESTS
+SMR_BF_CUTOFF <- if (SMR_N_TESTS) SMR_ALPHA / SMR_N_TESTS else NA_real_
 dup_smr <- smr[, .N, by = KEY][N > 1L]
 if (nrow(dup_smr))
     die("SMR table has ", nrow(dup_smr), " duplicated association keys; refusing to inflate lm rows")
@@ -217,6 +216,7 @@ setcolorder(smr, c(KEY, SMR_FILE_COLS))
 # -------------------------------------------------------------------- combine --
 out <- merge(lm, coloc, by = KEY, all.x = TRUE, sort = FALSE)
 out <- merge(out, smr, by = KEY, all.x = TRUE, sort = FALSE)
+out[is.na(run_status), `:=`(run_status = "NOT_REPORTED", message = "No matching SMR status available")]
 if (nrow(out) != n_lm) die("Join changed the lm row count (", n_lm, " -> ", nrow(out), ")")
 # Study-level constants: carried on every row, including associations SMR did not test.
 out[, `:=`(BF_cutoff = SMR_BF_CUTOFF, n_tests = SMR_N_TESTS)]
@@ -245,7 +245,8 @@ tally <- function(d) data.table(
     n_lead_variants = uniqueN(d$GWAS_rsID),
     n_coloc_tested = sum(!is.na(d[["coloc_PP.H4.abf"]])),
     n_coloc_support = sum(d$coloc_support),
-    n_smr_tested = sum(!is.na(d$p_SMR)),
+    n_smr_tested = sum(is.finite(d$p_SMR)),
+    n_smr_without_estimate = sum(!is.finite(d$p_SMR)),
     n_smr_heidi_support = sum(d$SMR_HEIDI_support),
     n_support_either = sum(d$support_coloc0p8_or_SMR),
     n_support_both = sum(d$coloc_support & d$SMR_HEIDI_support),

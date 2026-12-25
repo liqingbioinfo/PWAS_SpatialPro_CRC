@@ -96,6 +96,10 @@ smr_prepare_one <- function(row, g, q, ld, settings, prefix, outdir, cohort_name
     for (key in c("target_SNP", "gwas_ma", "eqtl_esd", "eqtl_flist", "beqtl_prefix",
                   "snplist", "task_out_prefix")) m[[key]] <- NA_character_
     for (key in names(smr_defaults())) m[[key]] <- settings[[key]]
+    # Assign a unique path before any early return, including skipped tasks.
+    taskdir <- file.path(outdir, sprintf("%s_%06d", row$coloc_mode, row$task_id))
+    base <- file.path(taskdir, analysis)
+    m$task_out_prefix <- paste0(base, ".SMR_HEIDI")
     gw <- g[POS >= row$coloc_start & POS <= row$coloc_end]
     eq <- if (nrow(q)) q[target == gene_key(row$gene_id) & CHR == row$coloc_chr &
                          POS >= row$coloc_start & POS <= row$coloc_end] else q
@@ -125,15 +129,12 @@ smr_prepare_one <- function(row, g, q, ld, settings, prefix, outdir, cohort_name
     m$target_eQTL_p <- target$P_q
     m$target_GWAS_p <- target$P_g
     m$n_gwas_frequency_from_ld <- sum(!is.finite(matched$FRQ) | matched$FRQ <= 0 | matched$FRQ >= 1)
-    taskdir <- file.path(outdir, sprintf("%s_%06d", row$coloc_mode, row$task_id))
     if (!dir.exists(taskdir) && !dir.create(taskdir, recursive = TRUE)) stop("Cannot create ", taskdir)
-    base <- file.path(taskdir, analysis)
     m$gwas_ma <- paste0(base, ".gwas.ma")
     m$eqtl_esd <- paste0(base, ".eqtl.esd")
     m$eqtl_flist <- paste0(base, ".eqtl.flist")
     m$beqtl_prefix <- paste0(base, ".besd_input")
     m$snplist <- paste0(base, ".harmonized_snps.txt")
-    m$task_out_prefix <- paste0(base, ".SMR_HEIDI")
     # Avoid reusing BESD/LD products if configuration, inputs or target changed.
     if (any(file.exists(paste0(m$beqtl_prefix, c(".besd", ".esi", ".epi")))) ||
         any(file.exists(paste0(m$task_out_prefix, c(".LDref.bed", ".LDref.bim", ".LDref.fam")))))
