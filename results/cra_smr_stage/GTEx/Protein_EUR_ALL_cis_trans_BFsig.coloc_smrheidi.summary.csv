@@ -1,0 +1,3 @@
+GWAS_cohort,Cis_Trans,Analysis,n_associations,n_genes,n_lead_variants,n_coloc_tested,n_coloc_support,n_smr_tested,n_smr_without_estimate,n_smr_heidi_support,n_support_either,n_support_both,n_genes_support_either,pp4_min,smr_alpha,smr_n_tests,smr_BF_cutoff,heidi_min
+EUR,leadvar_cisProtein,Protein,1,1,1,1,0,0,1,0,0,0,0,0.8,0.05,0,,0.05
+ALL_COHORTS,cis_and_trans,Protein,1,1,1,1,0,0,1,0,0,0,0,0.8,0.05,0,,0.05
