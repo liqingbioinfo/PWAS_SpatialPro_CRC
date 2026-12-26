@@ -1,0 +1,6 @@
+Cohort,GWAS,Analysis,LM_BF_significant,unique_features,unique_leads,cis,trans,coloc_support,SMR_tests_in_group,SMR_tests_for_correction,SMR_cutoff,SMR_HEIDI_complete,SMR_HEIDI_support,either,both,proteins_both
+"GTEx","Combined","Protein",2,2,2,2,0,1,1,3,0.0166666666666667,1,0,1,0,0
+"GTEx","Multi","Protein",2,2,2,2,0,1,1,3,0.0166666666666667,1,0,1,0,0
+"VUMC","Combined","Protein",33,32,24,24,9,16,29,56,0.000892857142857143,28,16,22,10,10
+"VUMC","EUR","Protein",7,7,3,3,4,6,7,56,0.000892857142857143,7,7,7,6,6
+"VUMC","Multi","Protein",26,26,21,21,5,10,22,56,0.000892857142857143,21,9,15,4,4

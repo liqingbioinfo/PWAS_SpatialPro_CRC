@@ -3,7 +3,7 @@
 ## Final PWAS results · Slurm 15496202
 
 **Use these two files for downstream work.** The association step is complete.
-For coloc and SMR, start with **Shared setup for C and D**, then C1. For the
+For the 47 PWAS proteins, start at **C1**. Submit the array once for both cohorts. For the
 cross-cohort analysis, see [final inputs and file retention](PWAS_final.md).
 Sections B1–B4 document how to reproduce the models. Skip them for routine follow-up.
 
@@ -505,11 +505,113 @@ done
 
 Expect EUR and Multi results. Existing association files are skipped by default. Keep the recorded versions, code, cohort YAML and logs in `$RUN` with the results. For an exact repeat, check the same input revisions, executable checksums, resolved modules and full package lists. The PEER command specifies no random seed, so identical numeric output is not guaranteed.
 
-## Shared setup for C and D
+## C. Coloc and SMR–HEIDI for the 47 significant PWAS proteins
 
-Use a fresh Bash session on an ACCRE compute node. Run this setup once, then choose C or D.
-C starts with PWAS results and gene-centered cis pairs. D starts with GWAS leads and the
-residual BED, independently of PWAS. Keep the same shell for each sequence.
+**Submit once from either guide.** [sbatch_pwas47.sh](sbatch_pwas47.sh) runs both
+protein cohorts against both GWAS releases. Skip model training and PEER estimation.
+Section D covers the independent GWAS lead-variant screen.
+
+The script takes the union of proteins with `META_P < 0.05 / 2863` in the final
+EUR or Multi Cauchy results (39 EUR, 40 Multi, 32 shared). It passes the same 47
+symbols to coloc and SMR in every task, using the current release's meta P value.
+Both methods use nominal cis-pQTL pairs within **±500 kb of the gene TSS**.
+A permutation summary with one top SNP per protein cannot supply regional statistics.
+
+### C1. Check both cohorts before submission
+
+Run on ACCRE from a fresh Bash session. This reads the same
+`PWAS.mol_coloc_smr.mol_cis_qtls` templates as the job and checks every expected
+chromosome path. Each cohort needs 22 nonempty Parquet files. If any are missing,
+review stage A2 for that cohort and verify where nominal pairs were written.
+
+```bash
+cd /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/src || exit 1
+set -eo pipefail
+META="$PWD/../data/pwas_cross_cohort_meta/final_15496202_15496189"
+test -s hpc_runs/sbatch_pwas47.sh
+for GW in EUR Multi; do
+    test -s "$META/PWAS_CauchyMeta.$GW.csv" || { echo "Missing $GW meta results"; exit 1; }
+done
+module load python/3.12.4 arrow/25.0.0 r/4.5.0
+source /data/l2_bioinfo1/liq17/LQ_frameworks/QTLS/coloc/activate_renv.sh
+Rscript - <<'RS'
+bad <- character()
+for (cohort in c("vumc", "gtex")) {
+    cfg <- yaml::read_yaml(sprintf("config/config_crc_protein_%s.yaml", cohort))
+    template <- cfg$PWAS$mol_coloc_smr$mol_cis_qtls
+    stopifnot(length(template) == 1, grepl("{chrom}", template, fixed=TRUE))
+    paths <- vapply(1:22, function(i) sub("{chrom}", i, template, fixed=TRUE), "")
+    ok <- file.exists(paths) & file.access(paths, 4) == 0 & file.size(paths) > 0
+    cat(cohort, sum(ok), "/ 22 readable files\n", template, "\n")
+    bad <- c(bad, paths[!ok])
+}
+if (length(bad)) stop("Missing, empty or unreadable files\n", paste(bad, collapse="\n"))
+RS
+export PLINK2_BIN="${PLINK2_BIN:-plink2}"
+export SMR_BIN="${SMR_BIN:-/data/l2_bioinfo1/liq17/biosoft/smr-1.4.2-linux-x86_64/smr}"
+"$PLINK2_BIN" --version
+test -x "$SMR_BIN" || { echo "Check SMR_BIN"; exit 1; }
+test -s "$PWD/../data/02_GTEx_colon_protein/M2_GTEx/pqtl_knn10_residuals/5_bed/GTEx_N107_knn10.residuals.bed.gz"
+```
+
+### C2. Submit one four-task array
+
+Keep the same shell. Tasks 0 and 1 run VUMC EUR and Multi. Tasks 2 and 3
+run GTEx EUR and Multi. Each task requests 32 GB and up to three days.
+
+```bash
+JOB=$(sbatch --parsable hpc_runs/sbatch_pwas47.sh)
+JOB=${JOB%%;*}
+RUN47="$META/followup/slurm_$JOB"
+echo "$RUN47"
+squeue -j "$JOB"
+```
+
+### C3. Verify coverage after all four tasks finish
+
+Each directory under `$RUN47/{vumc,gtex}/{EUR,Multi}/` should contain the
+following files. Replace `<GW>` with EUR or Multi.
+
+| File | What to check |
+| --- | --- |
+| `targets47.csv` | 47 unique symbols, release-specific meta P and model source |
+| `coloc/omics_coloc_<GW>_cis.coloc.csv` | Mapping, status, SNP overlap and PP.H0–PP.H4 per target |
+| `smr/smr_heidi_manifest_<GW>.tsv` | Instrument, input paths and preparation status |
+| `smr/smr_heidi_run_status.tsv` | One status for every target, including skipped tests |
+| `smr/smr_heidi_results.tsv` | SMR estimates, P values and HEIDI statistics where available. May be empty if nothing completed |
+| `coverage47.tsv` | 47 rows linking coloc status, overlap and PP.H4 to SMR status |
+
+```bash
+sacct -j "$JOB" --format=JobID,State,ExitCode,MaxRSS
+for C in vumc gtex; do
+    for GW in EUR Multi; do
+        DIR="$RUN47/$C/$GW"
+        echo "$DIR"
+        awk -F '\t' 'NR==1 {print; next} {seen[$1]++}
+            END {if (NR!=48 || length(seen)!=47) exit 1}' "$DIR/coverage47.tsv"
+        cut -f4,7 "$DIR/coverage47.tsv" | tail -n +2 | sort | uniq -c
+        if [[ -s "$DIR/smr/smr_heidi_results.tsv" ]]; then
+            head -n 3 "$DIR/smr/smr_heidi_results.tsv"
+        else
+            echo "No SMR result rows. Inspect smr.log and the run status."
+        fi
+    done
+done
+```
+
+Expect **188 target records across four tasks**, representing 47 distinct proteins.
+A recorded status does not guarantee a successful test. Coloc needs at least 50
+overlapping SNPs. Inspect `coloc.log`, `prep.log`, `smr.log` and
+`pwas47-<job>_<task>.err` for missing mappings, insufficient overlap or failures.
+Check HEIDI availability separately from SMR completion. Review the GTEx
+`GTEx_residual_SD.csv` against the assumed SD of 1 and verify the EUR and ALL
+LD panels before interpreting results. Count unique proteins when reporting support.
+
+## D. GWAS lead variants to protein regression and regional pQTLs
+
+### D0. Set up the lead-variant workflow
+
+Use a fresh Bash session on an ACCRE compute node. Keep this shell for D1–D5.
 
 ```bash
 cd /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/src || exit 1
@@ -521,7 +623,6 @@ export PLINK2_BIN="${PLINK2_BIN:-plink2}"
 export SMR_BIN="${SMR_BIN:-/data/l2_bioinfo1/liq17/biosoft/smr-1.4.2-linux-x86_64/smr}"
 CFG="$PWD/config/config_crc_protein_vumc.yaml"
 OUT="$PWD/../data/01_VUMC_colon_protein/M2_VUMC"
-O="$PWD/Omics_coloc_SMR"
 D="$PWD/GWAS_leadvar_coloc_SMR"
 FOLLOW="$OUT/followup/$(date -u +%Y%m%dT%H%M%SZ)_${SLURM_JOB_ID:-shell}"
 mkdir -p "$FOLLOW"
@@ -538,89 +639,9 @@ echo "$FOLLOW"
 VUMC uses inverse-normalized residuals. Check that their SD is close to the configured `qtl_sdY: 1.0`. The two GWAS releases are EUR and Multi. Check the configured
 GWAS files and allele coding before interpreting either analysis.
 
-## C. PWAS proteins to cis-pQTL coloc and SMR/HEIDI
-
-### Step C1. Verify the final PWAS files and nominal cis pairs
-
-Use the shared setup above with the current cohort YAML. The run snapshot documents
-training and may contain historical paths. C2 and C3 read the final CSVs from the
-current YAML automatically. Stage A2 nominal cis pairs are also required.
-All rows are processed unless you set `PWAS_P_THRESHOLD` before this step.
-
-```bash
-FILTER=()
-if [[ -n "${PWAS_P_THRESHOLD:-}" ]]; then FILTER=(--p_threshold "$PWAS_P_THRESHOLD"); fi
-Rscript - "$CFG" <<'RS' | tee "$FOLLOW/pwas-inputs.txt"
-cfg <- yaml::read_yaml(commandArgs(TRUE)[1])
-for (gw in c("EUR", "Multi")) {
-    path <- cfg$PWAS$association$result_files[[gw]]
-    stopifnot(endsWith(path, paste0("/slurm_15496202/pwas_models_covar/SPrediXcan_PWAS_association/VUMC_N323_EUR180K_addCovPEER1_noinv.", gw, ".PWAS.csv")))
-    x <- data.table::fread(path)
-    stopifnot(nrow(x) == 2021, all(c("gene_name", "pvalue") %in% names(x)),
-              !anyNA(x$gene_name), !anyDuplicated(x$gene_name), all(is.finite(x$pvalue)),
-              all(x$pvalue >= 0 & x$pvalue <= 1))
-    cat(gw, nrow(x), path, "\n")
-}
-template <- cfg$PWAS$mol_coloc_smr$mol_cis_qtls
-files <- vapply(1:22, function(i) sub("{chrom}", as.character(i), template, fixed=TRUE), "")
-missing <- files[!file.exists(files) | file.size(files) == 0]
-if (length(missing)) stop("Missing nominal cis pairs: ", paste(missing, collapse=", "))
-RS
-```
-
-Use the full nominal Parquet pairs from stage 6. The permutation summary has only
-top hits. Coloc and SMR share the gene TSS ±500 kb window inside the ±1 Mb cis scan.
-
-### Step C2. Run coloc for each GWAS release
-
-```bash
-for GW in EUR Multi; do
-    Rscript "$O/coloc.R" --config "$CFG" --gwas_cohort "$GW" \
-        "${FILTER[@]}" \
-        --outdir "$FOLLOW/$GW/coloc" 2>&1 | tee "$FOLLOW/coloc-$GW.log"
-    head -n 2 "$FOLLOW/$GW/coloc/omics_coloc_${GW}_cis.coloc.csv"
-done
-```
-
-Review gene mapping, variant overlap and test status. The configured minimum is
-50 overlapping SNPs. A skipped test provides no evidence for or against colocalization.
-
-### Step C3. Prepare the SMR inputs and LD panels
-
-Use the same PWAS selection as C2. The YAML selects 1000 Genomes EUR for EUR
-and ALL for Multi. Review the suitability of the ALL panel for the study.
-
-```bash
-"$PLINK2_BIN" --version | tee "$FOLLOW/plink2-version.txt"
-for GW in EUR Multi; do
-    S="$FOLLOW/$GW/smr"
-    Rscript "$O/smr_heidi_inputs.R" --config "$CFG" --gwas_cohort "$GW" \
-        "${FILTER[@]}" \
-        --plink2_bin "$PLINK2_BIN" --outdir "$S" 2>&1 | tee "$FOLLOW/smr-prep-$GW.log"
-    head -n 3 "$S/smr_heidi_manifest_$GW.tsv"
-done
-```
-
-### Step C4. Run SMR and HEIDI
-
-```bash
-test -x "$SMR_BIN"
-for GW in EUR Multi; do
-    S="$FOLLOW/$GW/smr"
-    bash "$O/smr_heidi_run.sh" --manifest "$S/smr_heidi_manifest_$GW.tsv" \
-        --smr_bin "$SMR_BIN" 2>&1 | tee "$FOLLOW/smr-$GW.log"
-    head -n 3 "$S/smr_heidi_run_status.tsv"
-    head -n 3 "$S/smr_heidi_results.tsv"
-done
-```
-
-Check the status table for failed or skipped proteins before summarizing SMR and HEIDI.
-
-## D. GWAS lead variants to protein regression and regional pQTLs
-
 ### Step D1. Check the inputs and run linear regression
 
-Start with A1 and the shared setup. Both GWAS releases use the shared CRC lead list.
+Use the residual BED from A1 and the environment from D0. Both GWAS releases use the shared CRC lead list.
 Check that it has rsID and either CHR/BP or a coordinate ID. The screen uses
 per-chromosome dosage exports and the stage 5 residual BED. Regional mapping
 also needs the merged PLINK 2 files. **Reruns can overwrite existing results**

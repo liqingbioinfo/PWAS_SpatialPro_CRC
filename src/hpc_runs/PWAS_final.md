@@ -59,7 +59,8 @@ cat "$META/PWAS_CauchyMeta.summary.csv"
 The new directory must be absent before this command. Choose a new directory
 for an independent repeat. The older top-level `PWAS_CauchyMeta.*` files use
 GTEx TF51 and historical VUMC inputs. Keep them separate from the final analysis.
-For gene-centered coloc and SMR use the shared setup and section C in each guide.
+For the 47 significant proteins, follow section C in either guide and submit
+[sbatch_pwas47.sh](sbatch_pwas47.sh) once for both cohorts and both GWAS releases.
 Section D is an independent lead-variant screen.
 
 ## File retention
@@ -88,7 +89,7 @@ Keep a separate backup in approved storage. No HPC cleanup was performed.
 The GTEx archive covers the available local summaries and association tables.
 After SHA-256 verification of every archived file, both superseded working
 directories were removed. All 1,060 other local data files matched their
-pre-cleanup hashes. The [duplicate inventory](PWAS_duplicate_candidates.tsv)
+pre-cleanup hashes. The [duplicate inventory](../metadata/PWAS_duplicate_candidates.tsv)
 records the 131 original pairs for audit. Do not delete the retained copies.
 
 To recover an earlier set, verify the ZIP against `archives.sha256`, then
