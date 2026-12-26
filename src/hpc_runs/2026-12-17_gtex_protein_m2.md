@@ -470,10 +470,21 @@ Expect EUR and Multi results. Existing association files are skipped by default.
 protein cohorts against both GWAS releases. Skip model training and PEER estimation.
 Section D covers the independent GWAS lead-variant screen.
 
-The script takes the union of proteins with `META_P < 0.05 / 2863` in the final
-EUR or Multi Cauchy results (39 EUR, 40 Multi, 32 shared). It passes the same 47
-symbols to coloc and SMR in every task, using the current release's meta P value.
-Both methods use nominal cis-pQTL pairs within **±500 kb of the gene TSS**.
+Select `META_P < 0.05 / 2863` separately in each final Cauchy file. Use the
+matching GWAS and only the cis-pQTL cohort named in `P driven`. This is the
+only available PWAS model or the model with the smaller cohort P value.
+The script checks that choice and the counts below before running either method.
+A skipped test stays with its assigned cohort. There is no automatic fallback.
+
+| Array task | GWAS | P driven | Output under `$RUN47` | Targets |
+| ---: | --- | --- | --- | ---: |
+| 0 | EUR | VUMC_N323 | `vumc/EUR/` | 32 |
+| 1 | Multi | VUMC_N323 | `vumc/Multi/` | 35 |
+| 2 | EUR | GTEx_N107_observed | `gtex/EUR/` | 7 |
+| 3 | Multi | GTEx_N107_observed | `gtex/Multi/` | 5 |
+
+EUR has 39 hits and Multi has 40. The 32 shared proteins are assessed once per
+release. Both methods use nominal cis-pQTL pairs within **±500 kb of the gene TSS**.
 A permutation summary with one top SNP per protein cannot supply regional statistics.
 
 ### C1. Check both cohorts before submission
@@ -533,12 +544,12 @@ following files. Replace `<GW>` with EUR or Multi.
 
 | File | What to check |
 | --- | --- |
-| `targets47.csv` | 47 unique symbols, release-specific meta P and model source |
+| `targets.csv` | One row per assigned protein. `pvalue` is the meta P, `cohort_P` is the selected model P. Includes `P_driven`, `META_SOURCE` and `GWAS_release` |
 | `coloc/omics_coloc_<GW>_cis.coloc.csv` | Mapping, status, SNP overlap and PP.H0–PP.H4 per target |
 | `smr/smr_heidi_manifest_<GW>.tsv` | Instrument, input paths and preparation status |
 | `smr/smr_heidi_run_status.tsv` | One status for every target, including skipped tests |
 | `smr/smr_heidi_results.tsv` | SMR estimates, P values and HEIDI statistics where available. May be empty if nothing completed |
-| `coverage47.tsv` | 47 rows linking coloc status, overlap and PP.H4 to SMR status |
+| `coverage.tsv` | Same target count as above, linking coloc status, overlap and PP.H4 to SMR status |
 
 ```bash
 sacct -j "$JOB" --format=JobID,State,ExitCode,MaxRSS
@@ -546,9 +557,19 @@ for C in vumc gtex; do
     for GW in EUR Multi; do
         DIR="$RUN47/$C/$GW"
         echo "$DIR"
-        awk -F '\t' 'NR==1 {print; next} {seen[$1]++}
-            END {if (NR!=48 || length(seen)!=47) exit 1}' "$DIR/coverage47.tsv"
-        cut -f4,7 "$DIR/coverage47.tsv" | tail -n +2 | sort | uniq -c
+        case "$C/$GW" in
+            vumc/EUR) N=32 ;;
+            vumc/Multi) N=35 ;;
+            gtex/EUR) N=7 ;;
+            gtex/Multi) N=5 ;;
+        esac
+        awk -F '\t' -v n="$N" '
+            NR==1 {for(i=1;i<=NF;i++) col[$i]=i
+                   if(!col["gene_name"] || !col["coloc_status"] || !col["smr_status"]) exit 1
+                   next}
+            {seen[$col["gene_name"]]++; count[$col["coloc_status"],$col["smr_status"]]++}
+            END {if(NR!=n+1 || length(seen)!=n) exit 1
+                 for(k in count) {split(k,a,SUBSEP); print a[1],a[2],count[k]}}' "$DIR/coverage.tsv"
         if [[ -s "$DIR/smr/smr_heidi_results.tsv" ]]; then
             head -n 3 "$DIR/smr/smr_heidi_results.tsv"
         else
@@ -558,7 +579,7 @@ for C in vumc gtex; do
 done
 ```
 
-Expect **188 target records across four tasks**, representing 47 distinct proteins.
+Expect **79 target records across four tasks**, representing 47 distinct proteins.
 A recorded status does not guarantee a successful test. Coloc needs at least 50
 overlapping SNPs. Inspect `coloc.log`, `prep.log`, `smr.log` and
 `pwas47-<job>_<task>.err` for missing mappings, insufficient overlap or failures.
