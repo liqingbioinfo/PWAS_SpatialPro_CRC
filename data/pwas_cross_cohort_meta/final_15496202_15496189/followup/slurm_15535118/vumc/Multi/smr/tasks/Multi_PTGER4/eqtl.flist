@@ -1,0 +1,2 @@
+Chr	ProbeID	GeneticDistance	ProbeBp	Gene	Orientation	PathOfEsd
+5	PTGER4	0	40679498	ENSG00000171522	+	/v5000/data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/pwas_cross_cohort_meta/final_15496202_15496189/followup/slurm_15535118/vumc/Multi/smr/tasks/Multi_PTGER4/eqtl.esd

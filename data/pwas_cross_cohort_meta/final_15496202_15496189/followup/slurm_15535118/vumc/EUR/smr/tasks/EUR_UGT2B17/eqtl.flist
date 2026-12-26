@@ -1,0 +1,2 @@
+Chr	ProbeID	GeneticDistance	ProbeBp	Gene	Orientation	PathOfEsd
+4	UGT2B17	0	68568527	ENSG00000197888	-	/v5000/data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/pwas_cross_cohort_meta/final_15496202_15496189/followup/slurm_15535118/vumc/EUR/smr/tasks/EUR_UGT2B17/eqtl.esd

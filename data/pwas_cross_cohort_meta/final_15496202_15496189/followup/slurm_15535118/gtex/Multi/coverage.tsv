@@ -1,0 +1,6 @@
+gene_name	pvalue	META_SOURCE	P_driven	cohort_P	GWAS_release	coloc_status	coloc_n_overlap	coloc_PP.H4.abf	smr_status
+ARPC5	6.78618890074731e-06	GTEx_N107_observed_only	GTEx_N107_observed	6.78618890074731e-06	Multi	coloc_completed	2219	0.00448609461769435	COMPLETED
+CSNK2B	2.28444232263854e-07	GTEx_N107_observed_only	GTEx_N107_observed	2.28444232263854e-07	Multi	coloc_completed	7483	0.438685300321372	COMPLETED
+NISCH	1.22024643555159e-07	GTEx_N107_observed_only	GTEx_N107_observed	1.22024643555159e-07	Multi	coloc_completed	1396	0.0871380340301464	COMPLETED
+PPA2	7.25656369596491e-07	GTEx_N107_observed_only	GTEx_N107_observed	7.25656369596491e-07	Multi	coloc_completed	2126	0.0378753098721279	COMPLETED
+PTGIS	1.38035943955742e-15	GTEx_N107_observed_only	GTEx_N107_observed	1.38035943955742e-15	Multi	coloc_completed	2437	0.004327403060487	make_besd_failed

@@ -1,0 +1,2 @@
+Chr	ProbeID	GeneticDistance	ProbeBp	Gene	Orientation	PathOfEsd
+3	NISCH	0	52455118	ENSG00000010322	+	/v5000/data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/pwas_cross_cohort_meta/final_15496202_15496189/followup/slurm_15535118/gtex/Multi/smr/tasks/Multi_NISCH/eqtl.esd

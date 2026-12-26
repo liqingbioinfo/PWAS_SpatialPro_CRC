@@ -1,0 +1,2 @@
+Chr	ProbeID	GeneticDistance	ProbeBp	Gene	Orientation	PathOfEsd
+7	ABHD11	0	73738867	ENSG00000106077	-	/v5000/data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/pwas_cross_cohort_meta/final_15496202_15496189/followup/slurm_15535118/vumc/Multi/smr/tasks/Multi_ABHD11/eqtl.esd
