@@ -1,0 +1,3 @@
+Analysis,GWAS_cohort,alpha,n_tests_total,n_tests_cis,n_tests_trans,n_tests_unclassified,n_missing_p,bonferroni_cutoff_cis,bonferroni_cutoff_trans,n_significant_cis,n_significant_trans,n_unique_genes_cis,n_unique_genes_trans
+Protein,EUR,0.05,2147670,1321,2146349,0,0,3.78501135503407e-05,2.32953727469298e-08,24,9,24,9
+Protein,Multi,0.05,2147670,1321,2146349,0,0,3.78501135503407e-05,2.32953727469298e-08,24,9,24,9
