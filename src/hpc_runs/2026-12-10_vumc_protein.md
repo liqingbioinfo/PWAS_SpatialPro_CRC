@@ -1,5 +1,10 @@
 # VUMC colon proteins on ACCRE · M2
 
+From `src`, use `bash hpc_runs/run_m2.sh vumc <action>` on a compute node.
+For a new model build, use `sbatch hpc_runs/sbatch_m2.sh vumc rebuild`.
+The cohort argument replaces the former cohort-specific filenames.
+See the [script guide](PWAS_final.md#hpc-scripts) for the full command list.
+
 ## Final PWAS results · Slurm 15496202
 
 **Use these two files for downstream work.** The association step is complete.
@@ -31,7 +36,7 @@ The [cohort YAML](../config/config_crc_protein_vumc.yaml) selects these files th
 | Association | CRC EUR and Multi separately. Match RSID, effect A1, other A2, BETA and P |
 | Verification | 35 EUR and 38 Multi hits at P < 0.05 / 2021 per release. This is a check, not a filter on the CSV |
 
-Use the [VUMC wrapper](./run_vumc_m2.sh) from `src` with the
+Use the [shared runner](./run_m2.sh) from `src` with the
 [cohort YAML](../config/config_crc_protein_vumc.yaml). Choose either branch.
 For a new model fit with the supplied PEER file, go from the environment checks to B1.
 
@@ -78,7 +83,7 @@ module list > "$RUN/modules-m2.txt" 2>&1
 cat "$RUN/modules-m2.txt"
 cp "$Q/requirements.cluster.lock" "$RUN/"
 cp config/config_crc_protein_vumc.yaml "$RUN/"
-tar -czf "$RUN/code.tar.gz" hpc_runs/run_vumc_m2.sh hpc_runs/sbatch_vumc_m2.sh diag/check_m2.py config/config_crc_protein_vumc.yaml \
+tar -czf "$RUN/code.tar.gz" hpc_runs/run_m2.sh hpc_runs/sbatch_m2.sh hpc_runs/rebuild_config.py diag/check_m2.py config/config_crc_protein_vumc.yaml \
     M2_BulkTranscriptomics/02_*/*.py M2_BulkTranscriptomics/03_*/{*.R,*.sh}
 ```
 
@@ -131,8 +136,8 @@ peertool checks. Set `PYTHON_BIN` to the absolute Python executable in either ca
 
 ## Verify prepared data without rerunning the analysis
 
-From `src` use `bash hpc_runs/run_vumc_m2.sh check pwas` to inspect the archive inputs
-and `bash hpc_runs/run_vumc_m2.sh check pqtl` after mapping to check the design, BED,
+From `src` use `bash hpc_runs/run_m2.sh vumc check pwas` to inspect the archive inputs
+and `bash hpc_runs/run_m2.sh vumc check pqtl` after mapping to check the design, BED,
 and combined cis results. Run either branch independently. The [checker](../diag/check_m2.py)
 only reads files. Use `pwas-prep` below for the chromosome-specific input checks.
 
@@ -148,8 +153,8 @@ The two BEDs have matching coordinates. For each donor, the imputed BED shifts t
 ### Step A1. Check samples, estimate factors and build the BED
 
 ```bash
-bash hpc_runs/run_vumc_m2.sh pqtl-prep --dry-run
-bash hpc_runs/run_vumc_m2.sh pqtl-prep 2>&1 | tee "$RUN/pqtl-prep.log"
+bash hpc_runs/run_m2.sh vumc pqtl-prep --dry-run
+bash hpc_runs/run_m2.sh vumc pqtl-prep 2>&1 | tee "$RUN/pqtl-prep.log"
 ```
 
 The dry run checks the stage-1 inputs only. The full command runs M2/02 stages 1–5.
@@ -180,8 +185,8 @@ The December record found these files already split. Keep the configured paths.
 For a complete analysis in one job, run the first two commands below.
 
 ```bash
-bash hpc_runs/run_vumc_m2.sh pqtl cis --dry-run
-bash hpc_runs/run_vumc_m2.sh pqtl cis 2>&1 | tee "$RUN/pqtl-cis.log"
+bash hpc_runs/run_m2.sh vumc pqtl cis --dry-run
+bash hpc_runs/run_m2.sh vumc pqtl cis 2>&1 | tee "$RUN/pqtl-cis.log"
 ```
 
 Alternatively, use the following chromosome-wise route to reproduce the original
@@ -191,9 +196,9 @@ permutation summaries are for FDR. Do not combine partial runs.
 
 ```bash
 for c in $(seq 1 22); do
-    bash hpc_runs/run_vumc_m2.sh pqtl cis --chrom "$c" 2>&1 | tee "$RUN/cis-chr$c.log" || exit 1
+    bash hpc_runs/run_m2.sh vumc pqtl cis --chrom "$c" 2>&1 | tee "$RUN/cis-chr$c.log" || exit 1
 done
-bash hpc_runs/run_vumc_m2.sh pqtl cis_fdr 2>&1 | tee "$RUN/cis-fdr.log"
+bash hpc_runs/run_m2.sh vumc pqtl cis_fdr 2>&1 | tee "$RUN/cis-fdr.log"
 ```
 
 Both routes use a 1 Mb window, MAF ≥ 0.01, 10,000 permutations and seed
@@ -212,7 +217,7 @@ PY
 ### Step A3. Optional trans mapping
 
 ```bash
-bash hpc_runs/run_vumc_m2.sh pqtl trans 2>&1 | tee "$RUN/pqtl-trans.log"
+bash hpc_runs/run_m2.sh vumc pqtl trans 2>&1 | tee "$RUN/pqtl-trans.log"
 ```
 
 Check `6_qtl/*.trans_qtl_pairs.*.parquet`. The configured nominal threshold is
@@ -303,10 +308,10 @@ cat "$RUN/r-session.txt"
 Check the R versions before training. Keep `r-installed.lock` for future restores.
 
 ```bash
-bash hpc_runs/run_vumc_m2.sh pwas-prep --chrom 22 2>&1 | tee "$RUN/pwas-check.log"
+bash hpc_runs/run_m2.sh vumc pwas-prep --chrom 22 2>&1 | tee "$RUN/pwas-check.log"
 PILOT="$RUN/pilot.yaml"
 "$PYTHON_BIN" hpc_runs/rebuild_config.py "$CFG" "$PILOT"
-VUMC_PWAS_CONFIG="$PILOT" bash hpc_runs/run_vumc_m2.sh pwas --chrom 22 --to 2 2>&1 | tee "$RUN/pwas-pilot.log"
+VUMC_PWAS_CONFIG="$PILOT" bash hpc_runs/run_m2.sh vumc pwas --chrom 22 --to 2 2>&1 | tee "$RUN/pwas-pilot.log"
 head -n 3 "$MODELS/${PREFIX}_chr22_model_summaries.txt"
 head -n 3 "$MODELS/${PREFIX}_chr22_weights.txt"
 ```
@@ -345,7 +350,7 @@ unchanged until the jobs finish. Submit once from the project checkout on ACCRE.
 ```bash
 cd /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/src || exit 1
 test -s hpc_runs/rebuild_config.py || exit 1
-JOB=$(sbatch --parsable hpc_runs/sbatch_vumc_m2.sh rebuild) || exit 1
+JOB=$(sbatch --parsable hpc_runs/sbatch_m2.sh vumc rebuild) || exit 1
 JOB=${JOB%%;*}
 echo "Save this vumc parent job ID for B4: $JOB"
 squeue -u "$USER"
@@ -356,12 +361,12 @@ The array and database have different IDs. After the parent finishes, check
 both child jobs from the same shell.
 
 ```bash
-cat "vumc_m2-$JOB.out"
-DB_JOB=$(awk '/^Database job:/ {print $3}' "vumc_m2-$JOB.out")
+cat "crc_m2-$JOB.out"
+DB_JOB=$(awk '/^Database job:/ {print $3}' "crc_m2-$JOB.out")
 if [[ $DB_JOB =~ ^[0-9]+$ ]]; then
     sacct -j "$DB_JOB" --format=JobID,JobName,State,ExitCode
 else
-    cat "vumc_m2-$JOB.err"
+    cat "crc_m2-$JOB.err"
 fi
 ```
 
@@ -372,12 +377,12 @@ run. Never train directly into the final VUMC directory.
 #### B3b. Monitor and retry an isolated run
 
 The first job checks the archived PWAS inputs and runs the trainer in dry-run
-mode for all chromosomes. Its `vumc_m2-<jobid>.out` log records both child
+mode for all chromosomes. Its `crc_m2-<jobid>.out` log records both child
 job IDs. Chromosomes 1–22 run as separate tasks using `2_xwas_models_covar.R`,
 including the pilot chromosome. Each requests one CPU, 16 GB and up to three
 days. By default all 22 chromosomes can run concurrently, subject to Slurm
 resources and account limits. For a lower limit on a new rebuild, use
-`VUMC_MAX_PARALLEL=4 sbatch hpc_runs/sbatch_vumc_m2.sh rebuild`.
+`VUMC_MAX_PARALLEL=4 sbatch hpc_runs/sbatch_m2.sh vumc rebuild`.
 
 For an existing array, use the numeric **training array ID** from the
 `Training array:` line in the parent log. Do not submit a duplicate rebuild.
@@ -402,11 +407,11 @@ after correcting failures on chromosomes 3 and 8, retry those tasks only.
 ```bash
 RUN="$OUT/run_records/slurm_${JOB:?Set the B3a parent ID}"
 RETRY_CFG="$RUN/config_crc_protein_vumc.yaml"
-sbatch --array=3,8 hpc_runs/sbatch_vumc_m2.sh train "$RETRY_CFG"
+sbatch --array=3,8 hpc_runs/sbatch_m2.sh vumc train "$RETRY_CFG"
 ```
 
 After all tasks succeed and the original dependent job is cancelled, run
-`sbatch hpc_runs/sbatch_vumc_m2.sh db "$RETRY_CFG"` once. Use B4a to select
+`sbatch hpc_runs/sbatch_m2.sh vumc db "$RETRY_CFG"` once. Use B4a to select
 the completed run before checking the models below.
 
 Keep all model files from the same run. The database builder checks for
@@ -492,7 +497,7 @@ if git -C "$(dirname "$SP")" rev-parse HEAD > "$RUN/metaxcan-commit.txt" 2>/dev/
     git -C "$(dirname "$SP")" status --short >> "$RUN/metaxcan-commit.txt"
 fi
 python "$SP" --help >/dev/null
-VUMC_PWAS_CONFIG="$CFG" bash hpc_runs/run_vumc_m2.sh pwas --from 4 --to 4 \
+VUMC_PWAS_CONFIG="$CFG" bash hpc_runs/run_m2.sh vumc pwas --from 4 --to 4 \
     2>&1 | tee "$RUN/spredixcan.log"
 for GW in EUR Multi; do
     csv="$ASSOC/$PREFIX.$GW.PWAS.csv"
@@ -629,6 +634,11 @@ Check HEIDI availability separately from SMR completion. Review the GTEx
 LD panels before interpreting results. Count unique proteins when reporting support.
 
 ## D. GWAS lead variants to protein regression and regional pQTLs
+
+To run both cohorts as a single Slurm array, submit
+`sbatch hpc_runs/sbatch_protein_leadvar.sh` once from `src` after preparing
+the inputs. This writes to configured analysis paths. Use D0 onward for a
+manual run instead. Avoid running both routes concurrently.
 
 ### D0. Set up the lead-variant workflow
 

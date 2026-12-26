@@ -7,8 +7,27 @@
 
 The two current cohort YAMLs in `src/config` select EUR and Multi explicitly through
 `PWAS.association.result_files`. Model and association directories point to VUMC 15496202 and GTEx 15496189.
-Both Slurm launchers isolate new training in separate job directories. Leave the original Slurm YAML snapshots unchanged.
+The shared Slurm launcher isolates new training in separate job directories. Leave the original Slurm YAML snapshots unchanged.
 They record training inputs and may still refer to previous association releases.
+
+## HPC scripts
+
+Run from `src`. Replace `<cohort>` with `vumc` or `gtex`. The two shared
+M2 scripts now take the cohort as their first argument. Use the cohort guides
+above for modules, preparation and retries.
+
+| Task | Command or helper | Scope |
+| --- | --- | --- |
+| Check inputs or run individual stages | `bash hpc_runs/run_m2.sh <cohort> check pwas` | Also accepts `check pqtl`, `pqtl-prep`, `pqtl`, `pwas-prep` and `pwas` |
+| Optional model rebuild | `sbatch hpc_runs/sbatch_m2.sh <cohort> rebuild` | Reuses PEER, trains chromosomes 1–22 and builds the database after successful training. Run S-PrediXcan separately in B4 |
+| Prepare an isolated YAML | [rebuild_config.py](rebuild_config.py) | Used by the rebuild and pilot commands to keep final models intact |
+| PWAS follow-up | `sbatch hpc_runs/sbatch_pwas47.sh` | Submit once for 39 EUR and 40 Multi hits. Each uses the P-driven cohort’s cis-pQTLs |
+| GWAS lead-variant follow-up | `sbatch hpc_runs/sbatch_protein_leadvar.sh` | Submit once for both cohorts. Runs lead regression, selection and regional follow-up |
+
+The two follow-up arrays are independent. For the existing 47 PWAS hits, go
+directly to section C of either cohort guide. Rebuilding is optional.
+The rebuild defaults are 22 concurrent chromosomes for VUMC and 4 for GTEx.
+Parent logs use `crc_m2-<jobid>.out` and `.err`. Child jobs retain their cohort names.
 
 ## Verify the four inputs
 
