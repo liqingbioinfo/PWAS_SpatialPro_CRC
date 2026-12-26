@@ -10,6 +10,11 @@
 /data/02_GTEx_colon_protein/processed/
 !/data/README.md
 
+# Temporary generated outputs
+/outputs/
+# Node.js dependencies
+node_modules/
+
 # VUMC and GTEx analysis outputs. Allow summaries and final associations only.
 /data/Metal_202608/**
 /data/01_VUMC_colon_protein/PWAS_202611/**
