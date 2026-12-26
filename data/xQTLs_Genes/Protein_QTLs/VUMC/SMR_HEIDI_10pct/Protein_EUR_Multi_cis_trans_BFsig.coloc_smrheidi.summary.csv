@@ -1,0 +1,6 @@
+GWAS_cohort,Cis_Trans,Analysis,n_associations,n_genes,n_lead_variants,n_coloc_tested,n_coloc_support,n_smr_tested,n_smr_without_estimate,n_smr_heidi_support,n_support_either,n_support_both,n_genes_support_either,pp4_min,smr_alpha,smr_n_tests,smr_BF_cutoff,heidi_min
+EUR,leadvar_cisProtein,Protein,24,24,21,24,14,24,0,12,15,11,15,0.8,0.05,56,0.000892857142857143,0.05
+EUR,leadvar_transProtein,Protein,9,9,6,9,4,9,0,5,6,3,6,0.8,0.05,56,0.000892857142857143,0.05
+Multi,leadvar_cisProtein,Protein,24,24,21,24,12,17,7,6,15,3,15,0.8,0.05,56,0.000892857142857143,0.05
+Multi,leadvar_transProtein,Protein,9,9,6,9,4,6,3,4,7,1,7,0.8,0.05,56,0.000892857142857143,0.05
+ALL_COHORTS,cis_and_trans,Protein,66,32,24,66,34,56,10,27,43,18,21,0.8,0.05,56,0.000892857142857143,0.05

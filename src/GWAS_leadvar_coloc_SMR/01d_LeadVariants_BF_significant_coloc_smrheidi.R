@@ -128,6 +128,18 @@ missing <- inputs[!file.exists(inputs)]
 if (length(missing))
     die("Missing input files:\n", paste(names(missing), missing, sep = ": ", collapse = "\n"))
 
+# Lead regression preserves the source rsID capitalization. Normalize each input
+# independently, including header-only tables, without changing files on disk.
+read_associations <- function(path, select = NULL, nrows = Inf) {
+    hdr <- names(fread(path, nrows = 0L, check.names = FALSE))
+    id <- hdr[tolower(hdr) == "gwas_rsid"]
+    if (length(id) != 1L) die("Expected exactly one GWAS_rsID or GWAS_RSID column: ", path)
+    if (!is.null(select)) select[select == "GWAS_rsID"] <- id
+    dt <- fread(path, select = select, nrows = nrows, check.names = FALSE)
+    setnames(dt, id, "GWAS_rsID")
+    dt
+}
+
 # Coloc outputs may carry the posteriors bare or already prefixed with 'coloc_'.
 # Resolve each requested column to its source name; emit it prefixed either way.
 coloc_src <- function(hdr, col) {
@@ -135,7 +147,7 @@ coloc_src <- function(hdr, col) {
     NA_character_
 }
 check_coloc <- function(path) {
-    hdr <- names(fread(path, nrows = 0L, check.names = FALSE))
+    hdr <- names(read_associations(path, nrows = 0L))
     if (!all(KEY %in% hdr)) die("Missing join columns (", paste(setdiff(KEY, hdr), collapse = ", "), "): ", path)
     src <- vapply(COLOC_KEEP, function(c) coloc_src(hdr, c), character(1))
     if (anyNA(src)) die("Missing coloc columns (", paste(COLOC_KEEP[is.na(src)], collapse = ", "), "): ", path)
@@ -143,7 +155,7 @@ check_coloc <- function(path) {
 }
 src_cis <- check_coloc(COLOC_CIS)
 src_trans <- check_coloc(COLOC_TRANS)
-smr_hdr <- names(fread(SMR_RES, nrows = 0L, check.names = FALSE))
+smr_hdr <- names(read_associations(SMR_RES, nrows = 0L))
 if (!all(KEY %in% smr_hdr))
     die("Missing join columns (", paste(setdiff(KEY, smr_hdr), collapse = ", "), "): ", SMR_RES)
 if (!all(SMR_FILE_COLS %in% smr_hdr))
@@ -165,7 +177,7 @@ dir.create(OUT_DIR, recursive = TRUE, showWarnings = FALSE)
 
 # ------------------------------------------------------------------ lm tables --
 read_lm <- function(path, label) {
-    dt <- fread(path, check.names = FALSE)
+    dt <- read_associations(path)
     if (!nrow(dt)) message("  note: ", label, " has no BF-significant rows")
     if (!all(KEY %in% names(dt)))
         die("Missing join columns (", paste(setdiff(KEY, names(dt)), collapse = ", "), "): ", path)
@@ -182,7 +194,7 @@ if (nrow(dup_lm))
 
 # ------------------------------------------------------- coloc evidence (left) --
 read_coloc <- function(path, src) {
-    dt <- fread(path, select = unique(c(KEY, unname(src))), check.names = FALSE)
+    dt <- read_associations(path, select = unique(c(KEY, unname(src))))
     for (col in COLOC_KEEP) if (!identical(src[[col]], paste0("coloc_", col)))
         setnames(dt, src[[col]], paste0("coloc_", col))
     setcolorder(dt, c(KEY, paste0("coloc_", COLOC_KEEP)))
@@ -196,7 +208,7 @@ if (nrow(dup_coloc)) die("coloc tables have conflicting duplicate keys; refusing
 
 # ------------------------------------------------- SMR/HEIDI evidence (left) --
 diagnostics <- intersect(c("run_status", "message", "log_file", "smr_file"), smr_hdr)
-smr <- fread(SMR_RES, select = c(KEY, SMR_FILE_COLS, diagnostics), check.names = FALSE)
+smr <- read_associations(SMR_RES, select = c(KEY, SMR_FILE_COLS, diagnostics))
 if (!"run_status" %in% names(smr)) smr[, run_status := "COMPLETED"]
 if (!"message" %in% names(smr)) smr[, message := NA_character_]
 smr[, message := as.character(message)]
