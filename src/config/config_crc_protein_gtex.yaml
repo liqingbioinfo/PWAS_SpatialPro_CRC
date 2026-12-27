@@ -10,7 +10,7 @@ PROCESSED: /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/02_GTEx_colon_protei
 smr_ld_eur: /data/l2_bioinfo1/liq17/LQ_references/1KG_hg38/EUR/processed/chr${chrom}.EUR.clean
 smr_ld_all: /data/l2_bioinfo1/liq17/LQ_references/1KG_hg38/ALL/processed/chr${chrom}.ALL.clean
 
-
+vumc_cis_eqtls: /data/l2_bioinfo1/RNA-seq/UVA_CRC_RNA-seq/processed/Expr/tensorqtls/Expr.cis_qtl_pairs.chr{chrom}.parquet
 # Genotypes and protein inputs
 # Preserve the supplied eGTEx scale. The exact upstream transformation is unconfirmed.
 # Source https://gtexportal.org/home/downloads/egtex
