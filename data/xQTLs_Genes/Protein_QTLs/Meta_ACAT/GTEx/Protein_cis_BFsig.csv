@@ -1,0 +1,3 @@
+CellType,GWAS_cohort,GWAS_rsID,GWAS_ID,GWAS_CHR,GWAS_BP,Cis_Trans,gene_id,feature,selected_cohort
+Protein,EUR,rs9264180,chr6:31252125:C:A,6,31252125,leadvar_cisProtein,HLA-C,ENSG00000204525,GTEx
+Protein,Multi,rs9264180,chr6:31252125:C:A,6,31252125,leadvar_cisProtein,HLA-C,ENSG00000204525,GTEx
