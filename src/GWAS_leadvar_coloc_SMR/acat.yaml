@@ -1,0 +1,32 @@
+# All paths are relative to src/ on ACCRE unless absolute.
+cohorts:
+  cohort1: config/config_crc_protein_vumc.yaml
+  cohort2: config/config_crc_protein_gtex.yaml
+tie_cohort: cohort1
+# One family per configured GWAS list and cis/trans class. The current CRC
+# regression files contain the same lead union for both GWAS releases.
+# To analyze only specified discovery sources, replace [] with a list of
+# exact GWAS_Source values per release, e.g. [EUR_additional].
+lists:
+  EUR: []
+  Multi: []
+alpha: 0.05
+pp4_min: 0.8
+heidi_min: 0.05
+smr_alpha: 0.05
+require_lm_logs: true
+# A1/A2 from the configured GWAS_SS files. "embedded" requires GWAS_EFFECT
+# and GWAS_OTHER in the full LM files. Never infer A1 from GWAS_SNP.
+allele_source: GWAS_SS
+# Optional curated, unique native-ID to gene crosswalk. Columns:
+# Analysis, cohort (cohort1/cohort2), native_id, gene_id (ENSG), feature.
+# Use one shared, verified feature ID per protein assay or APA site.
+feature_map: null
+analyses:
+  Protein: {}
+  Expr: {}
+  Splice: {}
+  APA: {}
+# For traits with separate cohort YAMLs, use e.g.
+# Expr: {cohorts: {cohort1: config/expr1.yaml, cohort2: config/expr2.yaml}}
+# analysis-specific "lists" and "feature_map" may also be supplied.

@@ -1,5 +1,10 @@
 # CRC protein follow-up from GWAS lead variants
 
+For cross-cohort P-value discovery, use the [ACAT configuration](acat.yaml)
+and [ACCRE commands](../hpc_runs/leadvar_acat.md). The meta workflow reads
+full stage 01 regressions before significance filtering, then prepares new
+regional inputs for the selected cohort under `Meta_ACAT/`.
+
 Run from src after M2 stage 5. Substitute vumc for gtex to switch cohorts.
 Both CRC GWAS releases use the shared lead list. The screen tests each lead against
 residual protein abundance. Step 01b applies Bonferroni correction separately by

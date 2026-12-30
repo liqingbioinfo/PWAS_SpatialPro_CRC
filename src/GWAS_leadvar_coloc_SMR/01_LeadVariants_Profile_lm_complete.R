@@ -16,7 +16,7 @@
 
 suppressPackageStartupMessages({
     library(data.table)
-    library(R.utils)          # fread() needs this to read .gz directly
+    # fread loads R.utils on demand for gzip input. Plain text needs no codec.
     library(yaml)
 })
 

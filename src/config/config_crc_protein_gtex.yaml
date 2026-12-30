@@ -2,6 +2,7 @@
 # Final PWAS inputs: PWAS.association.result_files (Slurm 15496189).
 # ACCRE paths. PWAS uses observed protein values. pQTL mapping uses imputed values.
 COHORT: &observed GTEx_N107_observed
+leadvar_cohort: GTEx
 BUILD: hg38
 gene_annot_file: /data/l2_bioinfo1/liq17/LQ_references/gencode/gencode.v26.annotation.gtf
 CHROMS: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22]
