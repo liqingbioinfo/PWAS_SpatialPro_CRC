@@ -10,8 +10,9 @@ set -euo pipefail
 # taken from the manifest instead of being hardcoded.
 #
 # Usage:
-#   bash GWAS_leadvar_run_SMR_HEIDI.sh \
-#     /data/l2_bioinfo1/liq17/scTWAS/TWAS_HTAN_GSE266546_WellcomeSanger_res/SMR_HEIDI_GWAS_eQTL_sigSource/NL_targetTopEQTL_500kb/SMR_HEIDI.NL.ABS.manifest.tsv
+#   bash GWAS_leadvar_coloc_SMR/GWAS_leadvar_run_SMR_HEIDI.sh \
+#     --config config/config_crc_protein_vumc.yaml --analysis Protein
+#   bash GWAS_leadvar_coloc_SMR/GWAS_leadvar_run_SMR_HEIDI.sh [--collect-only] <manifest.tsv>
 #
 # Optional executable overrides:
 #   SMR_BIN=/path/to/smr PLINK2_BIN=/path/to/plink2 bash ...

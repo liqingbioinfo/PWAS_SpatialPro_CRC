@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# Run from src with Rscript GWAS_leadvar_coloc_SMR/01e_crc_protein_results.R
+# Run from src with Rscript reports/01e_crc_protein_results.R
 # Add --gwas on ACCRE to read the configured chromosome-level summary statistics.
 suppressPackageStartupMessages(library(data.table))
 args <- commandArgs(TRUE)

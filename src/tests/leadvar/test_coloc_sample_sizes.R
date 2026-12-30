@@ -1,6 +1,6 @@
-# Rscript GWAS_leadvar_coloc_SMR/test_coloc_sample_sizes.R config/config_crc_protein_vumc.yaml
+# Rscript tests/leadvar/test_coloc_sample_sizes.R config/config_crc_protein_vumc.yaml
 script <- sub("^--file=", "", grep("^--file=", commandArgs(), value = TRUE)[1])
-source(file.path(dirname(normalizePath(script)), "coloc.R"))
+source(file.path(dirname(normalizePath(script)), "../../GWAS_leadvar_coloc_SMR/coloc.R"))
 
 eur <- gwas_sample_sizes(list(name = "EUR", N_case = 20, N_control = 80, N_total = 100))
 all <- gwas_sample_sizes(list(name = "ALL", N_case = 60, N_control = 140, N_total = 200))

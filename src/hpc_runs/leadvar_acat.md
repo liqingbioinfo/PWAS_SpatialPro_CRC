@@ -30,7 +30,7 @@ export TENSORQTL_PYTHON="${TENSORQTL_PYTHON:-$PWD/M2_BulkTranscriptomics/02_quan
 "$PLINK2_BIN" --version
 test -x "$SMR_BIN" || echo "Set SMR_BIN before submission"
 "$TENSORQTL_PYTHON" -c 'import tensorqtl, pyarrow, pgenlib'
-ACAT_TEST_LM=1 Rscript GWAS_leadvar_coloc_SMR/test_meta_acat.R
+ACAT_TEST_LM=1 Rscript tests/leadvar/test_meta_acat.R
 ```
 
 Use an approved network-enabled host for the package download, or supply

@@ -1,4 +1,4 @@
-source("collect_smr.R")
+source("GWAS_leadvar_coloc_SMR/collect_smr.R")
 td <- tempfile()
 dir.create(td)
 stem <- file.path(td,"test")
