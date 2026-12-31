@@ -1,0 +1,100 @@
+﻿Gene,Drug,Tier,Stage,Sources,Actions,Single,Single clinical,Withdrawal flag,Single approved,Records,Clinical or approved,Approved,Mixed_only,Cancer_flag,Single_at_stage,Stage_sources
+ALDH2,ALD-401,3,Phase 2,TTD,MODULATOR,True,True,False,False,1,True,False,False,False,True,TTD
+ALDH2,CALCIUM CARBIMIDE,5,Phase 4 or approved,DB | TTD,INHIBITOR,True,True,True,True,2,True,True,False,False,True,TTD
+ALDH2,DISULFIRAM,5,Phase 4 or approved,ChEMBL | DB | OpenTargets,INHIBITOR,True,True,False,True,3,True,True,False,False,True,ChEMBL | DB | OpenTargets
+ALDH2,GUANIDINE,5,Phase 4 or approved,DB,INHIBITOR,True,True,False,True,1,True,True,False,False,True,DB
+ALDH2,NADH,5,Phase 4 or approved,DB,,True,True,False,True,1,True,True,False,False,True,DB
+ATP2C2,DESFLURANE,5,Phase 4 or approved,DB,INHIBITOR,True,True,False,True,1,True,True,False,False,True,DB
+ATP2C2,RITODRINE,5,Phase 4 or approved,DB,INHIBITOR,True,True,False,True,1,True,True,False,False,True,DB
+ATP2C2,SEVOFLURANE,5,Phase 4 or approved,DB,INHIBITOR,True,True,False,True,1,True,True,False,False,True,DB
+BRD3,ALOBRESIB,3,Phase 2,OpenTargets,INHIBITOR,False,False,False,False,1,True,False,True,False,False,OpenTargets
+BRD3,APABETALONE,4,Phase 3,ChEMBL | OpenTargets,INHIBITOR,False,False,False,False,2,True,False,False,False,False,ChEMBL | OpenTargets
+BRD3,BIRABRESIB,3,Phase 2,ChEMBL | OpenTargets,INHIBITOR,False,False,False,False,2,True,False,False,False,False,ChEMBL | OpenTargets
+BRD3,EZOBRESIB,3,Phase 2,ChEMBL | OpenTargets,INHIBITOR,False,False,False,False,2,True,False,False,False,False,ChEMBL | OpenTargets
+BRD3,INCB-057643,3,Phase 2,OpenTargets,INHIBITOR,False,False,False,False,1,True,False,False,False,False,OpenTargets
+BRD3,MOLIBRESIB,3,Phase 2,ChEMBL | OpenTargets,INHIBITOR,False,False,False,False,2,True,False,False,False,False,ChEMBL | OpenTargets
+BRD3,ODM-207,3,Phase 2,OpenTargets,INHIBITOR,False,False,False,False,1,True,False,True,False,False,OpenTargets
+BRD3,PELABRESIB,4,Phase 3,ChEMBL | OpenTargets,INHIBITOR,False,False,False,False,2,True,False,False,False,False,ChEMBL | OpenTargets
+BRD3,PLX-51107,3,Phase 2,OpenTargets,INHIBITOR,False,False,False,False,1,True,False,True,False,False,OpenTargets
+BRD3,ZEN-3694,3,Phase 2,OpenTargets,INHIBITOR,False,False,False,False,1,True,False,False,False,False,OpenTargets
+C4B,COPPER,5,Phase 4 or approved,DB,,True,True,False,True,1,True,True,False,False,True,DB
+C4B,HUMAN IMMUNOGLOBULIN G,5,Phase 4 or approved,DB,BINDER,True,True,False,True,1,True,True,False,False,True,DB
+C4B,ZINC,5,Phase 4 or approved,DB,,True,True,False,True,1,True,True,False,False,True,DB
+C4B,ZINC ACETATE,5,Phase 4 or approved,DB,,True,True,False,True,1,True,True,False,False,True,DB
+C4B,ZINC CHLORIDE,5,Phase 4 or approved,DB,MODULATOR,True,True,False,True,1,True,True,False,False,True,DB
+C4B,"ZINC SULFATE, UNSPECIFIED FORM",5,Phase 4 or approved,DB,MODULATOR,True,True,False,True,1,True,True,False,False,True,DB
+FABP2,DEXIBUPROFEN,5,Phase 4 or approved,DB,BINDER,True,True,False,True,1,True,True,False,False,True,DB
+FABP2,IBUPROFEN,5,Phase 4 or approved,DB,BINDER,True,True,False,True,1,True,True,False,False,True,DB
+FUT3,REBMAB-100,3,Phase 2,TTD,,True,True,False,False,1,True,False,False,False,True,TTD
+GSS,ACETYLCYSTEINE,5,Phase 4 or approved,DB,STIMULATOR,True,True,False,True,1,True,True,False,False,True,DB
+GSS,COPPER,5,Phase 4 or approved,DB,,True,True,False,True,1,True,True,False,False,True,DB
+GSS,CYSTEINE,5,Phase 4 or approved,DB,,True,True,False,True,1,True,True,False,False,True,DB
+GSS,GLUTATHIONE,5,Phase 4 or approved,DB,,True,True,False,True,1,True,True,False,False,True,DB
+GSS,GLYCINE,5,Phase 4 or approved,DB,SUBSTRATE,True,True,False,True,1,True,True,False,False,True,DB
+HLA-DRB1,APOLIZUMAB,3,Phase 2,ChEMBL | OpenTargets | TTD,INHIBITOR | MODULATOR,True,True,False,False,3,True,False,False,False,True,ChEMBL | OpenTargets | TTD
+HLA-DRB1,COCCIDIOIDES IMMITIS SPHERULE,5,Phase 4 or approved,DB,BINDER,True,True,False,True,1,True,True,False,False,True,DB
+HLA-DRB1,GLATIRAMER ACETATE,5,Phase 4 or approved,TTD,BINDER,True,True,False,True,1,True,True,False,False,True,TTD
+HLA-DRB1,LYM-1,4,Phase 3,ChEMBL | OpenTargets,OTHER,True,True,False,False,2,True,False,False,False,True,ChEMBL
+HLA-DRB1,PLOVAMER ACETATE,3,Phase 2,ChEMBL | OpenTargets,MODULATOR,True,True,False,False,2,True,False,False,False,True,ChEMBL | OpenTargets
+HLA-DRB5,APOLIZUMAB,3,Phase 2,ChEMBL | OpenTargets | TTD,INHIBITOR | MODULATOR,True,True,False,False,3,True,False,False,False,True,ChEMBL | OpenTargets | TTD
+HLA-DRB5,COCCIDIOIDES IMMITIS SPHERULE,5,Phase 4 or approved,DB,BINDER,True,True,False,True,1,True,True,False,False,True,DB
+IQGAP1,ARTENIMOL,5,Phase 4 or approved,DB,LIGAND,True,True,False,True,1,True,True,False,False,True,DB
+LAMC2,OCRIPLASMIN,5,Phase 4 or approved,ChEMBL | OpenTargets,HYDROLYTIC ENZYME,False,False,False,False,2,True,True,False,False,False,ChEMBL | OpenTargets
+LRP1,ANG1005,4,Phase 3,ChEMBL | OpenTargets,BINDING AGENT,True,True,False,False,2,True,False,False,False,True,ChEMBL | OpenTargets
+LRP1,"ANTIHEMOPHILIC FACTOR, HUMAN RECOMBINANT",5,Phase 4 or approved,DB,MODULATOR,True,True,False,True,1,True,True,False,False,True,DB
+LRP1,COAGULATION FACTOR IX (RECOMBINANT),5,Phase 4 or approved,DB,,True,True,False,True,1,True,True,False,False,True,DB
+LRP1,COAGULATION FACTOR IX HUMAN,5,Phase 4 or approved,DB,,True,True,False,True,1,True,True,False,False,True,DB
+LRP1,LONOCTOCOG ALFA,5,Phase 4 or approved,DB,MODULATOR,True,True,False,True,1,True,True,False,False,True,DB
+LRP1,MOROCTOCOG ALFA,5,Phase 4 or approved,DB,MODULATOR,True,True,False,True,1,True,True,False,False,True,DB
+LRP1,VON WILLEBRAND FACTOR HUMAN,5,Phase 4 or approved,DB,,True,True,False,True,1,True,True,False,False,True,DB
+NISCH,MOXONIDINE,5,Phase 4 or approved,ChEMBL | DB | OpenTargets,AGONIST,True,True,False,True,3,True,True,False,False,True,ChEMBL | DB | OpenTargets
+NISCH,RILMENIDINE,5,Phase 4 or approved,ChEMBL | OpenTargets,AGONIST,True,True,False,True,2,True,True,False,False,True,ChEMBL | OpenTargets
+NISCH,TEPOTINIB,5,Phase 4 or approved,DB,INHIBITOR,True,True,False,True,1,True,True,False,True,True,DB
+NISCH,TIZANIDINE,5,Phase 4 or approved,DB,AGONIST,True,True,False,True,1,True,True,False,False,True,DB
+NOS3,ACCLAIM,3,Phase 2,TTD,STIMULATOR,True,True,False,False,2,True,False,False,False,True,TTD
+NOS3,ISOPROPYL ALCOHOL,5,Phase 4 or approved,DB,INHIBITOR,True,True,False,True,1,True,True,False,False,True,DB
+NOS3,L-NAME,3,Phase 2,OpenTargets | TTD,INHIBITOR,True,True,False,False,2,True,False,False,False,True,OpenTargets | TTD
+NOS3,LEVAMLODIPINE,5,Phase 4 or approved,DB,AGONIST,True,True,False,True,1,True,True,False,False,True,DB
+NOS3,MICONAZOLE,5,Phase 4 or approved,DB,INHIBITOR,True,True,False,True,1,True,True,False,False,True,DB
+NOS3,MTR105,3,Phase 2,TTD,INHIBITOR,True,True,False,False,1,True,False,False,False,True,TTD
+NOS3,NITRIC OXIDE,5,Phase 4 or approved,DB,PRODUCT OF,True,True,False,True,1,True,True,False,False,True,DB
+NOS3,RONOPTERIN,4,Phase 3,OpenTargets,INHIBITOR,False,False,False,False,1,True,False,False,False,False,OpenTargets
+NOS3,SAPROPTERIN,5,Phase 4 or approved,DB,COFACTOR,True,True,False,True,1,True,True,False,False,True,DB
+NOS3,TILARGININE,5,Phase 4 or approved,ChEMBL | DB | OpenTargets,INHIBITOR | MODULATOR,True,True,False,True,3,True,True,False,False,True,DB
+NOS3,TILARGININE ACETATE,4,Phase 3,ChEMBL | OpenTargets | TTD,INHIBITOR | MODULATOR,True,True,False,False,4,True,False,False,False,True,ChEMBL | OpenTargets | TTD
+NOS3,VAS-203,3,Phase 2,TTD,INHIBITOR,True,True,False,False,1,True,False,False,False,True,TTD
+P4HB,ARTENIMOL,5,Phase 4 or approved,DB,LIGAND,True,True,False,True,1,True,True,False,False,True,DB
+P4HB,COPPER,5,Phase 4 or approved,DB,,True,True,False,True,1,True,True,False,False,True,DB
+P4HB,IMPLITAPIDE,3,Phase 2,ChEMBL | OpenTargets,INHIBITOR,False,False,False,False,2,True,False,False,False,False,ChEMBL | OpenTargets
+P4HB,ISOQUERCETIN,4,Phase 3,OpenTargets,INHIBITOR,True,True,False,False,1,True,False,True,False,True,OpenTargets
+P4HB,LOMITAPIDE,5,Phase 4 or approved,OpenTargets,INHIBITOR,False,False,False,False,1,True,True,False,False,False,OpenTargets
+P4HB,LOMITAPIDE MESYLATE,5,Phase 4 or approved,ChEMBL | OpenTargets,INHIBITOR,False,False,False,False,2,True,True,False,False,False,ChEMBL | OpenTargets
+P4HB,RIBOSTAMYCIN,5,Phase 4 or approved,DB,,True,True,False,True,1,True,True,False,False,True,DB
+P4HB,SLX-4090,3,Phase 2,ChEMBL | OpenTargets,INHIBITOR,False,False,False,False,2,True,False,False,False,False,ChEMBL | OpenTargets
+P4HB,ZINC,5,Phase 4 or approved,DB,,True,True,False,True,1,True,True,False,False,True,DB
+P4HB,ZINC ACETATE,5,Phase 4 or approved,DB,,True,True,False,True,1,True,True,False,False,True,DB
+P4HB,ZINC CHLORIDE,5,Phase 4 or approved,DB,BINDER,True,True,False,True,1,True,True,False,False,True,DB
+P4HB,"ZINC SULFATE, UNSPECIFIED FORM",5,Phase 4 or approved,DB,BINDER,True,True,False,True,1,True,True,False,False,True,DB
+PTGER4,"16,16-DIMETHYL-PGE2",3,Phase 2,TTD,AGONIST,True,True,False,False,1,True,False,False,False,True,TTD
+PTGER4,ALPROSTADIL,5,Phase 4 or approved,DB,AGONIST,True,True,False,True,1,True,True,False,False,True,DB
+PTGER4,BGC-20-1531,3,Phase 2,OpenTargets | TTD,ANTAGONIST,True,True,False,False,2,True,False,False,False,True,OpenTargets | TTD
+PTGER4,BGC-20-1531 FREE BASE,3,Phase 2,OpenTargets,ANTAGONIST,True,True,False,False,1,True,False,False,False,True,OpenTargets
+PTGER4,BMS-986310,4,Phase 3,OpenTargets,ANTAGONIST,True,True,False,False,1,True,False,False,False,True,OpenTargets
+PTGER4,CASTOR OIL,5,Phase 4 or approved,DB,AGONIST,True,True,False,True,1,True,True,False,False,True,DB
+PTGER4,DINOPROST,5,Phase 4 or approved,DB,AGONIST,True,True,False,True,1,True,True,False,False,True,DB
+PTGER4,DINOPROSTONE,5,Phase 4 or approved,ChEMBL | DB | OpenTargets,AGONIST,True,True,False,True,3,True,True,False,False,True,ChEMBL | DB | OpenTargets
+PTGER4,GRAPIPRANT,3,Phase 2,ChEMBL | DB | OpenTargets,ANTAGONIST,True,True,False,False,3,True,False,False,False,True,ChEMBL | OpenTargets
+PTGER4,IK-007,3,Phase 2,TTD,ANTAGONIST,True,True,False,False,1,True,False,True,False,True,TTD
+PTGER4,MISOPROSTOL,5,Phase 4 or approved,DB,AGONIST,True,True,False,True,1,True,True,False,False,True,DB
+PTGER4,ONO-AE1-437,3,Phase 2,TTD,AGONIST,True,True,False,False,1,True,False,False,False,True,TTD
+PTGER4,RIVENPROST,3,Phase 2,ChEMBL | DB | OpenTargets,AGONIST,True,True,False,False,3,True,False,False,False,True,ChEMBL | OpenTargets
+PTGER4,RQ-00000007 (ORAL),3,Phase 2,TTD,ANTAGONIST,True,True,False,False,1,True,False,False,False,True,TTD
+PTGER4,VORBIPIPRANT,3,Phase 2,ChEMBL | OpenTargets,ANTAGONIST,True,True,False,False,2,True,False,False,False,True,ChEMBL | OpenTargets
+PTGIS,EPOPROSTENOL,5,Phase 4 or approved,DB,INDUCER,True,True,False,True,1,True,True,False,False,True,DB
+PTGIS,PHENYLBUTAZONE,5,Phase 4 or approved,DB,INHIBITOR,True,True,False,True,1,True,True,False,False,True,DB
+PYGL,ADENOSINE PHOSPHATE,5,Phase 4 or approved,DB,ACTIVATOR,True,True,True,True,1,True,True,False,False,True,DB
+PYGL,PYRIDOXAL PHOSPHATE,5,Phase 4 or approved,DB,COFACTOR,True,True,False,True,1,True,True,False,False,True,DB
+RPS6KA4,FLAVIN MONONUCLEOTIDE,5,Phase 4 or approved,DB,,True,True,False,True,1,True,True,False,False,True,DB
+SLC29A2,ETHANOL,5,Phase 4 or approved,DB,,True,True,False,True,1,True,True,False,False,True,DB
+STK39,FOSTAMATINIB,5,Phase 4 or approved,DB,INHIBITOR,True,True,False,True,1,True,True,False,False,True,DB
+TXN,PX-12,3,Phase 2,ChEMBL | DB | OpenTargets | TTD,INHIBITOR,True,True,False,False,4,True,False,False,False,True,ChEMBL | OpenTargets | TTD

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="229" viewBox="0 0 920 229" font-family="Arial, sans-serif" fill="#17324a">
+<rect width="100%" height="100%" fill="white"/>
+<text x="24" y="36" font-size="23" font-weight="700">Drug evidence across 63 CRC-associated proteins</text>
+<rect x="24" y="56" width="15" height="15" fill="#00796b"/>
+<text x="46" y="69" font-size="14" font-weight="400">Clinical or approved</text>
+<rect x="294" y="56" width="15" height="15" fill="#5486b6"/>
+<text x="316" y="69" font-size="14" font-weight="400">Other records only</text>
+<rect x="564" y="56" width="15" height="15" fill="#b6c5d1"/>
+<text x="586" y="69" font-size="14" font-weight="400">No match</text>
+<text x="24" y="107" font-size="14" font-weight="600">Both</text>
+<g><title>Clinical or approved (6)</title>
+<rect x="165" y="94" width="130.34482758620692" height="15" fill="#00796b"/>
+</g>
+<g><title>Other records only (0)</title>
+<rect x="295.3448275862069" y="94" width="0.0" height="15" fill="#5486b6"/>
+</g>
+<g><title>No match (12)</title>
+<rect x="295.3448275862069" y="94" width="260.68965517241384" height="15" fill="#b6c5d1"/>
+</g>
+<text x="565.0344827586207" y="107" font-size="14" font-weight="600">18</text>
+<text x="24" y="135" font-size="14" font-weight="600">PWAS only</text>
+<g><title>Clinical or approved (14)</title>
+<rect x="165" y="122" width="304.1379310344828" height="15" fill="#00796b"/>
+</g>
+<g><title>Other records only (1)</title>
+<rect x="469.1379310344828" y="122" width="21.724137931034484" height="15" fill="#5486b6"/>
+</g>
+<g><title>No match (14)</title>
+<rect x="490.86206896551727" y="122" width="304.1379310344828" height="15" fill="#b6c5d1"/>
+</g>
+<text x="804.0" y="135" font-size="14" font-weight="600">29</text>
+<text x="24" y="163" font-size="14" font-weight="600">pQTL only</text>
+<g><title>Clinical or approved (4)</title>
+<rect x="165" y="150" width="86.89655172413794" height="15" fill="#00796b"/>
+</g>
+<g><title>Other records only (0)</title>
+<rect x="251.89655172413794" y="150" width="0.0" height="15" fill="#5486b6"/>
+</g>
+<g><title>No match (12)</title>
+<rect x="251.89655172413794" y="150" width="260.68965517241384" height="15" fill="#b6c5d1"/>
+</g>
+<text x="521.5862068965517" y="163" font-size="14" font-weight="600">16</text>
+<text x="24" y="212" font-size="13" font-weight="400">Groups indicate discovery by pQTL, PWAS or both. Each gene is counted once.</text>
+</svg>
