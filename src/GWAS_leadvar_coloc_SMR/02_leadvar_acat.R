@@ -1,10 +1,11 @@
 #!/usr/bin/env Rscript
-# Run from src. Only full stage 01 results are admissible discovery inputs.
+# Run from src with complete regression or unfiltered ACAT tables.
 suppressPackageStartupMessages(library(data.table))
 dir_script <- "GWAS_leadvar_coloc_SMR"
 source(file.path(dir_script,"coloc.R"))
 source(file.path(dir_script,"meta_keys.R"))
 source(file.path(dir_script,"meta_followup.R"))
+source(file.path(dir_script,"meta_reuse.R"))
 
 settings <- function(args) {
     opts <- list(config=file.path(dir_script,"acat.yaml"), analysis="Protein",
@@ -17,11 +18,14 @@ settings <- function(args) {
     }
     trait <- opts$analysis
     stopifnot(trait %in% c("Expr","APA","Splice","Protein"), opts$discovery %in% c("cohort","meta"),
-              opts$step %in% c("check","lm","prepare","merge","resume"))
+              opts$step %in% c("check","lm","prepare","reuse","merge","resume","validate"))
     conf <- yaml::read_yaml(opts$config)
     if (!trait %in% names(conf$analyses)) stop("Missing analysis configuration: ",trait)
     override <- conf$analyses[[trait]]
     for (key in names(override)) conf[[key]] <- override[[key]]
+    if (opts$step %in% c("reuse","validate") &&
+        (trait!="Protein" || opts$discovery!="meta" || is.null(conf$lead_partition)))
+        stop("Reuse and validation require partitioned Protein meta discovery")
     labels <- c("cohort1","cohort2")
     stopifnot(setequal(names(conf$cohorts),labels),conf$tie_cohort %in% labels,
               conf$allele_source %in% c("GWAS_SS","embedded"),
@@ -41,6 +45,8 @@ settings <- function(args) {
         !identical(q[[1]]$lm_flank_bp,q[[2]]$lm_flank_bp) ||
         !identical(cfg[[1]]$BUILD,cfg[[2]]$BUILD)) stop("Check cohort directories, builds and cis windows")
     root <- file.path(dirname(dirs[1]),if (opts$discovery=="meta") "Meta_ACAT" else "Cohort_followup")
+    if (opts$discovery=="meta" && !is.null(conf$lead_partition))
+        root <- file.path(root,"EUR_plus_additional_Multi")
     if (root %in% dirs) stop("Unsafe output directory")
     if (opts$discovery=="meta" && trait!="Splice" &&
         !identical(cfg[[1]]$gene_annot_file,cfg[[2]]$gene_annot_file))
@@ -75,6 +81,7 @@ read_lm <- function(s,label,a) {
     if (isTRUE(s$conf$require_lm_logs) && !file.exists(log)) stop("Missing full-run log: ",log)
     if (!any(tolower(hdr)=="gwas_rsid") || !any(c("GWAS_ID","GWAS_SNP") %in% hdr))
         stop("Missing lead SNP identifiers in ",path)
+    if (!is.null(s$catalogue) && !"GWAS_Source" %in% hdr) stop("Missing GWAS_Source in ",path)
     if (s$step=="check") return(invisible(NULL))
     cols <- unique(c(required,hdr[tolower(hdr) %in% c("gwas_rsid","gwas_id","gwas_snp",
                                                      "gwas_chr","gwas_bp","gwas_source")]))
@@ -92,7 +99,15 @@ read_lm <- function(s,label,a) {
         x$Cis_Trans %in% paste0("leadvar_",c("cis","trans"),s$trait)))) stop("Wrong LM labels: ",path)
     normalize_variants(x)
     sources <- unlist(s$conf$lists[[a]])
-    if (length(sources)) {
+    if (!is.null(s$catalogue)) {
+        x[, GWAS_Source:=trimws(GWAS_Source)]
+        keys <- c("GWAS_rsID","GWAS_ID","GWAS_Source")
+        if (nrow(fsetdiff(unique(x[,..keys]),unique(s$catalogue[,..keys]))))
+            stop("Regression leads disagree with the CRC catalogue: ",path)
+        allowed <- s$catalogue[GWAS_cohort==a & reason=="retained",..keys]
+        x <- x[allowed,on=keys,nomatch=0L]
+        message(label," ",a,": ",uniqueN(x$GWAS_rsID),"/",nrow(allowed)," selected leads in LM")
+    } else if (length(sources)) {
         if (!"GWAS_Source" %in% names(x)) stop("Missing GWAS_Source")
         x <- x[GWAS_Source %chin% sources]
     }
@@ -245,13 +260,16 @@ export_plan <- function(s) {
 
 main <- function(args) {
     s <- settings(args)
-    if (s$step %in% c("resume","merge")) {
+    if (s$step %in% c("resume","merge","validate")) {
         saved <- yaml::read_yaml(file.path(s$root,"settings","analysis.yaml"))
         if (!isTRUE(all.equal(saved,s$conf))) stop("Use the original analysis settings to resume")
     }
     if (s$step=="resume") return(export_plan(s))
+    if (s$step=="validate") return(validate_split(s))
     if (s$step=="merge") return(merge_evidence(s))
     if (s$mode=="meta") {
+        if (!is.null(s$conf$lead_partition))
+            s$catalogue <- crc_lead_partition(s$specs,s$conf$lists,s$conf$lead_partition)
         if (!requireNamespace("ACAT",quietly=TRUE)) stop("Install yaowuliu/ACAT in the active R library")
         if (s$step=="check") {
             if (s$trait!="Splice") stopifnot(file.exists(s$cfg[[1]]$gene_annot_file))
@@ -267,6 +285,7 @@ main <- function(args) {
         message("Input checks passed. Output: ",s$root)
         return(invisible(NULL))
     }
+    if (s$step=="reuse") s <- check_previous_run(s)
     if (dir.exists(s$root) && length(list.files(s$root,all.files=TRUE,no..=TRUE)))
         stop("Existing output in ",s$root,". Resume a stage or archive the directory first.")
     dir.create(s$root,recursive=TRUE,showWarnings=FALSE)
@@ -274,10 +293,15 @@ main <- function(args) {
     for (label in s$labels)
         file.copy(s$paths[[label]],file.path(s$root,"settings",paste0(label,".yaml")))
     yaml::write_yaml(s$conf,file.path(s$root,"settings","analysis.yaml"),precision=17)
+    if (!is.null(s$catalogue))
+        fwrite(s$catalogue,file.path(s$root,"lead_assignment.csv"),na="NA")
     if (s$step=="lm") s <- fresh_lm(s)
     if (s$mode=="meta") {
-        hits <- discover(s)
+        hits <- if (isTRUE(s$reuse_tests)) reuse_discovery(s) else discover(s)
+        if (!is.null(s$catalogue) && anyDuplicated(hits,by=c("GWAS_rsID","feature")))
+            stop("Repeated variant-feature discovery across lists")
         fwrite(hits,file.path(s$root,"selected.csv"),na="NA")
+        if (s$step=="reuse") hits <- reuse_evidence(s,hits)
     } else hits <- NULL
     prepare_followup(s,hits)
     export_plan(s)

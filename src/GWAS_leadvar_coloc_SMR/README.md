@@ -6,7 +6,7 @@ colocalization and SMR/HEIDI for the significant associations.
 
 | Discovery mode | Starting inputs for `--start prepare` | Output under `data/xQTLs_Genes/Protein_QTLs/` |
 | --- | --- | --- |
-| `meta` | Full stage 01 regression tables and logs from both cohorts | `Meta_ACAT/` with one combined result |
+| `meta` | Full stage 01 regression tables and logs from both cohorts | `Meta_ACAT/EUR_plus_additional_Multi/` with one combined result |
 | `cohort` | Stage 01b cis and trans Bonferroni tables from each cohort | `Cohort_followup/` with separate cohort results |
 
 Use `--start lm` to regenerate the inputs inside the chosen output directory.
@@ -42,10 +42,35 @@ for package installation and requirements for other traits.
    The SMR frequency difference limit is 0.20 per SNP, with a 10% exclusion
    proportion limit. Failed and skipped associations retain their statuses.
 
-**EUR and Multi are separate GWAS analyses.** Both protein YAML files currently
-point to the same combined lead-variant CSV. Empty `lists.EUR` and `lists.Multi`
-in `acat.yaml` retain all sources for each release. To restrict a release to
-specific discovery loci, supply its exact `GWAS_Source` values before starting.
+### EUR and additional Multi leads
+
+Both protein YAMLs reference the same full `CRC_238signals_plus_additional_EUR_MULTI_loci.csv`.
+The protein meta workflow uses `analyses.Protein.lists` in `acat.yaml`.
+The panel name selects the GWAS statistics for harmonization and follow-up.
+The original discovery ancestry of the 238 published signals is unspecified.
+
+| Panel | Catalogue sources | Leads before genotype and P-value QC |
+| --- | --- | ---: |
+| EUR | `PMID38670944_238signal` (238) and `EUR_additional` (20) | 258 |
+| Multi | `MULTI_additional` only | 17 |
+
+The local catalogue contains 275 unique rsIDs. The nearest Multi lead to a
+primary lead is 600,756 bp away. The ACCRE check rejects unknown labels and
+counts inconsistent with `lead_partition.expected_sources`.
+
+The split is computed on the entire catalogue before checking genotype coverage
+or filtering P values. EUR takes precedence over Multi at the same position or
+within `overlap_bp` (default 500,000 bp between leads on the same chromosome,
+inclusive). This configurable distance is a proxy for locus overlap. It does
+not estimate LD or collapse multiple independent leads within the EUR panel.
+Review the counts from `--start check` and the nearest-EUR distances in
+`lead_assignment.csv`. The per-list Bonferroni denominators are recomputed
+from all valid retained tests. Existing cohort results are unaffected.
+
+Start with `reuse` for the previous full run, `prepare` for full stage 01 files,
+or `lm` to regenerate regressions. A merge of the earlier union
+results cannot recompute discovery. To resume an earlier union run, use its
+saved `--config ../data/xQTLs_Genes/Protein_QTLs/Meta_ACAT/settings/analysis.yaml`.
 
 ## Submit on ACCRE
 
@@ -69,9 +94,29 @@ Resolve missing dependencies before submission. Choose **one** starting point
 for a run. Both `prepare` and `lm` require an empty or absent output directory.
 Archive a previous run before starting over, or resume it as described below.
 
+### Reuse the previous unrestricted ACAT run
+
+```bash
+sbatch hpc_runs/sbatch_leadvar_acat.sh --analysis Protein --discovery meta --start reuse
+```
+
+This mode requires the original `Meta_ACAT/settings/` and unchanged input data.
+It checks the saved settings, reads all four unfiltered `Protein_*_meta.csv.gz`
+files and verifies their sizes in rows against `discovery_summary.csv`. If a
+table is absent it uses the original full stage 01 regressions instead.
+Each panel and class receives a new Bonferroni denominator. Only completed
+coloc and SMR results matching the GWAS release, variant, class, feature,
+selected cohort and native ID are reused. A missing HEIDI P stays missing.
+
+`selected.csv` contains all discoveries. `reused_evidence.csv` holds matches
+when available. `plan.txt` and cohort folders cover only pending tests.
+The job recalculates SMR support and validates the final files automatically.
+To repeat validation alone, submit the same command with `--start validate`.
+If inputs have changed, use a fresh discovery instead.
+
 ### A. Meta-analysis from complete regression files
 
-The check reads the full regression tables. Use an interactive compute node
+The check reads the lead catalogue and regression headers. Use an interactive compute node
 with sufficient memory. The job submits only if the check passes.
 
 ```bash
@@ -133,7 +178,8 @@ that cohort has selected hits. The `full_lm/` directory appears only with `--sta
 /data/l2_bioinfo1/liq17/PWAS_SpatialPro_CRC/data/xQTLs_Genes/Protein_QTLs/
 ├── GTEx/                                     existing input
 ├── VUMC/                                     existing input
-├── Meta_ACAT/
+├── Meta_ACAT/EUR_plus_additional_Multi/
+│   ├── lead_assignment.csv
 │   ├── settings/
 │   ├── full_lm/{VUMC,GTEx}/
 │   ├── Protein_{EUR,Multi}_feature_mapping.csv
@@ -172,7 +218,7 @@ feature ID. For missing SMR evidence, inspect that cohort's manifest and
 `run_status.tsv` before interpreting the support flags.
 
 ```bash
-out=../data/xQTLs_Genes/Protein_QTLs/Meta_ACAT
+out=../data/xQTLs_Genes/Protein_QTLs/Meta_ACAT/EUR_plus_additional_Multi
 cat "$out/discovery_summary.csv"
 cat "$out/Protein_meta_BFsig.coloc_smrheidi.summary.csv"
 head -n 3 "$out/Protein_meta_BFsig.coloc_smrheidi.csv"

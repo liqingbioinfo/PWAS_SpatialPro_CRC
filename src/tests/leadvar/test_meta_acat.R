@@ -18,6 +18,9 @@ stopifnot(ft("A")$feature==ft("ENSG1.3")$feature,
           fails(ft("ENST1.2:B_chr1:2-4","APA")), fails(ft(c("A","ENSG1.1"))),
           ft("unknown")$feature!=ft("unknown",label="cohort2")$feature)
 cfg <- yaml::read_yaml("GWAS_leadvar_coloc_SMR/acat.yaml")
+stopifnot(!is.null(cfg$analyses$Protein$lead_partition))
+cfg$analyses$Protein <- list()
+catalogue <- file.path(temp,"crc.csv")
 # Each list has separate statistics and a different valid-test denominator.
 cfg$cohorts <- list(cohort1=file.path(temp,"a.yaml"),cohort2=file.path(temp,"b.yaml"))
 file <- file.path(temp,"config.yaml")
@@ -34,6 +37,7 @@ for (label in names(cfg$cohorts)) {
     for (i in 1:2) {
         a <- c("EUR","Multi")[i]
         cf$GWAS_SS[[i]]$dir <- temp
+        cf$GWAS_SS[[i]]$lead_variants <- catalogue
         cf$GWAS_SS[[i]]$pattern <- paste0("^",a,"[.]chr1[.]tsv$")
         fwrite(data.table(RSID=c("rs1","rs2"),POS=c(10,20),A1=c("A","T"),A2=c("C","A"),
                           BETA=.1,SE=.01,P=.02),file.path(temp,paste0(a,".chr1.tsv")),sep="\t")
@@ -45,6 +49,7 @@ for (label in names(cfg$cohorts)) {
             Cis_Trans=c(rep("leadvar_cisProtein",4),"leadvar_transProtein"),
             beta=if(first) 1 else c(-2,2,2,2,2),se=.3,
             p=if(first) c(1e-5,.001,.5,.0001,.0002) else c(.00001,1e-6,.3,.5,.1))
+        x[, GWAS_Source:=ifelse(GWAS_RSID=="rs1","MultiExtra","EURbase")]
         if(i==2) x <- x[1:3]
         if(i==2 && !first) x[3,p:=NA_real_]
         path <- file.path(folder,paste0("Protein_",a,"_leadvar_protein_lm.csv"))
@@ -57,6 +62,38 @@ s <- settings(args)
 main(c(args,"--step","check"))
 main(args)
 main(c(args,"--step","resume"))
+# Both complete regression files include both leads. Select by the catalogue
+# first, including a second Multi sentinel on the EUR boundary and an exact
+# duplicate across panels. Run the complete split discovery on toy inputs.
+raw <- data.table(RSID=c("rs1","rs2","rs1","rs3","rs4","rs5"),
+    CHR=c(1,1,1,1,2,1),BP=c(10,20,10,19,10,42),
+    Source=c("MultiExtra","EURbase","EURbase","MultiExtra","MultiExtra","Published"))
+raw[,SNP:=paste0("chr",CHR,":",BP,":C:A")]
+raw[RSID=="rs2",SNP:="chr1:20:A:T"]
+fwrite(raw,catalogue)
+splitcfg <- cfg
+splitcfg$analyses$Protein <- list(lists=list(EUR=c("Published","EURbase"),Multi="MultiExtra"),
+    lead_partition=list(overlap_bp=9))
+splitargs <- args
+splitargs[2] <- paste0(file,".split")
+yaml::write_yaml(splitcfg,splitargs[2])
+sp <- settings(splitargs)
+audit <- function() crc_lead_partition(sp$specs,sp$conf$lists,sp$conf$lead_partition)
+check <- audit()
+stopifnot(check[1,reason]=="overlaps_EUR",check[4,reason]=="overlaps_EUR",
+          check[5,reason]=="retained",check[6,GWAS_cohort]=="EUR")
+fwrite(copy(raw)[1,Source:="unknown"],catalogue)
+stopifnot(fails(audit()))
+fwrite(raw[-3],catalogue)
+main(c(splitargs,"--step","check"))
+main(splitargs)
+splitqc <- fread(file.path(sp$root,"discovery_summary.csv"))
+splithits <- fread(file.path(sp$root,"selected.csv"))
+stopifnot(all(splitqc$meta_n_tests==c(0,1,3,0)),
+          all(splithits[GWAS_cohort=="EUR",GWAS_rsID]=="rs2"),
+          all(splithits[GWAS_cohort=="Multi",GWAS_rsID]=="rs1"),
+          !anyDuplicated(splithits,by=c("GWAS_rsID","feature")),
+          file.exists(file.path(sp$root,"lead_assignment.csv")))
 hits <- fread(file.path(s$root,"selected.csv"))
 qc <- fread(file.path(s$root,"discovery_summary.csv"))
 stopifnot(nrow(qc)==4, all(qc$meta_n_tests==c(5,1,3,0)),
@@ -95,6 +132,42 @@ for (path in readLines(file.path(s$root,"plan.txt"))) {
     fwrite(y,q$SMR_res$cis_trans,sep="\t")
 }
 final <- main(c(args,"--step","merge"))
+reuse <- check_previous_run(sp)
+stopifnot(reuse$reuse_tests)
+reuse$catalogue <- audit()
+reuse$root <- file.path(s$root,"reuse_test")
+dir.create(reuse$root)
+again <- reuse_discovery(reuse)
+stopifnot(fsetequal(again[,..followup_key],splithits[,..followup_key]),
+          all(fread(file.path(reuse$root,"discovery_summary.csv"))$meta_n_tests==splitqc$meta_n_tests))
+pending <- reuse_evidence(reuse,again)
+stopifnot(nrow(pending)==1L,pending$feature=="ENSG5")
+# A failed previous test must stay in the plan. Simulate its new outcome.
+prepare_followup(reuse,pending)
+fwrite(again,file.path(reuse$root,"selected.csv"))
+fwrite(reuse$catalogue,file.path(reuse$root,"lead_assignment.csv"))
+for (path in readLines(file.path(reuse$root,"plan.txt"))) {
+    q <- yaml::read_yaml(path)$Protein_QTLs
+    dir.create(q$coloc$output_dir)
+    dir.create(q$smr$output_dir)
+    for (mode in c("cis","trans")) {
+        z <- fread(q[[paste0("lm_",mode)]])
+        z[, `:=`(coloc_status="coloc_completed",coloc_nsnps=200L,coloc_PP.H4.abf=.9)]
+        fwrite(z,q$coloc_res[[mode]])
+    }
+    z[, `:=`(target_SNP="rs2",run_status="COMPLETED",message="OK",p_SMR=.001,p_HEIDI=.3,nsnp_HEIDI=9L)]
+    fwrite(z,q$SMR_res$cis_trans,sep="\t")
+}
+stopifnot(nrow(merge_evidence(reuse))==nrow(again),validate_split(reuse))
+# If every test already has evidence, the merge must work with an empty plan.
+complete <- again[feature!="ENSG5"]
+empty <- reuse_evidence(reuse,complete)
+stopifnot(!nrow(empty))
+prepare_followup(reuse,empty)
+fwrite(complete,file.path(reuse$root,"selected.csv"))
+fwrite(splitqc[GWAS_cohort=="EUR" & significant>0,significant:=0L][],
+       file.path(reuse$root,"discovery_summary.csv"))
+stopifnot(nrow(merge_evidence(reuse))==nrow(complete),validate_split(reuse))
 stopifnot(nrow(final)==6,all(final$n_SMR==5),
           !any(final[feature=="ENSG1",coloc_support]),
           !any(final[feature %in% c("ENSG2","ENSG5"),SMR_HEIDI_support]),

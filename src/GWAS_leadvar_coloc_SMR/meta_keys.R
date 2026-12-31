@@ -103,6 +103,64 @@ normalize_variants <- function(x) {
     invisible(x)
 }
 
+# Partition the complete CRC catalogue before looking at genotype availability,
+# molecular features or P values. A missing EUR genotype must never promote a
+# nearby Multi lead to a new locus.
+crc_lead_partition <- function(specs, lists, rule) {
+    paths <- unique(vapply(specs,function(x) x$lead_variants,character(1)))
+    if (length(paths)!=1L || !setequal(names(lists),c("EUR","Multi")))
+        stop("Expected a common CRC lead catalogue for EUR and Multi")
+    raw <- fread(paths,check.names=FALSE)
+    field <- function(keys) {
+        idx <- which(tolower(names(raw)) %in% keys)
+        if (length(idx)!=1L) stop("Expected a single ",paste(keys,collapse="/")," in ",paths)
+        raw[[idx]]
+    }
+    d <- data.table(GWAS_rsID=field("rsid"),GWAS_ID=field(c("snp","id")),
+                    GWAS_CHR=field("chr"),GWAS_BP=field("bp"),
+                    GWAS_Source=trimws(field("source")))
+    normalize_variants(d)
+    if (!nrow(d) || any(!d$GWAS_CHR %in% 1:22 | d$GWAS_BP<=0) ||
+        anyDuplicated(unique(d[,.(GWAS_rsID,GWAS_ID)])$GWAS_rsID))
+        stop("Invalid catalogue coordinates or conflicting rsIDs in ",paths)
+    eur <- unlist(lists$EUR)
+    multi <- unlist(lists$Multi)
+    if (!length(eur) || !length(multi) || anyDuplicated(c(eur,multi)))
+        stop("Provide distinct EUR and Multi sources")
+    unknown <- setdiff(d$GWAS_Source,c(eur,multi))
+    if (length(unknown)) stop("Unclassified CRC lead sources: ",paste(unknown,collapse=", "))
+    expected <- unlist(rule$expected_sources)
+    if (length(expected)) {
+        observed <- table(factor(d$GWAS_Source,levels=names(expected)))
+        if (!setequal(names(expected),c(eur,multi)) || any(as.integer(observed)!=expected))
+            stop("CRC catalogue differs from expected_sources. Observed: ",
+                 paste(names(observed),observed,collapse=", "))
+    }
+    dist <- rule$overlap_bp
+    if (!is.numeric(dist) || length(dist)!=1L || !is.finite(dist) || dist<0)
+        stop("Set overlap_bp to a nonnegative lead-to-lead distance")
+    d[, GWAS_cohort := fifelse(GWAS_Source %chin% eur,"EUR","Multi")]
+    d[, reason := "retained"]
+    d[duplicated(d,by=c("GWAS_cohort","GWAS_rsID","GWAS_Source")),reason:="duplicate_row"]
+    primary <- d[GWAS_cohort=="EUR" & reason=="retained"]
+    if (!nrow(primary)) stop("No EUR leads in ",paths)
+    d[, `:=`(nearest_EUR=NA_character_,distance_bp=NA_real_)]
+    for (i in which(d$GWAS_cohort=="Multi" & d$reason=="retained")) {
+        candidates <- primary[GWAS_CHR==d$GWAS_CHR[i]]
+        if (!nrow(candidates)) next
+        delta <- abs(candidates$GWAS_BP-d$GWAS_BP[i])
+        j <- which.min(delta)
+        d[i, `:=`(nearest_EUR=candidates$GWAS_rsID[j],distance_bp=delta[j])]
+        if (delta[j]<=dist) d[i, reason:="overlaps_EUR"]
+    }
+    kept <- d[reason=="retained"]
+    if (anyDuplicated(kept$GWAS_rsID) || anyDuplicated(kept$GWAS_ID))
+        stop("Ambiguous retained leads in ",paths)
+    message("CRC lead catalogue: ",paths)
+    print(d[, .N, by=.(GWAS_Source,GWAS_cohort,reason)])
+    d
+}
+
 lead_reference <- function(inputs, spec, source) {
     leads <- unique(rbindlist(lapply(inputs,function(d) unique(d[,..variant_cols]))))
     if (anyDuplicated(leads$GWAS_rsID) || anyDuplicated(leads$GWAS_ID))

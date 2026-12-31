@@ -3,10 +3,7 @@ cohorts:
   cohort1: config/config_crc_protein_vumc.yaml
   cohort2: config/config_crc_protein_gtex.yaml
 tie_cohort: cohort1
-# One family per configured GWAS list and cis/trans class. The current CRC
-# regression files contain the same lead union for both GWAS releases.
-# To analyze only specified discovery sources, replace [] with a list of
-# exact GWAS_Source values per release, e.g. [EUR_additional].
+# Default for other traits. Protein overrides these lists below.
 lists:
   EUR: []
   Multi: []
@@ -23,7 +20,15 @@ allele_source: GWAS_SS
 # Use one shared, verified feature ID per protein assay or APA site.
 feature_map: null
 analyses:
-  Protein: {}
+  Protein:
+    lists:
+      EUR: [PMID38670944_238signal, EUR_additional]
+      Multi: [MULTI_additional]
+    lead_partition:
+      # Lead-to-lead distance on the same chromosome, inclusive. EUR has priority.
+      overlap_bp: 500000
+      # Primary panel tested with EUR statistics, regardless of original ancestry.
+      expected_sources: {PMID38670944_238signal: 238, EUR_additional: 20, MULTI_additional: 17}
   Expr: {}
   Splice: {}
   APA: {}

@@ -85,7 +85,11 @@ merge_evidence <- function(s) {
     x <- fread(file.path(s$root,"selected.csv"),na.strings="NA")
     plan <- readLines(file.path(s$root,"plan.txt"),warn=FALSE)
     if (nrow(x)) {
-        e <- rbindlist(lapply(plan,read_evidence,s=s),use.names=TRUE)
+        tables <- lapply(plan,read_evidence,s=s)
+        reused <- file.path(s$root,"reused_evidence.csv")
+        if (file.exists(reused)) tables <- c(tables,list(fread(reused,na.strings="NA")))
+        if (!length(tables)) stop("Missing regional results")
+        e <- rbindlist(tables,use.names=TRUE)
         if (anyDuplicated(e,by=followup_key) || anyDuplicated(x,by=followup_key) ||
             !fsetequal(x[,..followup_key],e[,..followup_key])) stop("Missing, stale or duplicate follow-up rows")
         x <- merge(x,e,by=followup_key,sort=FALSE)

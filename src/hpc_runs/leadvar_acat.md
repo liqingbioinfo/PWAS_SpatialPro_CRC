@@ -39,6 +39,18 @@ artificial donors and simulated regional outputs.
 
 ## Submit one of the following jobs
 
+For the completed unrestricted Protein run, keep the original `Meta_ACAT/`
+directory in place. Use the [reuse workflow](../GWAS_leadvar_coloc_SMR/README.md#reuse-the-previous-unrestricted-acat-run)
+if the underlying data are unchanged. It recomputes the four testing families,
+processes only pending regional tests and validates the merged results.
+
+```bash
+sbatch hpc_runs/sbatch_leadvar_acat.sh --analysis Protein --discovery meta --start reuse
+```
+
+After completion, use `--start validate` in place of `--start reuse` to repeat
+the checks without rerunning discovery or regional tests.
+
 For existing complete stage 01 files and logs, first check the headers and
 paths. This step needs no regional computation.
 
@@ -53,7 +65,7 @@ sbatch hpc_runs/sbatch_leadvar_acat.sh --analysis Protein --discovery meta --sta
 ```
 
 If only filtered files remain, use this alternative to regenerate stage 01 for
-both cohorts in `Meta_ACAT/full_lm/` and then continue through the merge.
+both cohorts in `Meta_ACAT/EUR_plus_additional_Multi/full_lm/` and then continue through the merge.
 
 ```bash
 sbatch hpc_runs/sbatch_leadvar_acat.sh --analysis Protein --discovery meta --start lm
@@ -99,11 +111,11 @@ regional failure, preserve the existing outputs and use a fresh run if needed.
   IDs mapping to conflicting variants, duplicate mapped tests and discordant
   cis/trans annotations stop the run.
 - Each configured EUR or Multi list is a separate family for each cis/trans
-  class. Both current CRC releases use the same union of leads. To restrict
-  lists to specific discovery sources, set exact `GWAS_Source` labels in
-  `lists` in an alternate YAML and pass `--config path/to/file.yaml`.
-  Empty lists of source labels retain all rows. The overall row sums test
-  entries across lists, which may include the same physical pQTL twice.
+  class. Review the [CRC lead split](../GWAS_leadvar_coloc_SMR/README.md#eur-and-additional-multi-leads)
+  before submitting. Protein uses EUR statistics for 238 published signals
+  and 20 EUR additions, then Multi statistics for 17 additional leads.
+  Multi leads within 500 kb of a primary lead are excluded. Check
+  `lead_assignment.csv` for the full catalogue and exclusion reasons.
 - The configured GWAS file supplies A1 (effect) and A2 (other), matched on
   chromosome, position, rsID and allele pair. The shared lead list's allele
   order is insufficient. For annotated full regressions, `allele_source:
@@ -138,7 +150,7 @@ regional failure, preserve the existing outputs and use a fresh run if needed.
 ## Outputs and other traits
 
 ```bash
-out=../data/xQTLs_Genes/Protein_QTLs/Meta_ACAT
+out=../data/xQTLs_Genes/Protein_QTLs/Meta_ACAT/EUR_plus_additional_Multi
 cat "$out/Protein_meta_BFsig.coloc_smrheidi.summary.csv"
 head -n 3 "$out/Protein_meta_BFsig.coloc_smrheidi.csv"
 ```
