@@ -1,0 +1,2 @@
+CellType,GWAS_cohort,GWAS_rsID,GWAS_ID,GWAS_CHR,GWAS_BP,Cis_Trans,gene_id,feature,selected_cohort
+Protein,Multi,rs10757050,chr9:19285652:C:T,9,19285652,leadvar_cisProtein,ENSG00000137145.20,ENSG00000137145,VUMC

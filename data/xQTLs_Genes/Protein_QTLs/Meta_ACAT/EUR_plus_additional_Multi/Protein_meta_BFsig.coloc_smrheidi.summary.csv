@@ -1,0 +1,6 @@
+Analysis,GWAS_cohort,Cis_Trans,cohort1_only,cohort2_only,shared_ACAT,meta_n_tests,meta_BF_cutoff,significant,significant_genes,unannotated_significant,shared_significant,concordant,discordant,unknown_direction,concordant_pct,discordant_pct,unknown_pct,ambiguous,unresolved,n_SMR,SMR_cutoff,SMR_tests_in_group,genes_coloc,genes_SMR_HEIDI,genes_either
+"Protein","EUR","leadvar_cisProtein",464,179,768,1411,3.54358610914245e-05,23,23,0,15,11,0,4,73.3333333333333,0,26.6666666666667,223,12,35,0.00142857142857143,23,13,13,15
+"Protein","EUR","leadvar_transProtein",743655,234974,1262527,2241156,2.23099150616914e-08,9,9,0,8,7,0,1,87.5,0,12.5,350030,21977,35,0.00142857142857143,9,4,5,6
+"Protein","Multi","leadvar_cisProtein",30,5,59,94,0.000531914893617021,4,4,0,4,3,1,0,75,25,0,3,0,35,0.00142857142857143,3,2,0,2
+"Protein","Multi","leadvar_transProtein",49586,10091,90581,150258,3.32760984440096e-07,0,0,0,0,0,0,0,NA,NA,NA,9394,0,35,0.00142857142857143,0,0,0,0
+"Protein","All lists","All classes",793735,245249,1353935,2392919,NA,36,34,0,27,21,1,5,77.7777777777778,3.7037037037037,18.5185185185185,359650,21989,35,0.00142857142857143,35,18,17,22

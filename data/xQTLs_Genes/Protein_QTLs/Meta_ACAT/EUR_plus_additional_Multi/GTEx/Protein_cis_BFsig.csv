@@ -1,0 +1,2 @@
+CellType,GWAS_cohort,GWAS_rsID,GWAS_ID,GWAS_CHR,GWAS_BP,Cis_Trans,gene_id,feature,selected_cohort
+Protein,Multi,rs13018756,chr2:136250665:C:T,2,136250665,leadvar_cisProtein,DARS,ENSG00000115866,GTEx
